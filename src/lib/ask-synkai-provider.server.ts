@@ -92,7 +92,10 @@ export async function answerWithClaude(system: string, prompt: string): Promise<
       log("success", attempt);
       return text;
     } catch (error) {
-      if (error instanceof AskSynkaiProviderError) throw error;
+      if (error instanceof AskSynkaiProviderError) {
+        if (error.category === "invalid_response") log("failure", attempt, error.category);
+        throw error;
+      }
       const category = signal.aborted ? "timeout" : "unavailable";
       log("failure", attempt, category);
       throw new AskSynkaiProviderError(category);
