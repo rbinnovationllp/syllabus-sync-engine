@@ -18,18 +18,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  declareSchoolSuperAdmin,
-  getSchoolGovernance,
-} from "@/lib/academic-execution.functions";
-import {
-  listMyPilotBenefits,
-  submitPilotBenefitRequest,
-} from "@/lib/pilot-benefits.functions";
+import { declareSchoolSuperAdmin, getSchoolGovernance } from "@/lib/academic-execution.functions";
+import { listMyPilotBenefits, submitPilotBenefitRequest } from "@/lib/pilot-benefits.functions";
 import { ShieldCheck, Users, Monitor, ArchiveRestore, ReceiptIndianRupee } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/school-governance")({
-  head: () => ({ meta: [{ title: "School Governance - CurriculumOS" }] }),
+  head: () => ({ meta: [{ title: "School Governance - Syllabus Synk" }] }),
   component: SchoolGovernancePage,
 });
 
@@ -54,7 +48,13 @@ function SchoolGovernancePage() {
     mutationFn: () => declareFn({ data: form }),
     onSuccess: () => {
       toast.success("School Super Admin declaration saved");
-      setForm({ super_admin_name: "", designation: "", email: "", mobile: "", authorization_notes: "" });
+      setForm({
+        super_admin_name: "",
+        designation: "",
+        email: "",
+        mobile: "",
+        authorization_notes: "",
+      });
       qc.invalidateQueries({ queryKey: ["school-governance"] });
     },
     onError: (e: any) => toast.error(e.message),
@@ -70,7 +70,7 @@ function SchoolGovernancePage() {
           </p>
         </div>
         <Button asChild variant="outline">
-          <Link to="/academic-execution">Academic Execution</Link>
+          <Link to="/ai-education-premium">AI Classes</Link>
         </Button>
       </div>
 
@@ -96,34 +96,58 @@ function SchoolGovernancePage() {
                     <div className="font-semibold">{data.declaration.super_admin_name}</div>
                     <div className="text-muted-foreground">{data.declaration.designation}</div>
                     <div className="text-muted-foreground">{data.declaration.email}</div>
-                    {data.declaration.mobile && <div className="text-muted-foreground">{data.declaration.mobile}</div>}
-                    <Badge className="mt-2" variant="outline">Authorized {new Date(data.declaration.authorized_at).toLocaleDateString()}</Badge>
+                    {data.declaration.mobile && (
+                      <div className="text-muted-foreground">{data.declaration.mobile}</div>
+                    )}
+                    <Badge className="mt-2" variant="outline">
+                      Authorized {new Date(data.declaration.authorized_at).toLocaleDateString()}
+                    </Badge>
                   </div>
                 )}
 
                 <div className="space-y-1.5">
                   <Label>Name</Label>
-                  <Input value={form.super_admin_name} onChange={(e) => setForm({ ...form, super_admin_name: e.target.value })} />
+                  <Input
+                    value={form.super_admin_name}
+                    onChange={(e) => setForm({ ...form, super_admin_name: e.target.value })}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Designation</Label>
-                  <Input value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} placeholder="Principal / Director / Authorized Signatory" />
+                  <Input
+                    value={form.designation}
+                    onChange={(e) => setForm({ ...form, designation: e.target.value })}
+                    placeholder="Principal / Director / Authorized Signatory"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Email</Label>
-                  <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                  <Input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Mobile</Label>
-                  <Input value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+                  <Input
+                    value={form.mobile}
+                    onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Authorization notes</Label>
-                  <Textarea rows={3} value={form.authorization_notes} onChange={(e) => setForm({ ...form, authorization_notes: e.target.value })} />
+                  <Textarea
+                    rows={3}
+                    value={form.authorization_notes}
+                    onChange={(e) => setForm({ ...form, authorization_notes: e.target.value })}
+                  />
                 </div>
                 <Button
                   className="w-full"
-                  disabled={save.isPending || !form.super_admin_name || !form.designation || !form.email}
+                  disabled={
+                    save.isPending || !form.super_admin_name || !form.designation || !form.email
+                  }
                   onClick={() => save.mutate()}
                 >
                   Save School Super Admin declaration
@@ -136,17 +160,23 @@ function SchoolGovernancePage() {
                 <CardTitle className="flex items-center gap-2 text-base">
                   <ArchiveRestore className="h-4 w-4" /> Recycle Bin Governance
                 </CardTitle>
-                <CardDescription>Important records should be archived before permanent deletion.</CardDescription>
+                <CardDescription>
+                  Important records should be archived before permanent deletion.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 {!data?.recycle_bin?.length ? (
-                  <p className="text-sm text-muted-foreground">No archived records waiting for review.</p>
+                  <p className="text-sm text-muted-foreground">
+                    No archived records waiting for review.
+                  </p>
                 ) : (
                   <div className="space-y-2">
                     {data.recycle_bin.map((item: any) => (
                       <div key={item.id} className="rounded-md border p-3 text-sm">
                         <div className="font-medium">{item.record_label || item.source_table}</div>
-                        <div className="text-muted-foreground">Retention until {new Date(item.retention_until).toLocaleDateString()}</div>
+                        <div className="text-muted-foreground">
+                          Retention until {new Date(item.retention_until).toLocaleDateString()}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -162,7 +192,8 @@ function SchoolGovernancePage() {
                   <Users className="h-4 w-4" /> Members & Delegated Authority
                 </CardTitle>
                 <CardDescription>
-                  Teachers cannot delete school profile, subscription, institutional settings, or other users.
+                  Teachers cannot delete school profile, subscription, institutional settings, or
+                  other users.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -180,12 +211,14 @@ function SchoolGovernancePage() {
                       <TableRow key={m.user_id}>
                         <TableCell>{m.profiles?.display_name ?? "-"}</TableCell>
                         <TableCell>{m.profiles?.email ?? "-"}</TableCell>
-                        <TableCell><Badge variant="outline">{m.role}</Badge></TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{m.role}</Badge>
+                        </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           {m.role === "teacher"
-                            ? "Restricted to assigned academic work"
+                            ? "Access to assigned AI classes"
                             : m.role === "coordinator"
-                              ? "Can monitor academic execution"
+                              ? "School account access according to assigned permissions"
                               : "Can manage school administration"}
                         </TableCell>
                       </TableRow>
@@ -201,21 +234,32 @@ function SchoolGovernancePage() {
                   <ShieldCheck className="h-4 w-4" /> Data Privacy & Confidentiality Framework
                 </CardTitle>
                 <CardDescription>
-                  School-facing assurance for ownership, tenant isolation, role-based access, auditability, exports, and recovery.
+                  School-facing assurance for ownership, tenant isolation, role-based access,
+                  auditability, exports, and recovery.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-muted-foreground">
                 <p>
-                  All academic, administrative, student, teacher, examination, and operational data remains the property of the respective school. Syllabus Synk acts as a technology platform and custodian.
+                  All academic, administrative, student, teacher, examination, and operational data
+                  remains the property of the respective school. Syllabus Synk acts as a technology
+                  platform and custodian.
                 </p>
                 <p>
-                  School data is designed to remain logically separated between institutions. Users should only access records allowed by their role, school membership, and assigned responsibilities.
+                  School data is designed to remain logically separated between institutions. Users
+                  should only access records allowed by their role, school membership, and assigned
+                  responsibilities.
                 </p>
                 <p>
-                  Company administrator access should be limited to authorized support, troubleshooting, and maintenance, with important administrative actions recorded in audit logs where implemented.
+                  Company administrator access should be limited to authorized support,
+                  troubleshooting, and maintenance, with important administrative actions recorded
+                  in audit logs where implemented.
                 </p>
                 <div className="rounded-md border bg-muted/30 p-3 text-foreground">
-                  All school data stored within Syllabus Synk is protected using industry-standard security practices, access controls, encryption, monitoring, and backup systems. Each school&apos;s data remains isolated and confidential. The platform is designed to prevent unauthorized access, cross-school visibility, and accidental disclosure of information.
+                  All school data stored within Syllabus Synk is protected using industry-standard
+                  security practices, access controls, encryption, monitoring, and backup systems.
+                  Each school&apos;s data remains isolated and confidential. The platform is
+                  designed to prevent unauthorized access, cross-school visibility, and accidental
+                  disclosure of information.
                 </div>
               </CardContent>
             </Card>
@@ -232,7 +276,8 @@ function SchoolGovernancePage() {
               <CardContent>
                 {!data?.sessions?.length ? (
                   <p className="text-sm text-muted-foreground">
-                    No session registry rows yet. Login persistence is handled by Supabase Auth; device registry rows can be expanded when forced logout policy is finalized.
+                    No session registry rows yet. Login persistence is handled by Supabase Auth;
+                    device registry rows can be expanded when forced logout policy is finalized.
                   </p>
                 ) : (
                   <Table>
@@ -277,7 +322,12 @@ function PilotBenefitPanel() {
     mutationFn: () => submitFn({ data: form as any }),
     onSuccess: () => {
       toast.success("Pilot benefit request submitted for Company Super Admin approval");
-      setForm({ pilot_program_id: "", request_type: "credit", original_razorpay_payment_id: "", school_notes: "" });
+      setForm({
+        pilot_program_id: "",
+        request_type: "credit",
+        original_razorpay_payment_id: "",
+        school_notes: "",
+      });
       q.refetch();
     },
     onError: (e: any) => toast.error(e.message),
@@ -296,14 +346,17 @@ function PilotBenefitPanel() {
           <ReceiptIndianRupee className="h-4 w-4" /> Paid Pilot Refund / Subscription Credit
         </CardTitle>
         <CardDescription>
-          After the approved paid pilot period, request either continuation credit or refund review as per the MOU. Final approval remains with the Company Super Admin.
+          After the approved paid pilot period, request either continuation credit or refund review
+          as per the MOU. Final approval remains with the Company Super Admin.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {q.isLoading ? (
           <p className="text-sm text-muted-foreground">Loading pilot benefit records...</p>
         ) : programs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No approved paid pilot program is linked to this school account yet.</p>
+          <p className="text-sm text-muted-foreground">
+            No approved paid pilot program is linked to this school account yet.
+          </p>
         ) : (
           <>
             <div className="grid gap-3 md:grid-cols-2">
@@ -317,7 +370,8 @@ function PilotBenefitPanel() {
                   <option value="">Select pilot program</option>
                   {programs.map((program: any) => (
                     <option key={program.id} value={program.id}>
-                      {program.approved_plan_id || "Paid pilot"} · {program.pilot_start_date} to {program.pilot_end_date}
+                      {program.approved_plan_id || "Paid pilot"} · {program.pilot_start_date} to{" "}
+                      {program.pilot_end_date}
                     </option>
                   ))}
                 </select>
@@ -337,15 +391,30 @@ function PilotBenefitPanel() {
             {form.request_type === "refund" ? (
               <div className="space-y-1.5">
                 <Label>Original Razorpay payment ID</Label>
-                <Input value={form.original_razorpay_payment_id} onChange={(e) => setForm({ ...form, original_razorpay_payment_id: e.target.value })} placeholder="pay_..." />
+                <Input
+                  value={form.original_razorpay_payment_id}
+                  onChange={(e) =>
+                    setForm({ ...form, original_razorpay_payment_id: e.target.value })
+                  }
+                  placeholder="pay_..."
+                />
               </div>
             ) : null}
             <div className="space-y-1.5">
               <Label>School note</Label>
-              <Textarea rows={3} value={form.school_notes} onChange={(e) => setForm({ ...form, school_notes: e.target.value })} placeholder="Optional note for Company Super Admin review" />
+              <Textarea
+                rows={3}
+                value={form.school_notes}
+                onChange={(e) => setForm({ ...form, school_notes: e.target.value })}
+                placeholder="Optional note for Company Super Admin review"
+              />
             </div>
             <Button
-              disabled={submit.isPending || !form.pilot_program_id || (form.request_type === "refund" && !form.original_razorpay_payment_id)}
+              disabled={
+                submit.isPending ||
+                !form.pilot_program_id ||
+                (form.request_type === "refund" && !form.original_razorpay_payment_id)
+              }
               onClick={() => submit.mutate()}
             >
               Submit pilot benefit request
@@ -357,25 +426,46 @@ function PilotBenefitPanel() {
           <div className="rounded-md border p-3 text-sm">
             <div className="font-medium">Requests</div>
             <div className="mt-2 space-y-1 text-muted-foreground">
-              {requests.length === 0 ? "No request submitted yet." : requests.slice(0, 3).map((request: any) => (
-                <div key={request.id}>{request.request_type} · {request.status} · Rs {Math.round(Number(request.eligible_amount_minor ?? 0) / 100).toLocaleString("en-IN")}</div>
-              ))}
+              {requests.length === 0
+                ? "No request submitted yet."
+                : requests.slice(0, 3).map((request: any) => (
+                    <div key={request.id}>
+                      {request.request_type} · {request.status} · Rs{" "}
+                      {Math.round(Number(request.eligible_amount_minor ?? 0) / 100).toLocaleString(
+                        "en-IN",
+                      )}
+                    </div>
+                  ))}
             </div>
           </div>
           <div className="rounded-md border p-3 text-sm">
             <div className="font-medium">Credits</div>
             <div className="mt-2 space-y-1 text-muted-foreground">
-              {credits.length === 0 ? "No credit ledger entry yet." : credits.slice(0, 3).map((credit: any) => (
-                <div key={credit.id}>{credit.status} · remaining Rs {Math.round(Number(credit.remaining_amount_minor ?? 0) / 100).toLocaleString("en-IN")}</div>
-              ))}
+              {credits.length === 0
+                ? "No credit ledger entry yet."
+                : credits.slice(0, 3).map((credit: any) => (
+                    <div key={credit.id}>
+                      {credit.status} · remaining Rs{" "}
+                      {Math.round(Number(credit.remaining_amount_minor ?? 0) / 100).toLocaleString(
+                        "en-IN",
+                      )}
+                    </div>
+                  ))}
             </div>
           </div>
           <div className="rounded-md border p-3 text-sm">
             <div className="font-medium">Refunds</div>
             <div className="mt-2 space-y-1 text-muted-foreground">
-              {refunds.length === 0 ? "No refund transaction yet." : refunds.slice(0, 3).map((refund: any) => (
-                <div key={refund.id}>{refund.refund_status} · Rs {Math.round(Number(refund.approved_refund_amount_minor ?? 0) / 100).toLocaleString("en-IN")}</div>
-              ))}
+              {refunds.length === 0
+                ? "No refund transaction yet."
+                : refunds.slice(0, 3).map((refund: any) => (
+                    <div key={refund.id}>
+                      {refund.refund_status} · Rs{" "}
+                      {Math.round(
+                        Number(refund.approved_refund_amount_minor ?? 0) / 100,
+                      ).toLocaleString("en-IN")}
+                    </div>
+                  ))}
             </div>
           </div>
         </div>

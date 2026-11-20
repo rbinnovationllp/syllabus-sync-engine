@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -13,6 +14,7 @@ export const listCurriculumVersions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => listInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     let q = context.supabase
       .from("curriculum_versions")
       .select("id, version_no, diff_summary, source, created_by, created_at, meta")
@@ -35,6 +37,7 @@ export const getCurriculumVersion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { data: row, error } = await context.supabase
       .from("curriculum_versions")
       .select("*")
@@ -49,6 +52,7 @@ export const restoreCurriculumVersion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { userId, supabase } = context;
     // verify caller is org admin
     const { data: ver } = await supabase
@@ -74,7 +78,11 @@ export const restoreCurriculumVersion = createServerFn({ method: "POST" })
           year_id: v.year_id,
           user_id: userId,
           plan: v.payload,
-          meta: { ...(v.meta ?? {}), restored_from_version: v.version_no, restored_at: new Date().toISOString() },
+          meta: {
+            ...(v.meta ?? {}),
+            restored_from_version: v.version_no,
+            restored_at: new Date().toISOString(),
+          },
         },
         { onConflict: "year_id" },
       );
@@ -86,7 +94,12 @@ export const restoreCurriculumVersion = createServerFn({ method: "POST" })
           grade: v.grade,
           subject: v.subject,
           chapters: (v.payload as any)?.chapters ?? [],
-          meta: { ...(v.meta ?? {}), summary: (v.payload as any)?.summary, restored_from_version: v.version_no, restored_at: new Date().toISOString() },
+          meta: {
+            ...(v.meta ?? {}),
+            summary: (v.payload as any)?.summary,
+            restored_from_version: v.version_no,
+            restored_at: new Date().toISOString(),
+          },
           deleted_at: null,
         },
         { onConflict: "year_id,grade,subject" },
@@ -111,6 +124,7 @@ export const softDeleteSubjectCurriculum = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     // admin-only via org_members
     const { data: sc } = await supabase
@@ -145,6 +159,7 @@ export const listRecycleBin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ year_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { data: rows, error } = await context.supabase
       .from("subject_curricula")
       .select("id, grade, subject, deleted_at, updated_at")
@@ -155,7 +170,9 @@ export const listRecycleBin = createServerFn({ method: "POST" })
     const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
     return (rows ?? []).map((r: any) => ({
       ...r,
-      expires_at: new Date(new Date(r.deleted_at).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      expires_at: new Date(
+        new Date(r.deleted_at).getTime() + 30 * 24 * 60 * 60 * 1000,
+      ).toISOString(),
       purges_soon: new Date(r.deleted_at).getTime() < cutoff,
     }));
   });
@@ -164,6 +181,7 @@ export const restoreSubjectCurriculum = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const { data: sc } = await supabase
       .from("subject_curricula")

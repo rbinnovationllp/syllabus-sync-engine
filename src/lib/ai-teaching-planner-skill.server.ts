@@ -1,4 +1,4 @@
-// Server-only loader for the proprietary Claude teaching-planner skill.
+// Server-only loader for the independent classroom-delivery teaching planner.
 // Never import this module from browser code.
 import { createHash } from "node:crypto";
 import { access, readFile } from "node:fs/promises";
@@ -7,7 +7,12 @@ import { dirname, join, resolve } from "node:path";
 
 const moduleDirectory = dirname(fileURLToPath(import.meta.url));
 const skillRelativePath = join("server-skills", "skills", "ai-teaching-planner");
-const bandForGrade = (grade: string) => Number(grade) <= 2 ? "classes-1-2.md" : Number(grade) <= 5 ? "classes-3-5.md" : Number(grade) <= 8 ? "classes-6-8.md" : Number(grade) <= 10 ? "classes-9-10.md" : "classes-11-12.md";
+const bandForGrade = (grade: string) => {
+  const value = Number(grade);
+  if (!Number.isInteger(value) || value < 3 || value > 12)
+    throw new Error("AI_CLASSES_GRADE_3_TO_12_REQUIRED");
+  return value <= 5 ? "classes-3-5.md" : value <= 8 ? "classes-6-8.md" : value <= 10 ? "classes-9-10.md" : "classes-11-12.md";
+};
 
 async function skillRoot() {
   // The explicit setting is useful for PM2/container deployments. The module-relative

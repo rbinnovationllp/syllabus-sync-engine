@@ -15,15 +15,19 @@ import { AcquisitionSourceFields } from "@/components/AcquisitionSourceFields";
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>) => ({
     invite: typeof s.invite === "string" ? s.invite : undefined,
-    redirect: typeof s.redirect === "string" && s.redirect.startsWith("/") &&
-      !s.redirect.startsWith("//") && !/[\\\s]/.test(s.redirect) &&
+    redirect:
+      typeof s.redirect === "string" &&
+      s.redirect.startsWith("/") &&
+      !s.redirect.startsWith("//") &&
+      !/[\\\s]/.test(s.redirect) &&
       !s.redirect.split(/[?#]/)[0].match(/^\/auth\/?$/)
-      ? s.redirect : undefined,
+        ? s.redirect
+        : undefined,
   }),
   head: () => ({
     meta: [
-      { title: "Sign in - CurriculumOS" },
-      { name: "description", content: "Sign in to plan your school's academic year with CurriculumOS." },
+      { title: "Sign in - Syllabus Synk" },
+      { name: "description", content: "Sign in to your school’s AI Classes workspace." },
     ],
   }),
   component: AuthPage,
@@ -94,8 +98,12 @@ function AuthPage() {
     if (error) {
       setLoading(false);
       const m = error.message.toLowerCase();
-      if (m.includes("invalid")) return toast.error("Wrong email or password. Use 'Forgot password?' if you don't remember it.");
-      if (m.includes("not confirmed")) return toast.error("Please confirm your email first - check your inbox.");
+      if (m.includes("invalid"))
+        return toast.error(
+          "Wrong email or password. Use 'Forgot password?' if you don't remember it.",
+        );
+      if (m.includes("not confirmed"))
+        return toast.error("Please confirm your email first - check your inbox.");
       return toast.error(error.message);
     }
     await tryAcceptInvite();
@@ -110,7 +118,9 @@ function AuthPage() {
       email,
       password,
       options: {
-        emailRedirectTo: authRedirectUrl(`/auth?${new URLSearchParams({ ...(invite ? { invite } : {}), ...(returnTo ? { redirect: returnTo } : {}) })}`),
+        emailRedirectTo: authRedirectUrl(
+          `/auth?${new URLSearchParams({ ...(invite ? { invite } : {}), ...(returnTo ? { redirect: returnTo } : {}) })}`,
+        ),
         data: { full_name: name, ...acquisition },
       },
     });
@@ -148,7 +158,9 @@ function AuthPage() {
 
   async function handleGoogle() {
     setLoading(true);
-    const redirectTo = authRedirectUrl(`/auth?${new URLSearchParams({ ...(invite ? { invite } : {}), ...(returnTo ? { redirect: returnTo } : {}) })}`);
+    const redirectTo = authRedirectUrl(
+      `/auth?${new URLSearchParams({ ...(invite ? { invite } : {}), ...(returnTo ? { redirect: returnTo } : {}) })}`,
+    );
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },
@@ -164,9 +176,11 @@ function AuthPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-block">
-            <h1 className="text-2xl font-bold tracking-tight">CurriculumOS</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Syllabus Synk</h1>
           </Link>
-          <p className="text-sm text-muted-foreground mt-1">AI operating system for school leadership</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            AI operating system for school leadership
+          </p>
         </div>
         {invitePreview && (
           <Card className="mb-4 border-primary/40 bg-primary/5">
@@ -181,7 +195,7 @@ function AuthPage() {
         <Card>
           <CardHeader>
             <CardTitle>Welcome</CardTitle>
-            <CardDescription>Sign in to plan your academic year.</CardDescription>
+            <CardDescription>Sign in to prepare and manage AI classes.</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")}>
@@ -193,16 +207,32 @@ function AuthPage() {
                 <form onSubmit={handleEmailSignIn} className="space-y-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="si-email">Email</Label>
-                    <Input id="si-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                    <Input
+                      id="si-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="si-password">Password</Label>
-                      <button type="button" onClick={handleForgotPassword} className="text-xs text-primary hover:underline" disabled={loading}>
+                      <button
+                        type="button"
+                        onClick={handleForgotPassword}
+                        className="text-xs text-primary hover:underline"
+                        disabled={loading}
+                      >
                         Forgot password?
                       </button>
                     </div>
-                    <PasswordInput id="si-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <PasswordInput
+                      id="si-password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Sign in
@@ -252,7 +282,9 @@ function AuthPage() {
               </TabsContent>
             </Tabs>
             <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
               <div className="relative flex justify-center text-xs uppercase">
                 <span className="bg-card px-2 text-muted-foreground">or</span>
               </div>
@@ -266,8 +298,3 @@ function AuthPage() {
     </div>
   );
 }
-
-
-
-
-

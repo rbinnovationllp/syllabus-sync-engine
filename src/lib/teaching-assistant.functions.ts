@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -69,7 +70,12 @@ async function assertOrgMember(supabase: any, userId: string, orgId: string) {
   return data.role as string;
 }
 
-async function currentAllocation(admin: any, orgId: string, teacherUserId: string, periodMonth: string) {
+async function currentAllocation(
+  admin: any,
+  orgId: string,
+  teacherUserId: string,
+  periodMonth: string,
+) {
   const { data, error } = await admin
     .from("ai_teaching_credit_allocations")
     .select("*")
@@ -81,7 +87,12 @@ async function currentAllocation(admin: any, orgId: string, teacherUserId: strin
   return data;
 }
 
-async function ensureCreditPool(admin: any, orgId: string, periodMonth: string, userId?: string | null) {
+async function ensureCreditPool(
+  admin: any,
+  orgId: string,
+  periodMonth: string,
+  userId?: string | null,
+) {
   const { data: existing, error: loadError } = await admin
     .from("ai_teaching_credit_pools")
     .select("*")
@@ -108,15 +119,26 @@ async function ensureCreditPool(admin: any, orgId: string, periodMonth: string, 
   return data;
 }
 
-async function refreshPoolUsage(admin: any, orgId: string, periodMonth: string, userId?: string | null) {
+async function refreshPoolUsage(
+  admin: any,
+  orgId: string,
+  periodMonth: string,
+  userId?: string | null,
+) {
   const { data: allocations, error } = await admin
     .from("ai_teaching_credit_allocations")
     .select("allocated_credits, used_credits")
     .eq("org_id", orgId)
     .eq("period_month", periodMonth);
   if (error) throw new Error(error.message);
-  const allocated = (allocations ?? []).reduce((sum: number, row: any) => sum + Number(row.allocated_credits ?? 0), 0);
-  const used = (allocations ?? []).reduce((sum: number, row: any) => sum + Number(row.used_credits ?? 0), 0);
+  const allocated = (allocations ?? []).reduce(
+    (sum: number, row: any) => sum + Number(row.allocated_credits ?? 0),
+    0,
+  );
+  const used = (allocations ?? []).reduce(
+    (sum: number, row: any) => sum + Number(row.used_credits ?? 0),
+    0,
+  );
   const { data, error: updateError } = await admin
     .from("ai_teaching_credit_pools")
     .update({ allocated_credits: allocated, used_credits: used, updated_by: userId ?? null })
@@ -128,17 +150,20 @@ async function refreshPoolUsage(admin: any, orgId: string, periodMonth: string, 
   return data;
 }
 
-async function recordTransaction(admin: any, args: {
-  orgId: string;
-  teacherUserId: string;
-  allocationId?: string | null;
-  generationId?: string | null;
-  transactionType: "allocation" | "increase" | "decrease" | "consume" | "refund" | "reuse";
-  credits: number;
-  balanceAfter?: number | null;
-  notes?: string | null;
-  createdBy?: string | null;
-}) {
+async function recordTransaction(
+  admin: any,
+  args: {
+    orgId: string;
+    teacherUserId: string;
+    allocationId?: string | null;
+    generationId?: string | null;
+    transactionType: "allocation" | "increase" | "decrease" | "consume" | "refund" | "reuse";
+    credits: number;
+    balanceAfter?: number | null;
+    notes?: string | null;
+    createdBy?: string | null;
+  },
+) {
   await admin.from("ai_teaching_credit_transactions").insert({
     org_id: args.orgId,
     teacher_user_id: args.teacherUserId,
@@ -158,7 +183,9 @@ function buildOfflineTeachingPlan(input: z.infer<typeof generateTeachingSuggesti
   const subject = input.subject;
   const topic = input.topic;
   const localContext = input.local_context || "the school campus and local community";
-  const objective = input.learning_objective || `students understand ${topic} through practical, age-appropriate learning`;
+  const objective =
+    input.learning_objective ||
+    `students understand ${topic} through practical, age-appropriate learning`;
 
   const sections = [
     `${label}: ${topic}`,
@@ -260,7 +287,8 @@ function buildSyllabusAwarePlan(input: z.infer<typeof syllabusAwareHelpSchema>) 
       header,
       "",
       "Student question:",
-      input.student_question || "A student asked a question related to this topic beyond the prescribed book.",
+      input.student_question ||
+        "A student asked a question related to this topic beyond the prescribed book.",
       "",
       "Curriculum-aligned answer:",
       "Answer the question in simple language, connect it back to the planned chapter, and avoid going beyond the maturity level of the class.",
@@ -340,7 +368,10 @@ function buildSyllabusAwarePlan(input: z.infer<typeof syllabusAwareHelpSchema>) 
     learning_objective: (input.learning_objectives ?? []).join("; "),
     local_context: input.local_context || input.board || input.book || null,
     teacher_note: input.student_question || null,
-    request_type: input.request_type === "activity_support" ? "detailed_activity_plan" : "detailed_activity_plan",
+    request_type:
+      input.request_type === "activity_support"
+        ? "detailed_activity_plan"
+        : "detailed_activity_plan",
   });
 }
 
@@ -478,6 +509,7 @@ const reuseSchema = z.object({
 export const getTeachingAssistantWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const me = await loadMembership(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -558,7 +590,9 @@ export const getTeachingAssistantWorkspace = createServerFn({ method: "GET" })
       generations: generations.data ?? [],
       library: library.data ?? [],
       years: years.data ?? [],
-      members: (members.data ?? []).filter((m: any) => ["teacher", "admin", "super_admin", "owner", "coordinator"].includes(String(m.role))),
+      members: (members.data ?? []).filter((m: any) =>
+        ["teacher", "admin", "super_admin", "owner", "coordinator"].includes(String(m.role)),
+      ),
       adminAllocations: allAllocations,
       adminTransactions: orgTransactions,
     };
@@ -568,14 +602,21 @@ export const allocateTeachingCredits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => allocateSchema.parse(input))
   .handler(async ({ context, data }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const me = await loadMembership(context.supabase, context.userId);
-    if (!isAdminRole(me.role)) throw new Error("Only School Super Admin or school admin can allocate AI Teaching Credits.");
+    if (!isAdminRole(me.role))
+      throw new Error("Only School Super Admin or school admin can allocate AI Teaching Credits.");
     await assertOrgMember(context.supabase, data.teacher_user_id, me.org_id);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const periodMonth = monthStart();
     await ensureCreditPool(supabaseAdmin, me.org_id, periodMonth, context.userId);
-    const existing = await currentAllocation(supabaseAdmin, me.org_id, data.teacher_user_id, periodMonth);
+    const existing = await currentAllocation(
+      supabaseAdmin,
+      me.org_id,
+      data.teacher_user_id,
+      periodMonth,
+    );
     const previousAllocated = Number(existing?.allocated_credits ?? 0);
     if (Number(existing?.used_credits ?? 0) > data.allocated_credits) {
       throw new Error("Allocated credits cannot be lower than credits already used this month.");
@@ -592,7 +633,9 @@ export const allocateTeachingCredits = createServerFn({ method: "POST" })
     const pool = await ensureCreditPool(supabaseAdmin, me.org_id, periodMonth, context.userId);
     const poolTotal = Number(pool.monthly_base_credits ?? 0) + Number(pool.purchased_credits ?? 0);
     if (otherAllocated + data.allocated_credits > poolTotal) {
-      throw new Error(`This allocation exceeds the school AI Teaching Credit pool. Available pool credits: ${poolTotal - otherAllocated}.`);
+      throw new Error(
+        `This allocation exceeds the school AI Teaching Credit pool. Available pool credits: ${poolTotal - otherAllocated}.`,
+      );
     }
     const payload = {
       org_id: me.org_id,
@@ -615,7 +658,8 @@ export const allocateTeachingCredits = createServerFn({ method: "POST" })
       orgId: me.org_id,
       teacherUserId: data.teacher_user_id,
       allocationId: row.id,
-      transactionType: previousAllocated === 0 ? "allocation" : delta >= 0 ? "increase" : "decrease",
+      transactionType:
+        previousAllocated === 0 ? "allocation" : delta >= 0 ? "increase" : "decrease",
       credits: delta,
       balanceAfter: data.allocated_credits - Number(row.used_credits ?? 0),
       notes: data.notes || "School admin updated monthly AI Teaching Credit allocation.",
@@ -629,16 +673,25 @@ export const generateTeachingSuggestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => generateTeachingSuggestionSchema.parse(input))
   .handler(async ({ context, data }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const me = await loadMembership(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const periodMonth = monthStart();
     await ensureCreditPool(supabaseAdmin, me.org_id, periodMonth, context.userId);
     const cost = REQUEST_COSTS[data.request_type] ?? 1;
-    const allocation = await currentAllocation(supabaseAdmin, me.org_id, context.userId, periodMonth);
-    const available = Number(allocation?.allocated_credits ?? 0) - Number(allocation?.used_credits ?? 0);
+    const allocation = await currentAllocation(
+      supabaseAdmin,
+      me.org_id,
+      context.userId,
+      periodMonth,
+    );
+    const available =
+      Number(allocation?.allocated_credits ?? 0) - Number(allocation?.used_credits ?? 0);
     if (!allocation || available < cost) {
-      throw new Error(`Not enough AI Teaching Credits. This request needs ${cost} credit${cost === 1 ? "" : "s"}.`);
+      throw new Error(
+        `Not enough AI Teaching Credits. This request needs ${cost} credit${cost === 1 ? "" : "s"}.`,
+      );
     }
 
     let response = buildOfflineTeachingPlan(data);
@@ -716,6 +769,7 @@ export const bookmarkTeachingSuggestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => bookmarkSchema.parse(input))
   .handler(async ({ context, data }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const me = await loadMembership(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -757,6 +811,7 @@ export const reuseTeachingLibraryItem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => reuseSchema.parse(input))
   .handler(async ({ context, data }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const me = await loadMembership(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -787,6 +842,7 @@ export const reuseTeachingLibraryItem = createServerFn({ method: "POST" })
 export const getDailyTeachingAssistantPlan = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const me = await loadMembership(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -794,7 +850,9 @@ export const getDailyTeachingAssistantPlan = createServerFn({ method: "GET" })
     const todayIso = today.toISOString().slice(0, 10);
     const { data: years, error: yearError } = await supabaseAdmin
       .from("academic_years")
-      .select("id, label, start_date, end_date, school_id, schools(name, board, city, state, country)")
+      .select(
+        "id, label, start_date, end_date, school_id, schools(name, board, city, state, country)",
+      )
       .eq("org_id", me.org_id)
       .order("created_at", { ascending: false })
       .limit(1);
@@ -829,16 +887,22 @@ export const getDailyTeachingAssistantPlan = createServerFn({ method: "GET" })
       .eq("org_id", me.org_id);
 
     const bookFor = (grade: string, subject: string) => {
-      const row = (gradeSubjects ?? []).find((item: any) => item.grade === grade && item.subject === subject);
+      const row = (gradeSubjects ?? []).find(
+        (item: any) => item.grade === grade && item.subject === subject,
+      );
       const book = row?.textbooks_input?.[0];
       return [book?.title, book?.publisher].filter(Boolean).join(" - ") || null;
     };
 
     const lessons = (assignments ?? []).map((assignment: any) => {
-      const curriculum = (curricula ?? []).find((row: any) => row.grade === assignment.grade && row.subject === assignment.subject);
+      const curriculum = (curricula ?? []).find(
+        (row: any) => row.grade === assignment.grade && row.subject === assignment.subject,
+      );
       const chapters = Array.isArray(curriculum?.chapters) ? curriculum.chapters : [];
       const exact = chapters.find((chapter: any) => Number(chapter.week_no ?? 0) === currentWeekNo);
-      const upcoming = chapters.find((chapter: any) => Number(chapter.week_no ?? 0) >= currentWeekNo);
+      const upcoming = chapters.find(
+        (chapter: any) => Number(chapter.week_no ?? 0) >= currentWeekNo,
+      );
       const chapter = exact ?? upcoming ?? chapters[0] ?? null;
       const title = chapter?.title ?? assignment.subject;
       return {
@@ -874,6 +938,7 @@ export const generateDailyTeachingHelp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => syllabusAwareHelpSchema.parse(input))
   .handler(async ({ context, data }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const me = await loadMembership(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -886,16 +951,25 @@ export const generateDailyTeachingHelp = createServerFn({ method: "POST" })
         .eq("teacher_user_id", context.userId)
         .maybeSingle();
       if (assignmentError) throw new Error(assignmentError.message);
-      if (!assignment && !isAdminRole(me.role)) throw new Error("You can generate daily teaching help only for your assigned lessons.");
+      if (!assignment && !isAdminRole(me.role))
+        throw new Error("You can generate daily teaching help only for your assigned lessons.");
     }
 
     const periodMonth = monthStart();
     await ensureCreditPool(supabaseAdmin, me.org_id, periodMonth, context.userId);
-    const allocation = await currentAllocation(supabaseAdmin, me.org_id, context.userId, periodMonth);
+    const allocation = await currentAllocation(
+      supabaseAdmin,
+      me.org_id,
+      context.userId,
+      periodMonth,
+    );
     const cost = REQUEST_COSTS[data.request_type] ?? 2;
-    const available = Number(allocation?.allocated_credits ?? 0) - Number(allocation?.used_credits ?? 0);
+    const available =
+      Number(allocation?.allocated_credits ?? 0) - Number(allocation?.used_credits ?? 0);
     if (!allocation || available < cost) {
-      throw new Error(`Not enough AI Teaching Credits. This request needs ${cost} credit${cost === 1 ? "" : "s"}.`);
+      throw new Error(
+        `Not enough AI Teaching Credits. This request needs ${cost} credit${cost === 1 ? "" : "s"}.`,
+      );
     }
 
     let response = buildSyllabusAwarePlan(data);

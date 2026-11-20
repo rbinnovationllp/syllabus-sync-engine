@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -42,7 +43,13 @@ function extractRemarkValue(remarks: string | null | undefined, label: string) {
 }
 
 function isIncompleteStatus(status: string) {
-  return ["not_started", "in_progress", "partially_completed", "rescheduled", "not_covered"].includes(status);
+  return [
+    "not_started",
+    "in_progress",
+    "partially_completed",
+    "rescheduled",
+    "not_covered",
+  ].includes(status);
 }
 
 function daysBetween(start: string | null | undefined, end: string | null | undefined) {
@@ -115,15 +122,16 @@ function buildTeacherCreditRecommendations(assignments: any[], logs: any[]) {
   const prepared = [...teachers.values()].map((teacher) => {
     const classCount = teacher.classes.size;
     const subjectCount = teacher.subjects.size;
-    const weeklyPeriods = teacher.weeklyPeriods || Math.max(teacher.recentTeachingPeriods, classCount * 5);
+    const weeklyPeriods =
+      teacher.weeklyPeriods || Math.max(teacher.recentTeachingPeriods, classCount * 5);
     const creditScore = Math.round(
       classCount * 12 +
-      subjectCount * 10 +
-      weeklyPeriods * 2 +
-      teacher.academicResponsibilities * 6 +
-      teacher.examinationDuties * 5 +
-      teacher.coCurricularResponsibilities * 4 +
-      teacher.specialProjects * 5,
+        subjectCount * 10 +
+        weeklyPeriods * 2 +
+        teacher.academicResponsibilities * 6 +
+        teacher.examinationDuties * 5 +
+        teacher.coCurricularResponsibilities * 4 +
+        teacher.specialProjects * 5,
     );
     return {
       teacher_user_id: teacher.teacher_user_id,
@@ -147,10 +155,13 @@ function buildTeacherCreditRecommendations(assignments: any[], logs: any[]) {
     .map((teacher) => {
       const ratio = averageScore ? teacher.creditScore / averageScore : 1;
       const workloadStatus =
-        ratio >= 1.25 ? "high_overload" :
-          ratio >= 1.1 ? "moderate_overload" :
-            ratio <= 0.75 ? "underutilized" :
-              "balanced";
+        ratio >= 1.25
+          ? "high_overload"
+          : ratio >= 1.1
+            ? "moderate_overload"
+            : ratio <= 0.75
+              ? "underutilized"
+              : "balanced";
       const recommendation =
         workloadStatus === "high_overload"
           ? `${teacher.teacher} is handling significantly more workload than the teacher average. Consider redistributing one class, subject, exam duty, or project.`
@@ -164,9 +175,15 @@ function buildTeacherCreditRecommendations(assignments: any[], logs: any[]) {
         ...teacher,
         averageScore,
         workloadStatus,
-        indicator: workloadStatus === "balanced" ? "green" : workloadStatus === "moderate_overload" ? "yellow" : "red",
+        indicator:
+          workloadStatus === "balanced"
+            ? "green"
+            : workloadStatus === "moderate_overload"
+              ? "yellow"
+              : "red",
         recommendation,
-        advisoryNote: "Advisory recommendation only; final workload decisions remain with the School Super Admin and school management.",
+        advisoryNote:
+          "Advisory recommendation only; final workload decisions remain with the School Super Admin and school management.",
       };
     })
     .sort((a, b) => b.creditScore - a.creditScore);
@@ -191,7 +208,9 @@ async function notifyExecutionException(args: {
     .eq("org_id", args.orgId)
     .in("role", ["admin", "super_admin", "coordinator", "owner"]);
 
-  const severity = ["not_started", "not_covered", "rescheduled"].includes(args.status) ? "critical" : "warn";
+  const severity = ["not_started", "not_covered", "rescheduled"].includes(args.status)
+    ? "critical"
+    : "warn";
   const title = "Daily syllabus exception requires review";
   const body = [
     `${args.teacherName} did not fully complete the planned work for Grade ${args.grade}${args.section ? `-${args.section}` : ""} ${args.subject}.`,
@@ -221,6 +240,7 @@ async function notifyExecutionException(args: {
 export const getTeacherExecutionWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const me = await loadMyOrg(supabase, userId);
 
@@ -275,7 +295,14 @@ const progressSchema = z.object({
   planned_topic: z.string().trim().max(1000).optional().nullable(),
   actual_chapter: z.string().trim().max(300).optional().nullable(),
   actual_topics: z.string().trim().min(2).max(4000),
-  status: z.enum(["not_started", "in_progress", "completed", "partially_completed", "rescheduled", "not_covered"]),
+  status: z.enum([
+    "not_started",
+    "in_progress",
+    "completed",
+    "partially_completed",
+    "rescheduled",
+    "not_covered",
+  ]),
   periods_taken: z.coerce.number().min(0).max(20).default(1),
   remarks: z.string().trim().max(2000).optional().nullable(),
 });
@@ -284,6 +311,7 @@ export const recordTeachingProgress = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => progressSchema.parse(input))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId, claims } = context;
     const me = await loadMyOrg(supabase, userId);
 
@@ -292,7 +320,8 @@ export const recordTeachingProgress = createServerFn({ method: "POST" })
       .select("id, org_id, school_id")
       .eq("id", data.academic_year_id)
       .maybeSingle();
-    if (!year || year.org_id !== me.org_id) throw new Error("Academic year not found for your school.");
+    if (!year || year.org_id !== me.org_id)
+      throw new Error("Academic year not found for your school.");
 
     if (!isSchoolAdmin(me.role)) {
       const { data: assignment } = await supabase
@@ -305,7 +334,8 @@ export const recordTeachingProgress = createServerFn({ method: "POST" })
         .eq("subject", data.subject)
         .limit(1)
         .maybeSingle();
-      if (!assignment) throw new Error("You can record progress only for your assigned classes and subjects.");
+      if (!assignment)
+        throw new Error("You can record progress only for your assigned classes and subjects.");
     }
 
     const { data: row, error } = await supabase
@@ -351,7 +381,10 @@ export const recordTeachingProgress = createServerFn({ method: "POST" })
         section: data.section || null,
         subject: data.subject,
         assignedWork: data.planned_topic || data.actual_topics,
-        pendingPortion: extractRemarkValue(data.remarks, "Next planned topic") || data.planned_topic || "Pending portion requires follow-up",
+        pendingPortion:
+          extractRemarkValue(data.remarks, "Next planned topic") ||
+          data.planned_topic ||
+          "Pending portion requires follow-up",
         status: data.status,
       });
     }
@@ -378,10 +411,13 @@ export const recordTeachingProgress = createServerFn({ method: "POST" })
 export const getAcademicExecutionDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const me = await loadMyOrg(supabase, userId);
     if (!isSchoolAdmin(me.role) && me.role !== "coordinator") {
-      throw new Error("Only principals, coordinators, and school admins can view academic monitoring.");
+      throw new Error(
+        "Only principals, coordinators, and school admins can view academic monitoring.",
+      );
     }
 
     const { data: years } = await supabase
@@ -392,7 +428,12 @@ export const getAcademicExecutionDashboard = createServerFn({ method: "GET" })
 
     const year = years?.[0] ?? null;
     if (!year) {
-      return { year: null, summary: { classesConducted: 0, averageCompletion: 0, atRisk: 0, behind: 0 }, rows: [], logs: [] };
+      return {
+        year: null,
+        summary: { classesConducted: 0, averageCompletion: 0, atRisk: 0, behind: 0 },
+        rows: [],
+        logs: [],
+      };
     }
 
     const [assignmentsRes, logsRes] = await Promise.all([
@@ -485,7 +526,8 @@ export const getAcademicExecutionDashboard = createServerFn({ method: "GET" })
         const pendingPortion =
           log.status === "completed"
             ? ""
-            : nextPlannedTopic || (portionCompleted ? `Remaining after ${portionCompleted}` : assignedWork);
+            : nextPlannedTopic ||
+              (portionCompleted ? `Remaining after ${portionCompleted}` : assignedWork);
         const delayDurationDays = daysBetween(log.planned_date, log.actual_date);
         return {
           id: log.id,
@@ -501,9 +543,10 @@ export const getAcademicExecutionDashboard = createServerFn({ method: "GET" })
           portionCompleted: portionCompleted || "Not fully completed",
           pendingPortion,
           delayDurationDays,
-          impact: delayDurationDays > 0
-            ? `${delayDurationDays} day delay may affect monthly syllabus completion target.`
-            : "Same-day exception; monitor next class to protect syllabus target.",
+          impact:
+            delayDurationDays > 0
+              ? `${delayDurationDays} day delay may affect monthly syllabus completion target.`
+              : "Same-day exception; monitor next class to protect syllabus target.",
           recommendation: buildCorrectiveRecommendation(log, delayDurationDays),
           trackUntilCompleted: true,
         };
@@ -546,7 +589,8 @@ export const getSchoolGovernance = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const me = await loadMyOrg(supabase, userId);
-    if (!isSchoolAdmin(me.role)) throw new Error("Only school admins can view governance controls.");
+    if (!isSchoolAdmin(me.role))
+      throw new Error("Only school admins can view governance controls.");
 
     const [decl, members, permissions, sessions, recycle] = await Promise.all([
       supabase
@@ -599,7 +643,8 @@ export const declareSchoolSuperAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId, claims } = context;
     const me = await loadMyOrg(supabase, userId);
-    if (!isSchoolAdmin(me.role)) throw new Error("Only the current school admin can declare the school super admin.");
+    if (!isSchoolAdmin(me.role))
+      throw new Error("Only the current school admin can declare the school super admin.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin

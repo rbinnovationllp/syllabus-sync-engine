@@ -4,15 +4,13 @@ Date: 2026-07-17
 
 Project: CurriculumOS / Syllabus Synk
 
-Overall status: Active development. Broad product surface is implemented or prototyped, but the project is not yet production-ready until the production-readiness blockers are closed and full build/type checks are clean.
+Overall status: Active development. The target product is AI Classes for Classes 3–12; it is not production-ready until the documented release gates are closed.
 
 This file is the living project record. Update it after every minor or major product change so the homepage AI Help Assistant can stay aligned with current capabilities, known gaps, and recent amendments. The detailed release-gate checklist lives in `PRODUCTION_READINESS_REVIEW.md`; keep both documents aligned when production blockers change.
 
 ## Current Product Positioning
 
-Syllabus Synk / CurriculumOS is both:
-- An Academic Planning Platform for school calendars, teaching capacity, syllabus completion, curriculum generation, exports, execution monitoring, governance, and academic operations.
-- A Future-Ready Education Ecosystem through AI Leadership Suite and AI Future Workforce / AI Future Force, helping schools prepare students and teachers for AI-enabled careers and emerging technologies.
+Syllabus Synk is a school AI Classes product for Classes 3–12. It retains school setup, staff access, curriculum references, teacher-guided planning and delivery, assessment evidence, reporting, and prepaid AI Classes subscriptions.
 
 It is best described for schools as a cloud-based, web-based software platform / web-based application. It helps schools prepare capacity-aware syllabus plans, track teacher progress, monitor syllabus completion, manage academic workflows, and support future-ready AI education programs through secure online dashboards.
 
@@ -452,3 +450,9 @@ Recent focused checks:
 - Release blockers and acceptance criteria.
 
 These files are intentionally related, but not duplicates.
+
+## 2026-11-09 AI Classes-only cleanup status
+
+The active curriculum Skill and the retained classroom-delivery Skill now use Classes 3–12 competency maps, and their runtime loader rejects grades below 3. The obsolete authenticated planning, assignment, legacy curriculum workflow, and V2 placeholder routes were removed after confirming that they were detached from navigation and rendered only a retirement notice. Retained workflows are school onboarding and roles, AI programme setup, teacher assignment and delivery, curriculum references, AI Classes subscription/checkout/receipts, and school isolation.
+
+The release remains **NOT READY FOR DEPLOYMENT**: the completed local skill, catalogue and handler checks do not replace a completed post-cleanup build, full TypeScript and lint remediation, or isolated Supabase Auth/PostgREST two-school verification.

@@ -159,7 +159,7 @@ await test("Entitlement expiry and future terms fail closed", () => {
 });
 await test("All grades load the correct lesson and annual curriculum band with distinct versions", async () => {
   const expectedBands = {
-    "1": "Classes 1–2", "2": "Classes 1–2", "3": "Classes 3–5", "4": "Classes 3–5", "5": "Classes 3–5",
+    "3": "Classes 3–5", "4": "Classes 3–5", "5": "Classes 3–5",
     "6": "Classes 6–8", "7": "Classes 6–8", "8": "Classes 6–8", "9": "Classes 9–10", "10": "Classes 9–10",
     "11": "Classes 11–12", "12": "Classes 11–12",
   };
@@ -170,11 +170,13 @@ await test("All grades load the correct lesson and annual curriculum band with d
     assert.match(s.text, /Output template/);
     assert.match(s.text, new RegExp(band));
     assert.match(s.version, /^[a-f0-9]{64}$/);
-    assert.match(annual.text, /Syllabus Synk \(CurriculumOS\) Integration/);
+    assert.match(annual.text, /Syllabus Synk AI Classes integration/);
     assert.match(annual.text, new RegExp(band));
     assert.match(annual.version, /^[a-f0-9]{64}$/);
     assert.notEqual(annual.version, s.version, "annual plans include a separate integration authority");
   }
+  await assert.rejects(() => skill.loadTeachingPlannerSkill("1", "lesson"), /TEACHING_PLANNER_SKILL_UNAVAILABLE/);
+  await assert.rejects(() => skill.loadTeachingPlannerSkill("2", "annual"), /TEACHING_PLANNER_SKILL_UNAVAILABLE/);
 });
 await test("Claude backend sends skill instructions, validates output, handles failures", async () => {
   const old = globalThis.fetch,
@@ -236,8 +238,9 @@ const files = [
   "20260907000400_enable_premium_usd_quotes.sql",
   "20260907000500_clear_stale_premium_order_locks.sql",
   "20260907000600_atomic_premium_checkout_locks.sql",
+  "20260908000200_ai_education_premium_trials.sql",
 ];
-await test("All ten Premium and inclusive-pricing migrations execute on PostgreSQL", async () => {
+await test("All eleven Premium and inclusive-pricing migrations execute on PostgreSQL", async () => {
   for (const f of files) await db.exec(await fs.readFile("supabase/migrations/" + f, "utf8"));
 });
 const admin = "00000000-0000-0000-0000-000000000001",
@@ -430,6 +433,49 @@ await test("Base database prices/limits match frontend and retired entries stay 
     )[0].n,
     0,
   );
+});
+await db.exec(await fs.readFile("supabase/migrations/20261108000300_retire_pre_class_3_ai_packages.sql", "utf8"));
+await db.exec(await fs.readFile("supabase/migrations/20261108000400_ai_classes_3_to_12_pricing.sql", "utf8"));
+await test("AI Classes 3–12 pricing is forward-only and the school bundle is INR annual-only", async () => {
+  const revised = await sql(
+    "select code,grades,monthly_price_inr,annual_price_inr,currency,active,featured,available_billing_intervals from ai_education_premium_package_catalog order by sort_order,code",
+  );
+  const byCode = new Map(revised.map((row) => [row.code, row]));
+  for (const [code, monthly, annual] of [
+    ["classes_3_5", 2500, 25000],
+    ["classes_6_8", 3000, 30000],
+    ["classes_9_10", 3000, 30000],
+    ["classes_11_12", 3000, 30000],
+  ]) {
+    assert.deepEqual([byCode.get(code).monthly_price_inr, byCode.get(code).annual_price_inr], [monthly, annual]);
+    assert.deepEqual(byCode.get(code).available_billing_intervals, ["monthly", "annual"]);
+  }
+  const bundle = byCode.get("classes_3_12_school");
+  assert.equal(bundle.currency, "inr");
+  assert.equal(bundle.annual_price_inr, 85000);
+  assert.equal(bundle.monthly_price_inr, 0);
+  assert.equal(bundle.featured, true);
+  assert.deepEqual(bundle.grades, ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
+  assert.deepEqual(bundle.available_billing_intervals, ["annual"]);
+  assert.equal(byCode.get("classes_1_5").active, false);
+  assert.equal(byCode.get("classes_1_12_usd").active, false);
+
+  await db.exec("update ai_education_premium_subscriptions set status='cancelled', renews_at=now()-interval '1 hour', created_at=now()-interval '2 minutes'");
+  const before = await quote("classes_3_5", "annual");
+  assert.equal(before.final_amount_minor, 2500000);
+  assert.deepEqual(before.metadata.selected_grades, ["3", "4", "5"]);
+  await assert.rejects(() => quote("classes_3_12_school", "monthly"), /INTERVAL_UNAVAILABLE/);
+  await assert.rejects(() => quote("classes_1_5", "annual"), /UNAVAILABLE/);
+
+  await db.exec("update ai_education_premium_subscriptions set created_at=now()-interval '2 minutes'");
+  const annualBundle = await quote("classes_3_12_school", "annual");
+  assert.equal(annualBundle.currency, "inr");
+  assert.equal(annualBundle.final_amount_minor, 8500000);
+  assert.equal(annualBundle.metadata.package_label, "Complete School AI Classes · Classes 3–12");
+  await sql("update ai_education_premium_subscriptions set provider_order_id=$1 where id=$2", ["order_bundle", annualBundle.id]);
+  await sql("select premium_settle_payment('order_bundle','pay_bundle',8500000,'INR')");
+  const entitlements = await sql("select grade from ai_education_premium_entitlements where subscription_id=$1 order by grade::integer", [annualBundle.id]);
+  assert.deepEqual(entitlements.map((row) => row.grade), ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
 });
 await db.close();
 console.log(`PASS ${tests} test groups`);

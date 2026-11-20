@@ -53,10 +53,12 @@ function PartnerPage() {
       </div>
 
       {!partner ? (
-        <JoinCard onJoined={() => {
-          qc.invalidateQueries({ queryKey: ["partner"] });
-          qc.invalidateQueries({ queryKey: ["partner-stats"] });
-        }} />
+        <JoinCard
+          onJoined={() => {
+            qc.invalidateQueries({ queryKey: ["partner"] });
+            qc.invalidateQueries({ queryKey: ["partner-stats"] });
+          }}
+        />
       ) : (
         <div className="space-y-6">
           {isHouse && (
@@ -90,7 +92,9 @@ function PartnerPage() {
           <Card>
             <CardHeader>
               <CardTitle>Commission ledger</CardTitle>
-              <CardDescription>Last 200 recorded commissions. Schools are anonymised.</CardDescription>
+              <CardDescription>
+                Last 200 recorded commissions. Schools are anonymised.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {commsQ.isLoading ? (
@@ -109,10 +113,17 @@ function PartnerPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {(commsQ.data as Array<{
-                        id: string; org_id: string; commission_cents: number;
-                        currency: string; status: string; accrued_at: string; paid_at: string | null;
-                      }>).map((c) => (
+                      {(
+                        commsQ.data as Array<{
+                          id: string;
+                          org_id: string;
+                          commission_cents: number;
+                          currency: string;
+                          status: string;
+                          accrued_at: string;
+                          paid_at: string | null;
+                        }>
+                      ).map((c) => (
                         <tr key={c.id} className="border-t">
                           <td className="py-2 pr-3 whitespace-nowrap">
                             {new Date(c.accrued_at).toLocaleDateString()}
@@ -148,8 +159,14 @@ function JoinCard({ onJoined }: { onJoined: () => void }) {
   const [acceptNda, setAcceptNda] = useState(false);
 
   const mut = useMutation({
-    mutationFn: () => become({ data: { displayName, payoutEmail: payoutEmail || undefined, acceptTerms, acceptNda } }),
-    onSuccess: () => { toast.success("You're in! Your referral link is ready."); onJoined(); },
+    mutationFn: () =>
+      become({
+        data: { displayName, payoutEmail: payoutEmail || undefined, acceptTerms, acceptNda },
+      }),
+    onSuccess: () => {
+      toast.success("You're in! Your referral link is ready.");
+      onJoined();
+    },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not enrol"),
   });
 
@@ -158,25 +175,36 @@ function JoinCard({ onJoined }: { onJoined: () => void }) {
       <CardHeader>
         <CardTitle>Become a partner</CardTitle>
         <CardDescription>
-          Get a unique link. Schools that subscribe through it earn you 10% of every payment, for life.
-          Minimum payout $50; paid monthly via manual bank transfer.
+          Get a unique link. Schools that subscribe through it earn you 10% of every payment, for
+          life. Minimum payout $50; paid monthly via manual bank transfer.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
           <Label htmlFor="dn">Display name</Label>
-          <Input id="dn" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your name or organisation" />
+          <Input
+            id="dn"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            placeholder="Your name or organisation"
+          />
         </div>
         <div>
           <Label htmlFor="pe">Payout email (optional)</Label>
-          <Input id="pe" type="email" value={payoutEmail} onChange={(e) => setPayoutEmail(e.target.value)} placeholder="finance@example.com" />
+          <Input
+            id="pe"
+            type="email"
+            value={payoutEmail}
+            onChange={(e) => setPayoutEmail(e.target.value)}
+            placeholder="finance@example.com"
+          />
         </div>
         <label className="flex items-start gap-2 text-sm">
           <Checkbox checked={acceptTerms} onCheckedChange={(v) => setAcceptTerms(v === true)} />
           <span>
             I accept the <strong>Partner Terms</strong>: 10% recurring commission, $50 minimum,
             refunds reverse commission, no misrepresentation, breach may trigger a show-cause notice
-            and suspension or termination at CurriculumOS's discretion.
+            and suspension or termination at Syllabus Synk's discretion.
           </span>
         </label>
         <label className="flex items-start gap-2 text-sm">
@@ -187,8 +215,10 @@ function JoinCard({ onJoined }: { onJoined: () => void }) {
             with, build, or actively promote a competing curriculum-planning product.
           </span>
         </label>
-        <Button disabled={mut.isPending || !displayName.trim() || !acceptTerms || !acceptNda}
-                onClick={() => mut.mutate()}>
+        <Button
+          disabled={mut.isPending || !displayName.trim() || !acceptTerms || !acceptNda}
+          onClick={() => mut.mutate()}
+        >
           {mut.isPending ? "Enrolling…" : "Enrol & generate my link"}
         </Button>
       </CardContent>
@@ -197,41 +227,55 @@ function JoinCard({ onJoined }: { onJoined: () => void }) {
 }
 
 function LinkCard({ code }: { code: string }) {
-  const url = typeof window !== "undefined"
-    ? `${window.location.origin}/?ref=${code}`
-    : `https://curriculumos.app/?ref=${code}`;
+  const url =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/?ref=${code}`
+      : `https://curriculumos.app/?ref=${code}`;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Your referral link</CardTitle>
-        <CardDescription>Code: <span className="font-mono">{code}</span></CardDescription>
+        <CardDescription>
+          Code: <span className="font-mono">{code}</span>
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex gap-2">
           <Input readOnly value={url} className="font-mono text-xs" />
-          <Button variant="outline" onClick={() => {
-            navigator.clipboard.writeText(url);
-            toast.success("Link copied");
-          }}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              navigator.clipboard.writeText(url);
+              toast.success("Link copied");
+            }}
+          >
             <Copy className="h-4 w-4" />
           </Button>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" asChild>
-            <a href={`https://wa.me/?text=${encodeURIComponent(`Try CurriculumOS — ${url}`)}`}
-               target="_blank" rel="noreferrer">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`Try Syllabus Synk — ${url}`)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
               <Share2 className="h-4 w-4 mr-1" /> WhatsApp
             </a>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <a href={`mailto:?subject=${encodeURIComponent("CurriculumOS")}&body=${encodeURIComponent(url)}`}>
+            <a
+              href={`mailto:?subject=${encodeURIComponent("Syllabus Synk")}&body=${encodeURIComponent(url)}`}
+            >
               <Share2 className="h-4 w-4 mr-1" /> Email
             </a>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
-               target="_blank" rel="noreferrer">
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
               <Share2 className="h-4 w-4 mr-1" /> LinkedIn
             </a>
           </Button>
@@ -275,5 +319,9 @@ function StatusBadge({ status }: { status: string }) {
     reversed: "bg-zinc-200 text-zinc-700",
     forfeited: "bg-red-100 text-red-900",
   };
-  return <Badge className={variant[status] ?? ""} variant="secondary">{status}</Badge>;
+  return (
+    <Badge className={variant[status] ?? ""} variant="secondary">
+      {status}
+    </Badge>
+  );
 }

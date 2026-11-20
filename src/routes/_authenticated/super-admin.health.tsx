@@ -6,11 +6,20 @@ import { getLiveHealth, listHealthSnapshots, captureHealthSnapshot } from "@/lib
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Activity, AlertTriangle, CheckCircle2, Database, Gauge, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Gauge,
+  Loader2,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/super-admin/health")({
-  head: () => ({ meta: [{ title: "Platform health — CurriculumOS" }] }),
+  head: () => ({ meta: [{ title: "Platform health — Syllabus Synk" }] }),
   component: HealthPage,
 });
 
@@ -20,8 +29,15 @@ function HealthPage() {
   const captureFn = useServerFn(captureHealthSnapshot);
   const qc = useQueryClient();
 
-  const live = useQuery({ queryKey: ["health-live"], queryFn: () => liveFn(), refetchInterval: 60_000 });
-  const hist = useQuery({ queryKey: ["health-hist", 24], queryFn: () => histFn({ data: { hours: 24 } }) });
+  const live = useQuery({
+    queryKey: ["health-live"],
+    queryFn: () => liveFn(),
+    refetchInterval: 60_000,
+  });
+  const hist = useQuery({
+    queryKey: ["health-hist", 24],
+    queryFn: () => histFn({ data: { hours: 24 } }),
+  });
 
   const capture = useMutation({
     mutationFn: () => captureFn(),
@@ -43,8 +59,11 @@ function HealthPage() {
   }, [live.error]);
 
   if (live.isLoading) {
-    return <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
   }
 
   if (live.error) {
@@ -52,7 +71,9 @@ function HealthPage() {
       <div className="container mx-auto max-w-2xl px-4 py-16 text-center">
         <ShieldCheck className="mx-auto h-10 w-10 text-muted-foreground" />
         <h1 className="mt-4 text-2xl font-semibold">Super-admin only</h1>
-        <Button asChild className="mt-6"><Link to="/admin">Back to admin</Link></Button>
+        <Button asChild className="mt-6">
+          <Link to="/admin">Back to admin</Link>
+        </Button>
       </div>
     );
   }
@@ -81,19 +102,38 @@ function HealthPage() {
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric icon={Gauge} label="Connections" value={`${d.metrics.connections_pct ?? 0}%`}
+        <Metric
+          icon={Gauge}
+          label="Connections"
+          value={`${d.metrics.connections_pct ?? 0}%`}
           sub={`${d.metrics.connections_active}/${d.metrics.connections_max}`}
-          tone={(d.metrics.connections_pct ?? 0) > d.thresholds.connections_warn ? "warn" : "ok"} />
-        <Metric icon={Database} label="DB size" value={`${d.metrics.db_size_mb ?? 0} MB`} tone="ok" />
-        <Metric icon={CheckCircle2} label="Cache hit" value={`${d.metrics.cache_hit_pct ?? 0}%`}
-          tone={(d.metrics.cache_hit_pct ?? 100) < d.thresholds.cache_hit_info ? "info" : "ok"} />
-        <Metric icon={AlertTriangle} label="AI error rate (5m)" value={`${d.errorRate.toFixed(1)}%`}
+          tone={(d.metrics.connections_pct ?? 0) > d.thresholds.connections_warn ? "warn" : "ok"}
+        />
+        <Metric
+          icon={Database}
+          label="DB size"
+          value={`${d.metrics.db_size_mb ?? 0} MB`}
+          tone="ok"
+        />
+        <Metric
+          icon={CheckCircle2}
+          label="Cache hit"
+          value={`${d.metrics.cache_hit_pct ?? 0}%`}
+          tone={(d.metrics.cache_hit_pct ?? 100) < d.thresholds.cache_hit_info ? "info" : "ok"}
+        />
+        <Metric
+          icon={AlertTriangle}
+          label="AI error rate (5m)"
+          value={`${d.errorRate.toFixed(1)}%`}
           sub={`${d.errors}/${d.total} runs`}
-          tone={d.errorRate > d.thresholds.error_rate_critical ? "critical" : "ok"} />
+          tone={d.errorRate > d.thresholds.error_rate_critical ? "critical" : "ok"}
+        />
       </div>
 
       <Card className="mt-6">
-        <CardHeader><CardTitle>Active alerts</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Active alerts</CardTitle>
+        </CardHeader>
         <CardContent>
           {d.issues.length === 0 ? (
             <p className="text-sm text-emerald-600 flex items-center gap-2">
@@ -118,12 +158,25 @@ function HealthPage() {
       <HistorySection snaps={hist.data ?? []} loading={hist.isLoading} />
 
       <Card className="mt-6">
-        <CardHeader><CardTitle>Thresholds</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Thresholds</CardTitle>
+        </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-1">
-          <p>• Connections &gt; {d.thresholds.connections_warn}% → <Badge variant="secondary">WARN</Badge></p>
-          <p>• AI error rate &gt; {d.thresholds.error_rate_critical}% over 5 min → <Badge variant="destructive">CRITICAL</Badge></p>
-          <p>• Cache hit &lt; {d.thresholds.cache_hit_info}% → <Badge>INFO</Badge></p>
-          <p className="pt-2">Cron `/api/public/cron/health-check` should run every 5 min to persist snapshots and notify super-admins on warn/critical.</p>
+          <p>
+            • Connections &gt; {d.thresholds.connections_warn}% →{" "}
+            <Badge variant="secondary">WARN</Badge>
+          </p>
+          <p>
+            • AI error rate &gt; {d.thresholds.error_rate_critical}% over 5 min →{" "}
+            <Badge variant="destructive">CRITICAL</Badge>
+          </p>
+          <p>
+            • Cache hit &lt; {d.thresholds.cache_hit_info}% → <Badge>INFO</Badge>
+          </p>
+          <p className="pt-2">
+            Cron `/api/public/cron/health-check` should run every 5 min to persist snapshots and
+            notify super-admins on warn/critical.
+          </p>
         </CardContent>
       </Card>
     </div>
@@ -134,21 +187,30 @@ function HistorySection({ snaps, loading }: { snaps: any[]; loading: boolean }) 
   const max = useMemo(() => Math.max(1, ...snaps.map((s) => s.connections_pct ?? 0)), [snaps]);
   return (
     <Card className="mt-6">
-      <CardHeader><CardTitle>Last 24 h — connection pool %</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Last 24 h — connection pool %</CardTitle>
+      </CardHeader>
       <CardContent>
         {loading ? (
-          <div className="py-10 text-center"><Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" /></div>
+          <div className="py-10 text-center">
+            <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
+          </div>
         ) : snaps.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No snapshots yet — click "Capture snapshot" or wait for the cron tick.</p>
+          <p className="text-sm text-muted-foreground">
+            No snapshots yet — click "Capture snapshot" or wait for the cron tick.
+          </p>
         ) : (
           <>
             <div className="flex items-end gap-1 h-32">
               {snaps.map((s) => {
                 const tone =
-                  s.severity === "critical" ? "from-red-500 to-rose-400" :
-                  s.severity === "warn" ? "from-amber-500 to-orange-400" :
-                  s.severity === "info" ? "from-sky-500 to-cyan-400" :
-                  "from-emerald-500 to-teal-400";
+                  s.severity === "critical"
+                    ? "from-red-500 to-rose-400"
+                    : s.severity === "warn"
+                      ? "from-amber-500 to-orange-400"
+                      : s.severity === "info"
+                        ? "from-sky-500 to-cyan-400"
+                        : "from-emerald-500 to-teal-400";
                 return (
                   <div
                     key={s.id}

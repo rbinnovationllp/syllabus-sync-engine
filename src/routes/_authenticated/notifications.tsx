@@ -15,11 +15,14 @@ import {
 } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — CurriculumOS" }] }),
+  head: () => ({ meta: [{ title: "Notifications — Syllabus Synk" }] }),
   component: NotificationsPage,
 });
 
-const SEVERITY: Record<string, { dot: string; label: "default" | "secondary" | "destructive" | "outline" }> = {
+const SEVERITY: Record<
+  string,
+  { dot: string; label: "default" | "secondary" | "destructive" | "outline" }
+> = {
   info: { dot: "bg-sky-500", label: "secondary" },
   warn: { dot: "bg-amber-500", label: "secondary" },
   critical: { dot: "bg-rose-500", label: "destructive" },
@@ -43,10 +46,16 @@ function NotificationsPage() {
     qc.invalidateQueries({ queryKey: ["notif-recent"] });
   };
 
-  const markOne = useMutation({ mutationFn: (id: string) => markFn({ data: { id } }), onSuccess: refresh });
+  const markOne = useMutation({
+    mutationFn: (id: string) => markFn({ data: { id } }),
+    onSuccess: refresh,
+  });
   const markAll = useMutation({
     mutationFn: () => markAllFn(),
-    onSuccess: () => { toast.success("All marked as read"); refresh(); },
+    onSuccess: () => {
+      toast.success("All marked as read");
+      refresh();
+    },
   });
   const del = useMutation({
     mutationFn: (id: string) => delFn({ data: { id } }),
@@ -63,7 +72,8 @@ function NotificationsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
           <p className="text-sm text-muted-foreground">
-            {unread > 0 ? `${unread} unread` : "All caught up"} · curriculum risk, schedule changes, training reminders.
+            {unread > 0 ? `${unread} unread` : "All caught up"} · curriculum risk, schedule changes,
+            training reminders.
           </p>
         </div>
         {unread > 0 && (
@@ -76,9 +86,12 @@ function NotificationsPage() {
       {q.isLoading ? (
         <div className="text-sm text-muted-foreground">Loading…</div>
       ) : rows.length === 0 ? (
-        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">
-          No notifications yet. We'll alert you here when syllabus risk, training, or schedule changes appear.
-        </CardContent></Card>
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            No notifications yet. We'll alert you here when syllabus risk, training, or schedule
+            changes appear.
+          </CardContent>
+        </Card>
       ) : (
         <div className="space-y-2">
           {rows.map((n: any) => {
@@ -90,8 +103,12 @@ function NotificationsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium">{n.title}</span>
-                      <Badge variant={sev.label} className="text-[10px]">{n.severity}</Badge>
-                      <Badge variant="outline" className="text-[10px]">{n.type}</Badge>
+                      <Badge variant={sev.label} className="text-[10px]">
+                        {n.severity}
+                      </Badge>
+                      <Badge variant="outline" className="text-[10px]">
+                        {n.type}
+                      </Badge>
                       {!n.read_at && <Badge className="text-[10px]">new</Badge>}
                     </div>
                     {n.body && <p className="text-sm text-muted-foreground mt-1">{n.body}</p>}
@@ -101,7 +118,12 @@ function NotificationsPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {n.link && (
-                      <Button asChild size="sm" variant="ghost" onClick={() => !n.read_at && markOne.mutate(n.id)}>
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => !n.read_at && markOne.mutate(n.id)}
+                      >
                         <Link to={n.link as any}>
                           Open <ExternalLink className="h-3 w-3 ml-1" />
                         </Link>
@@ -112,7 +134,12 @@ function NotificationsPage() {
                         Mark read
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => del.mutate(n.id)} aria-label="Delete">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => del.mutate(n.id)}
+                      aria-label="Delete"
+                    >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>

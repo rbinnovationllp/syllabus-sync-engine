@@ -1,4 +1,5 @@
-﻿import { createServerFn } from "@tanstack/react-start";
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
+import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { requireOrgFeature } from "@/lib/plan-entitlements";
@@ -44,15 +45,44 @@ async function loadAcademicContext(supabase: any, userId: string) {
     .maybeSingle();
   if (yearError) throw new Error(yearError.message);
 
-  if (!year) return { memberships, orgIds, year: null, subjects: [], curricula: [], exams: [], events: [], aiRuns: [] };
+  if (!year)
+    return {
+      memberships,
+      orgIds,
+      year: null,
+      subjects: [],
+      curricula: [],
+      exams: [],
+      events: [],
+      aiRuns: [],
+    };
 
   const [subjectsRes, curriculaRes, examsRes, eventsRes, runsRes, capacityRes] = await Promise.all([
     supabase.from("grade_subjects").select("*").eq("academic_year_id", year.id),
     supabase.from("subject_curricula").select("*").eq("academic_year_id", year.id),
-    supabase.from("exam_windows").select("*").eq("academic_year_id", year.id).order("start_date", { ascending: true }),
-    supabase.from("events").select("*").eq("academic_year_id", year.id).order("start_date", { ascending: true }),
-    supabase.from("ai_runs").select("*").eq("year_id", year.id).order("created_at", { ascending: false }).limit(25),
-    supabase.from("capacity_results").select("*").eq("academic_year_id", year.id).order("computed_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase
+      .from("exam_windows")
+      .select("*")
+      .eq("academic_year_id", year.id)
+      .order("start_date", { ascending: true }),
+    supabase
+      .from("events")
+      .select("*")
+      .eq("academic_year_id", year.id)
+      .order("start_date", { ascending: true }),
+    supabase
+      .from("ai_runs")
+      .select("*")
+      .eq("year_id", year.id)
+      .order("created_at", { ascending: false })
+      .limit(25),
+    supabase
+      .from("capacity_results")
+      .select("*")
+      .eq("academic_year_id", year.id)
+      .order("computed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   return {
@@ -116,19 +146,32 @@ function teacherRows(ctx: any) {
 function recoveryRecommendations(input: z.infer<typeof simulationInput>, baseCompletion: number) {
   const recs = [];
   if (input.lost_days > 0) {
-    recs.push(`Recover ${input.lost_days} lost days by adding focused catch-up blocks for priority chapters.`);
-    recs.push("Protect revision time first; move lower-weight activities into homework or project mode.");
+    recs.push(
+      `Recover ${input.lost_days} lost days by adding focused catch-up blocks for priority chapters.`,
+    );
+    recs.push(
+      "Protect revision time first; move lower-weight activities into homework or project mode.",
+    );
   }
   if (input.affected_teacher) {
-    recs.push(`Create a substitute plan for ${input.affected_teacher} and redistribute pending classes for two weeks.`);
+    recs.push(
+      `Create a substitute plan for ${input.affected_teacher} and redistribute pending classes for two weeks.`,
+    );
   }
   if (input.exam_shift_days < 0) {
-    recs.push("Exams moved earlier: freeze non-essential events and start revision readiness review immediately.");
+    recs.push(
+      "Exams moved earlier: freeze non-essential events and start revision readiness review immediately.",
+    );
   }
   if (baseCompletion < 70) {
-    recs.push("Syllabus completion is below target; schedule weekly principal review until the risk indicator improves.");
+    recs.push(
+      "Syllabus completion is below target; schedule weekly principal review until the risk indicator improves.",
+    );
   }
-  if (!recs.length) recs.push("No major disruption detected. Continue normal monitoring and keep buffer days protected.");
+  if (!recs.length)
+    recs.push(
+      "No major disruption detected. Continue normal monitoring and keep buffer days protected.",
+    );
   return recs;
 }
 
@@ -136,26 +179,49 @@ export const simulateAcademicScenario = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => simulationInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const ctx = await loadAcademicContext(context.supabase, context.userId);
     const baseCompletion = completionFor(ctx);
-    const completionImpact = clamp(data.lost_days * 1.3 + Math.max(0, -data.exam_shift_days) * 0.7, 0, 55);
+    const completionImpact = clamp(
+      data.lost_days * 1.3 + Math.max(0, -data.exam_shift_days) * 0.7,
+      0,
+      55,
+    );
     const projectedCompletion = clamp(baseCompletion - completionImpact);
-    const teacherLoadImpact = clamp(50 + data.lost_days * 2 + (data.affected_teacher ? 18 : 0), 0, 100);
-    const revisionRisk = clamp(100 - projectedCompletion + Math.max(0, -data.exam_shift_days) * 3, 0, 100);
+    const teacherLoadImpact = clamp(
+      50 + data.lost_days * 2 + (data.affected_teacher ? 18 : 0),
+      0,
+      100,
+    );
+    const revisionRisk = clamp(
+      100 - projectedCompletion + Math.max(0, -data.exam_shift_days) * 3,
+      0,
+      100,
+    );
     const recommendations = recoveryRecommendations(data, baseCompletion);
 
     let saved = null;
     if (data.save && ctx.year) {
       const db = context.supabase as any;
-      const { data: row } = await db.from("v2_simulations").insert({
-        org_id: ctx.year.org_id,
-        year_id: ctx.year.id,
-        user_id: context.userId,
-        scenario_type: data.scenario_type,
-        inputs: data,
-        result: { baseCompletion, projectedCompletion, teacherLoadImpact, revisionRisk, recommendations },
-      }).select("*").maybeSingle();
+      const { data: row } = await db
+        .from("v2_simulations")
+        .insert({
+          org_id: ctx.year.org_id,
+          year_id: ctx.year.id,
+          user_id: context.userId,
+          scenario_type: data.scenario_type,
+          inputs: data,
+          result: {
+            baseCompletion,
+            projectedCompletion,
+            teacherLoadImpact,
+            revisionRisk,
+            recommendations,
+          },
+        })
+        .select("*")
+        .maybeSingle();
       saved = row;
     }
 
@@ -176,10 +242,13 @@ export const simulateAcademicScenario = createServerFn({ method: "POST" })
 export const getTeacherPerformanceIntelligence = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const ctx = await loadAcademicContext(context.supabase, context.userId);
     const teachers = teacherRows(ctx).sort((a, b) => b.pending - a.pending);
-    const averageCompletion = teachers.length ? clamp(teachers.reduce((sum, t) => sum + t.completion, 0) / teachers.length) : 0;
+    const averageCompletion = teachers.length
+      ? clamp(teachers.reduce((sum, t) => sum + t.completion, 0) / teachers.length)
+      : 0;
     return {
       year: ctx.year,
       summary: {
@@ -200,6 +269,7 @@ export const getTeacherPerformanceIntelligence = createServerFn({ method: "GET" 
 export const getStudentLearningIntelligence = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const ctx = await loadAcademicContext(context.supabase, context.userId);
     const db = context.supabase as any;
@@ -207,7 +277,10 @@ export const getStudentLearningIntelligence = createServerFn({ method: "GET" })
     let hasStudentData = false;
 
     try {
-      const { count, error } = await db.from("students").select("*", { count: "exact", head: true }).in("org_id", ctx.orgIds);
+      const { count, error } = await db
+        .from("students")
+        .select("*", { count: "exact", head: true })
+        .in("org_id", ctx.orgIds);
       if (!error) {
         hasStudentData = true;
         studentCount = count ?? 0;
@@ -222,9 +295,25 @@ export const getStudentLearningIntelligence = createServerFn({ method: "GET" })
       hasStudentData,
       studentCount,
       cohorts: [
-        { label: "At-risk learning cohort", value: hasStudentData ? clamp(100 - completion) : 0, note: hasStudentData ? "Needs intervention review" : "Connect student assessment data to activate." },
-        { label: "Homework support cohort", value: hasStudentData ? 18 : 0, note: hasStudentData ? "Monitor weekly" : "Awaiting homework completion data." },
-        { label: "Revision-ready cohort", value: hasStudentData ? completion : 0, note: hasStudentData ? "Ready for structured revision" : "Awaiting student learning records." },
+        {
+          label: "At-risk learning cohort",
+          value: hasStudentData ? clamp(100 - completion) : 0,
+          note: hasStudentData
+            ? "Needs intervention review"
+            : "Connect student assessment data to activate.",
+        },
+        {
+          label: "Homework support cohort",
+          value: hasStudentData ? 18 : 0,
+          note: hasStudentData ? "Monitor weekly" : "Awaiting homework completion data.",
+        },
+        {
+          label: "Revision-ready cohort",
+          value: hasStudentData ? completion : 0,
+          note: hasStudentData
+            ? "Ready for structured revision"
+            : "Awaiting student learning records.",
+        },
       ],
       interventionPlan: [
         "Connect attendance, homework, and assessment tables for individual student scoring.",
@@ -238,6 +327,7 @@ export const generateParentCommunication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => parentDraftInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "parent_hub");
     const ctx = await loadAcademicContext(context.supabase, context.userId);
     const schoolName = ctx.year?.schools?.name ?? "the school";
@@ -260,20 +350,27 @@ export const generateParentCommunication = createServerFn({ method: "POST" })
     let saved = null;
     if (data.save && ctx.year) {
       const db = context.supabase as any;
-      const { data: row } = await db.from("v2_parent_messages").insert({
-        org_id: ctx.year.org_id,
-        year_id: ctx.year.id,
-        user_id: context.userId,
-        communication_type: data.communication_type,
-        audience: data.audience,
-        language: data.language,
-        prompt: data.prompt,
-        content: draft,
-      }).select("*").maybeSingle();
+      const { data: row } = await db
+        .from("v2_parent_messages")
+        .insert({
+          org_id: ctx.year.org_id,
+          year_id: ctx.year.id,
+          user_id: context.userId,
+          communication_type: data.communication_type,
+          audience: data.audience,
+          language: data.language,
+          prompt: data.prompt,
+          content: draft,
+        })
+        .select("*")
+        .maybeSingle();
       saved = row;
     }
 
-    return { year: ctx.year, title: `${data.communication_type} for ${data.audience}`, content: draft, saved };
+    return {
+      year: ctx.year,
+      title: `${data.communication_type} for ${data.audience}`,
+      content: draft,
+      saved,
+    };
   });
-
-

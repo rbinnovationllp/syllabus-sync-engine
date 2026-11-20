@@ -1,93 +1,59 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
-import { listMyAcademicYears } from "@/lib/onboarding.functions";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Plus, BookLock, Users, Gauge, Share2, FileText } from "lucide-react";
-
-export const Route = createFileRoute("/_authenticated/dashboard")({
-  component: DashboardPage,
-});
-
-function DashboardPage() {
-  const fetchYears = useServerFn(listMyAcademicYears);
-  const navigate = useNavigate();
-  const { data, isLoading } = useQuery({
-    queryKey: ["my-academic-years"],
-    queryFn: () => fetchYears(),
-  });
-
+export const Route = createFileRoute("/_authenticated/dashboard")({ component: Dashboard });
+function Dashboard() {
   return (
-    <AppShell title="Dashboard">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Your academic years</h1>
-          <p className="text-sm text-muted-foreground">Each year holds your school's calendar, capacity, and curriculum plan.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => navigate({ to: "/account/usage" })}>
-            <Gauge className="h-4 w-4 mr-1" /> Plan & usage
-          </Button>
-          <Button variant="outline" onClick={() => navigate({ to: "/partner" })}>
-            <Share2 className="h-4 w-4 mr-1" /> Refer & earn
-          </Button>
-          <Button variant="outline" onClick={() => navigate({ to: "/school/profile" })}>
-            <BookLock className="h-4 w-4 mr-1" /> School profile
-          </Button>
-          <Button variant="outline" onClick={() => navigate({ to: "/assignments" })}>
-            <Users className="h-4 w-4 mr-1" /> Assignments
-          </Button>
-          <Button variant="outline" onClick={() => navigate({ to: "/curriculum/proposals" })}>
-            <FileText className="h-4 w-4 mr-1" /> My proposals
-          </Button>
-          <Button onClick={() => navigate({ to: "/onboarding" })}>
-            <Plus className="h-4 w-4 mr-1" /> New academic year
+    <AppShell title="AI Classes">
+      <section className="space-y-8">
+        <div className="rounded-2xl bg-slate-950 text-white p-8">
+          <p className="text-violet-300">CLASSES 3–12 · ENGLISH & HINDI</p>
+          <h1 className="my-4 text-3xl font-bold">Your school’s AI education workspace</h1>
+          <p>Plan age-appropriate AI learning, prepare lessons and support your teachers.</p>
+          <Button asChild className="mt-6">
+            <Link to="/ai-education-premium">Open AI Classes</Link>
           </Button>
         </div>
-      </div>
-
-      {isLoading ? (
-        <div className="text-sm text-muted-foreground">Loading…</div>
-      ) : !data || data.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Start your first plan</CardTitle>
-            <CardDescription>Run the 4-step onboarding to compute your instructional capacity.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => navigate({ to: "/onboarding" })}>Start onboarding</Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.map((y) => {
-            const school = Array.isArray(y.schools) ? y.schools[0] : y.schools;
-            return (
-              <Link
-                key={y.id}
-                to="/results/$yearId"
-                params={{ yearId: y.id }}
-                className="block"
-              >
-                <Card className="hover:border-primary transition-colors h-full">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-base">
-                      <Calendar className="h-4 w-4" /> {y.label}
-                    </CardTitle>
-                    <CardDescription>{school?.name}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="text-xs text-muted-foreground space-y-1">
-                    <div>{y.start_date} → {y.end_date}</div>
-                    <div>{school?.country} · {school?.board?.toUpperCase()}</div>
-                  </CardContent>
-                </Card>
-              </Link>
-            );
-          })}
+        <div className="grid gap-6 md:grid-cols-3">
+          <article className="rounded-xl border p-6 space-y-4">
+            <h2 className="text-xl font-semibold">1. Set up your school</h2>
+            <p>Create or view your school profile and regional context.</p>
+            <Link to="/school/profile" className="underline">
+              School profile
+            </Link>
+          </article>
+          <article className="rounded-xl border p-6 space-y-4">
+            <h2 className="text-xl font-semibold">2. Choose classes and plans</h2>
+            <p>
+              Review AI education packages, class access and available trials. School administrators
+              manage subscriptions and teacher assignments.
+            </p>
+            <Link to="/ai-education-premium" className="underline">
+              AI Classes and subscriptions
+            </Link>
+          </article>
+          <article className="rounded-xl border p-6 space-y-4">
+            <h2 className="text-xl font-semibold">3. Deliver AI classes</h2>
+            <p>
+              Use your assigned classes to draft annual AI curricula, weekly activities and learning
+              checks. Review generated material before teaching.
+            </p>
+            <Link to="/ai-education-premium" className="underline">
+              Teaching workspace
+            </Link>
+          </article>
         </div>
-      )}
+        <p>
+          Starting in India, with regional settings designed to support expansion across Asia. Local
+          requirements must be reviewed by each school.
+        </p>
+        <div className="flex flex-wrap gap-6">
+          <Link to="/seats">School members</Link>
+          <Link to="/school-storage">School storage</Link>
+          <Link to="/account/usage">Billing receipts</Link>
+          <Link to="/school-governance">School governance</Link>
+        </div>
+      </section>
     </AppShell>
   );
 }

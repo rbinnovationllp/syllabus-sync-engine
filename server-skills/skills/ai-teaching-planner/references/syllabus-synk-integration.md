@@ -1,8 +1,8 @@
-# Syllabus Synk (CurriculumOS) Integration
+# Syllabus Synk AI Classes integration
 
 ## What Syllabus Synk is (verified from syllabus-synk.in — re-check before quoting specifics, this may change)
 
-Syllabus Synk is the product name for **CurriculumOS**, a capacity-aware academic-year planning tool for K-12 schools (boards include CBSE, ICSE, IB, Cambridge, and others), built by Rashi Bhartiya Innovation LLP. Its **AI Future Workforce** add-on generates grade-wise AI learning paths for Classes 1–12 at one or two AI periods per week, without displacing regular subject periods. Do not state its current pricing, plan tiers, or exact feature list as fact without verifying live — the public page does not itself list a fixed price, only "free pilot" language, and product details change. If a teacher asks for current pricing/signup specifics, say plainly that this must be confirmed on syllabus-synk.in or with their support contact rather than guessing.
+Syllabus Synk is a school AI Classes product for Classes 3–12, built by Rashi Bhartiya Innovation LLP. It supports grade-wise AI learning pathways at one or two AI periods per week. Do not state current pricing, plan tiers, or exact feature availability as fact without checking the approved catalogue. If a teacher asks for current pricing or signup specifics, direct them to the approved school administrator or syllabus-synk.in rather than guessing.
 
 This skill does **not** have a standing data connection to Syllabus Synk. If a Syllabus Synk/CurriculumOS connector appears in the available tools, use it to read the school's plan or calendar directly. Otherwise, always ask the user to paste, upload, or describe the relevant plan/calendar content — never fabricate what a school's specific Syllabus Synk plan contains.
 
@@ -77,7 +77,6 @@ Distribute the total available periods across period types. These starting ratio
 
 | Band | Topic delivery (theory+practical) | Revision | Assessment | Project/capstone | Buffer |
 |---|---|---|---|---|---|
-| Classes 1–2 | ~70% | ~10% | ~10% (mostly oral/observation) | — (folded into activities) | ~10% |
 | Classes 3–5 | ~65% | ~10% | ~10% | ~5% (small projects) | ~10% |
 | Classes 6–8 | ~60% | ~10% | ~10% | ~15% | ~5% |
 | Classes 9–10 | ~50% | ~10% | ~10% | ~25% (AI project cycle needs sustained periods) | ~5% |

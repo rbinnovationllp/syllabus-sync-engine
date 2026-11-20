@@ -14,7 +14,7 @@ export type TeachingPlan = z.infer<typeof teachingPlanSchema>;
 export const annualPlanSchema = z.object({
   title: z.string().min(1).max(200),
   grade_progression: z.string().min(1),
-  periods_per_week: z.literal(2),
+  periods_per_week: z.number().int().min(1).max(7),
   modules: z.array(z.object({
     week_start: z.number().int().min(1).max(60), week_end: z.number().int().min(1).max(60),
     title: z.string().min(1), competencies: z.array(z.string()).min(1).max(12),

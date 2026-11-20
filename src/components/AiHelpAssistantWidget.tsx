@@ -23,7 +23,7 @@ export function AiHelpAssistantWidget() {
     {
       role: "assistant",
       content:
-        "Hi, I am Ask Synk AI. Ask me about Syllabus Synk, AI Education Premium for Classes 1-12, demo plans, pricing, implementation, dashboards, or curriculum planning.",
+        "Hi, I am Ask Synk AI. Ask me about Syllabus Synk AI Classes for Classes 3–12, AI lesson activities, English/Hindi support, class packages or teacher setup.",
     },
   ]);
   const askFn = useServerFn(askAiHelpAssistant);

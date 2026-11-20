@@ -34,7 +34,7 @@ Never just name a tool — always cover:
 - Disclose AI assistance where required.
 - Follow school rules and tool age restrictions.
 
-**Younger bands (Classes 1–5)**: teach these through simple rules, short stories, and concrete examples — not abstract principles.
+**Younger bands (Classes 3–5)**: teach these through simple rules, short stories, and concrete examples — not abstract principles.
 **Older bands (Classes 6–12)**: use case studies, fact-checking exercises, debates, and (from Classes 9–12) structured ethical-analysis frameworks and project documentation requirements.
 
 ## Projects — safety and scope rules

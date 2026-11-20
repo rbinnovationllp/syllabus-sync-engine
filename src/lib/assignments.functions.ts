@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -39,7 +40,11 @@ export const listSchoolTeachers = createServerFn({ method: "POST" })
             .order("grade")
         : Promise.resolve({ data: [] as any[] }),
       data.academic_year_id
-        ? supabase.from("academic_years").select("id, label, school_id").eq("id", data.academic_year_id).maybeSingle()
+        ? supabase
+            .from("academic_years")
+            .select("id, label, school_id")
+            .eq("id", data.academic_year_id)
+            .maybeSingle()
         : Promise.resolve({ data: null }),
     ]);
 
@@ -73,6 +78,7 @@ export const assignTeacher = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const me = await loadMyOrg(supabase, userId);
     requireAdmin(me.role);
@@ -109,7 +115,8 @@ export const assignTeacher = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) {
-      if (error.code === "23505") throw new Error("That teacher is already assigned to this class/subject.");
+      if (error.code === "23505")
+        throw new Error("That teacher is already assigned to this class/subject.");
       throw new Error(error.message);
     }
     return row;
@@ -117,10 +124,9 @@ export const assignTeacher = createServerFn({ method: "POST" })
 
 export const revokeAssignment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
-    z.object({ id: z.string().uuid() }).parse(input),
-  )
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const me = await loadMyOrg(supabase, userId);
     requireAdmin(me.role);

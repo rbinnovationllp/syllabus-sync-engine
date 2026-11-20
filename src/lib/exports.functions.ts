@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -10,9 +11,16 @@ async function loadAll(supabaseAdmin: any, userId: string, yearId: string) {
     supabaseAdmin
       .from("academic_years")
       .select("*, schools(name,country,board)")
-      .eq("id", yearId).eq("user_id", userId).maybeSingle(),
+      .eq("id", yearId)
+      .eq("user_id", userId)
+      .maybeSingle(),
     supabaseAdmin.from("annual_calendars").select("*").eq("year_id", yearId).maybeSingle(),
-    supabaseAdmin.from("subject_curricula").select("*").eq("year_id", yearId).order("grade").order("subject"),
+    supabaseAdmin
+      .from("subject_curricula")
+      .select("*")
+      .eq("year_id", yearId)
+      .order("grade")
+      .order("subject"),
   ]);
   if (!yearRes.data) throw new Error("Year not found");
   return {
@@ -33,6 +41,7 @@ export const exportYearPdf = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const gate = await requireActiveSubscription(supabase, userId);
     const unpaid = !gate.ok;
@@ -72,7 +81,12 @@ export const exportYearPdf = createServerFn({ method: "POST" })
       let cur = "";
       for (const w of words) {
         const trial = cur ? cur + " " + w : w;
-        if (font.widthOfTextAtSize(trial, size) > max) { lines.push(cur); cur = w; } else { cur = trial; }
+        if (font.widthOfTextAtSize(trial, size) > max) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = trial;
+        }
       }
       if (cur) lines.push(cur);
       return lines;
@@ -81,14 +95,20 @@ export const exportYearPdf = createServerFn({ method: "POST" })
       const size = opts.size ?? 10;
       const f = opts.bold ? bold : font;
       for (const line of wrap(text, size)) {
-        if (y < 50) { page = newPage(); y = 800; }
+        if (y < 50) {
+          page = newPage();
+          y = 800;
+        }
         page.drawText(line, { x: margin, y, size, font: f, color: rgb(0.1, 0.1, 0.15) });
         y -= size + 4;
       }
     };
 
     draw(`CurriculumOS — ${year.label}`, { size: 18, bold: true });
-    draw(`${year.schools?.name ?? ""} · ${year.schools?.country ?? ""} · ${(year.schools?.board ?? "").toUpperCase()}`, { size: 10 });
+    draw(
+      `${year.schools?.name ?? ""} · ${year.schools?.country ?? ""} · ${(year.schools?.board ?? "").toUpperCase()}`,
+      { size: 10 },
+    );
     y -= 8;
 
     if (calendar?.plan) {
@@ -107,11 +127,15 @@ export const exportYearPdf = createServerFn({ method: "POST" })
     }
 
     for (const c of curricula) {
-      page = newPage(); y = 800;
+      page = newPage();
+      y = 800;
       draw(`Grade ${c.grade} · ${c.subject}`, { size: 14, bold: true });
       const chapters = (c.chapters as any[]) ?? [];
       for (const ch of chapters) {
-        draw(`${ch.seq}. ${ch.title}  (wk ${ch.week_no} · ${ch.periods} pds · ${ch.difficulty})`, { size: 11, bold: true });
+        draw(`${ch.seq}. ${ch.title}  (wk ${ch.week_no} · ${ch.periods} pds · ${ch.difficulty})`, {
+          size: 11,
+          bold: true,
+        });
         if (ch.objectives?.length) draw(`Objectives: ${ch.objectives.join("; ")}`);
         if (ch.assessment) draw(`Assessment: ${ch.assessment}`);
         if (ch.notes) draw(`Notes: ${ch.notes}`);
@@ -133,36 +157,120 @@ export const exportYearDocx = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const gate = await requireActiveSubscription(supabase, userId);
     const unpaid = !gate.ok;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { year, calendar, curricula } = await loadAll(supabaseAdmin, userId, data.year_id);
 
-    const { Document, Packer, Paragraph, TextRun, HeadingLevel, Header, AlignmentType } = await import("docx");
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel, Header, AlignmentType } =
+      await import("docx");
 
     const children: any[] = [];
-    children.push(new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(`CurriculumOS — ${year.label}`)] }));
-    children.push(new Paragraph({ children: [new TextRun(`${year.schools?.name ?? ""} · ${year.schools?.country ?? ""} · ${(year.schools?.board ?? "").toUpperCase()}`)] }));
+    children.push(
+      new Paragraph({
+        heading: HeadingLevel.TITLE,
+        children: [new TextRun(`CurriculumOS — ${year.label}`)],
+      }),
+    );
+    children.push(
+      new Paragraph({
+        children: [
+          new TextRun(
+            `${year.schools?.name ?? ""} · ${year.schools?.country ?? ""} · ${(year.schools?.board ?? "").toUpperCase()}`,
+          ),
+        ],
+      }),
+    );
     children.push(new Paragraph({ children: [new TextRun("")] }));
 
     if (calendar?.plan) {
-      children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Annual Calendar")] }));
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_1,
+          children: [new TextRun("Annual Calendar")],
+        }),
+      );
       for (const m of (calendar.plan as any).months ?? []) {
-        children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(`${m.label || m.month} — ${m.teaching_days} teaching days`)] }));
-        if (m.focus_topics?.length) children.push(new Paragraph({ children: [new TextRun({ text: "Focus: ", bold: true }), new TextRun(m.focus_topics.join(", "))] }));
-        if (m.assessments?.length) children.push(new Paragraph({ children: [new TextRun({ text: "Assessments: ", bold: true }), new TextRun(m.assessments.join(", "))] }));
-        if (m.events?.length) children.push(new Paragraph({ children: [new TextRun({ text: "Events: ", bold: true }), new TextRun(m.events.join(", "))] }));
-        if (m.notes) children.push(new Paragraph({ children: [new TextRun({ text: "Notes: ", italics: true }), new TextRun(m.notes)] }));
+        children.push(
+          new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            children: [new TextRun(`${m.label || m.month} — ${m.teaching_days} teaching days`)],
+          }),
+        );
+        if (m.focus_topics?.length)
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Focus: ", bold: true }),
+                new TextRun(m.focus_topics.join(", ")),
+              ],
+            }),
+          );
+        if (m.assessments?.length)
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Assessments: ", bold: true }),
+                new TextRun(m.assessments.join(", ")),
+              ],
+            }),
+          );
+        if (m.events?.length)
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Events: ", bold: true }),
+                new TextRun(m.events.join(", ")),
+              ],
+            }),
+          );
+        if (m.notes)
+          children.push(
+            new Paragraph({
+              children: [new TextRun({ text: "Notes: ", italics: true }), new TextRun(m.notes)],
+            }),
+          );
       }
     }
 
     for (const c of curricula) {
-      children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(`Grade ${c.grade} · ${c.subject}`)] }));
-      for (const ch of ((c.chapters as any[]) ?? [])) {
-        children.push(new Paragraph({ heading: HeadingLevel.HEADING_3, children: [new TextRun(`${ch.seq}. ${ch.title} (wk ${ch.week_no} · ${ch.periods} pds · ${ch.difficulty})`)] }));
-        if (ch.objectives?.length) children.push(new Paragraph({ children: [new TextRun({ text: "Objectives: ", bold: true }), new TextRun(ch.objectives.join("; "))] }));
-        if (ch.assessment) children.push(new Paragraph({ children: [new TextRun({ text: "Assessment: ", bold: true }), new TextRun(ch.assessment)] }));
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_1,
+          children: [new TextRun(`Grade ${c.grade} · ${c.subject}`)],
+        }),
+      );
+      for (const ch of (c.chapters as any[]) ?? []) {
+        children.push(
+          new Paragraph({
+            heading: HeadingLevel.HEADING_3,
+            children: [
+              new TextRun(
+                `${ch.seq}. ${ch.title} (wk ${ch.week_no} · ${ch.periods} pds · ${ch.difficulty})`,
+              ),
+            ],
+          }),
+        );
+        if (ch.objectives?.length)
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Objectives: ", bold: true }),
+                new TextRun(ch.objectives.join("; ")),
+              ],
+            }),
+          );
+        if (ch.assessment)
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Assessment: ", bold: true }),
+                new TextRun(ch.assessment),
+              ],
+            }),
+          );
         if (ch.notes) children.push(new Paragraph({ children: [new TextRun(ch.notes)] }));
       }
     }
@@ -173,7 +281,9 @@ export const exportYearDocx = createServerFn({ method: "POST" })
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                children: [new TextRun({ text: DEMO_WATERMARK_TEXT, color: "BBBBBB", bold: true, size: 32 })],
+                children: [
+                  new TextRun({ text: DEMO_WATERMARK_TEXT, color: "BBBBBB", bold: true, size: 32 }),
+                ],
               }),
             ],
           }),

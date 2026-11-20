@@ -87,17 +87,35 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CurriculumOS - AI Curriculum Planning for K-12 Schools" },
-      { name: "description", content: "Plan an entire academic year in minutes. Capacity-aware scheduling, board-aligned chapter planning, multi-teacher balance, and exam-ready syllabus completion - for CBSE, ICSE, IB, Cambridge, Common Core and more." },
+      { title: "Syllabus Synk — AI Classes and E-Books for Schools, Classes 3–12." },
+      {
+        name: "description",
+        content:
+          "Plan your school’s AI syllabus, schedule AI classes across the term, and explore AI e-books for Classes 3–12.",
+      },
       { name: "author", content: "Rashi Bhartiya Innovation LLP" },
-      { property: "og:title", content: "CurriculumOS - AI Curriculum Planning for K-12 Schools" },
-      { property: "og:description", content: "From holiday calendar to lesson plan in minutes. Built for school leaders worldwide." },
+      {
+        property: "og:title",
+        content: "Syllabus Synk — AI Classes and E-Books for Schools, Classes 3–12.",
+      },
+      {
+        property: "og:description",
+        content:
+          "Teacher-led AI syllabus planning, class scheduling and e-books for Classes 3–12.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "CurriculumOS - AI Curriculum Planning for K-12 Schools" },
-      { name: "twitter:description", content: "From holiday calendar to lesson plan in minutes. Built for school leaders worldwide." },
+      {
+        name: "twitter:title",
+        content: "Syllabus Synk — AI Classes and E-Books for Schools, Classes 3–12.",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Teacher-led AI syllabus planning, class scheduling and e-books for Classes 3–12.",
+      },
       { property: "og:url", content: "https://syllabus-synk.in/" },
-      { property: "og:site_name", content: "CurriculumOS" },
+      { property: "og:site_name", content: "Syllabus Synk" },
     ],
     links: [
       {
@@ -166,8 +184,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
-
-
-
-

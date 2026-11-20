@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const progress=(x)=>fs.appendFileSync('C:/Users/HP/Documents/Codex/2026-09-06/pl/work/typecheck-progress.txt',x+'\n');
+const progress=(x)=>fs.appendFileSync('typecheck-ai-only-progress.log',x+'\n');
 progress('start');
 import ts from 'typescript';
 import path from 'node:path';

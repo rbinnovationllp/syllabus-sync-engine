@@ -34,17 +34,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import {
-  Users,
-  CreditCard,
-  Sparkles,
-  Inbox,
-  ShieldCheck,
-  School,
-  Loader2,
-} from "lucide-react";
+import { Users, CreditCard, Sparkles, Inbox, ShieldCheck, School, Loader2 } from "lucide-react";
 import { EnforcementTab } from "@/components/admin/EnforcementTab";
-import { CurriculumReviewsTab } from "@/components/admin/CurriculumReviewsTab";
 import { AiUsageTab } from "@/components/admin/AiUsageTab";
 import { AiModelSettingsTab } from "@/components/admin/AiModelSettingsTab";
 
@@ -55,7 +46,7 @@ function buildLeadDemoReplyMailto(lead: any) {
   const body = [
     `Dear ${lead.name || "School Leader"},`,
     "",
-    "Thank you for contacting Syllabus Synk. We would be happy to share a demo and show how CurriculumOS can help your school plan the academic year, curriculum, assessments, and AI-assisted academic workflows.",
+    "Thank you for contacting Syllabus Synk. We would be happy to share a demo and show how Syllabus Synk can help your school introduce AI classes, prepare AI lessons and support teachers.",
     "",
     "Please share a convenient date and time for a short demo call. You can also reply with your school board, classes covered, and preferred contact number so we can prepare a relevant walkthrough.",
     "",
@@ -68,7 +59,7 @@ function buildLeadDemoReplyMailto(lead: any) {
 }
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin & CRM â€” CurriculumOS" }] }),
+  head: () => ({ meta: [{ title: "Admin & CRM â€” Syllabus Synk" }] }),
   component: AdminPage,
 });
 
@@ -89,8 +80,7 @@ function AdminPage() {
         <ShieldCheck className="mx-auto h-10 w-10 text-muted-foreground" />
         <h1 className="mt-4 text-2xl font-semibold">Admin access only</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          You don't have permission to view this page. Contact the super admin
-          to request access.
+          You don't have permission to view this page. Contact the super admin to request access.
         </p>
         <Button asChild className="mt-6">
           <Link to="/dashboard">Back to dashboard</Link>
@@ -119,7 +109,7 @@ function AdminDashboard({ isSuperAdmin }: { isSuperAdmin: boolean }) {
 
   const d = overview.data;
   const activeSubs = d.subscriptions.filter((s) =>
-    ["active", "trialing", "past_due"].includes(s.status)
+    ["active", "trialing", "past_due"].includes(s.status),
   ).length;
   const newLeads = d.leads.filter((l) => l.stage === "new").length;
   const aiUsedThisMonth = (() => {
@@ -155,7 +145,12 @@ function AdminDashboard({ isSuperAdmin }: { isSuperAdmin: boolean }) {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={Users} label="Clients" value={d.clients.length} accent="indigo" />
-        <StatCard icon={CreditCard} label="Active subscriptions" value={activeSubs} accent="emerald" />
+        <StatCard
+          icon={CreditCard}
+          label="Active subscriptions"
+          value={activeSubs}
+          accent="emerald"
+        />
         <StatCard icon={Inbox} label="New leads" value={newLeads} accent="pink" />
         <StatCard icon={Sparkles} label="AI credits (MTD)" value={aiUsedThisMonth} accent="amber" />
       </div>
@@ -171,21 +166,47 @@ function AdminDashboard({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           <TabsTrigger value="schools">Schools</TabsTrigger>
           {isSuperAdmin && <TabsTrigger value="access">Admin access</TabsTrigger>}
           {isSuperAdmin && <TabsTrigger value="partners">Partners</TabsTrigger>}
-          {isSuperAdmin && <TabsTrigger value="proposals">Proposals</TabsTrigger>}
+
           {isSuperAdmin && <TabsTrigger value="audit">Audit log</TabsTrigger>}
         </TabsList>
 
-        <TabsContent value="leads"><LeadsTab /></TabsContent>
-        <TabsContent value="clients"><ClientsTab clients={d.clients} /></TabsContent>
-        <TabsContent value="subscriptions"><SubscriptionsTab subs={d.subscriptions} clients={d.clients} /></TabsContent>
-        <TabsContent value="usage"><UsageTab usage={d.usage} clients={d.clients} /></TabsContent>
-        <TabsContent value="ai-usage"><AiUsageTab /></TabsContent>
-        <TabsContent value="ai-models"><AiModelSettingsTab /></TabsContent>
-        <TabsContent value="schools"><SchoolsTab schools={d.schools} /></TabsContent>
-        {isSuperAdmin && <TabsContent value="access"><AccessTab /></TabsContent>}
-        {isSuperAdmin && <TabsContent value="partners"><EnforcementTab /></TabsContent>}
-        {isSuperAdmin && <TabsContent value="proposals"><CurriculumReviewsTab /></TabsContent>}
-        {isSuperAdmin && <TabsContent value="audit"><AuditTab /></TabsContent>}
+        <TabsContent value="leads">
+          <LeadsTab />
+        </TabsContent>
+        <TabsContent value="clients">
+          <ClientsTab clients={d.clients} />
+        </TabsContent>
+        <TabsContent value="subscriptions">
+          <SubscriptionsTab subs={d.subscriptions} clients={d.clients} />
+        </TabsContent>
+        <TabsContent value="usage">
+          <UsageTab usage={d.usage} clients={d.clients} />
+        </TabsContent>
+        <TabsContent value="ai-usage">
+          <AiUsageTab />
+        </TabsContent>
+        <TabsContent value="ai-models">
+          <AiModelSettingsTab />
+        </TabsContent>
+        <TabsContent value="schools">
+          <SchoolsTab schools={d.schools} />
+        </TabsContent>
+        {isSuperAdmin && (
+          <TabsContent value="access">
+            <AccessTab />
+          </TabsContent>
+        )}
+        {isSuperAdmin && (
+          <TabsContent value="partners">
+            <EnforcementTab />
+          </TabsContent>
+        )}
+
+        {isSuperAdmin && (
+          <TabsContent value="audit">
+            <AuditTab />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );
@@ -206,7 +227,9 @@ function StatCard({ icon: Icon, label, value, accent }: any) {
             <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
             <p className="mt-1 text-3xl font-bold">{value}</p>
           </div>
-          <div className={`rounded-xl bg-gradient-to-br ${accents[accent]} p-2.5 text-white shadow-md`}>
+          <div
+            className={`rounded-xl bg-gradient-to-br ${accents[accent]} p-2.5 text-white shadow-md`}
+          >
             <Icon className="h-5 w-5" />
           </div>
         </div>
@@ -231,25 +254,45 @@ function LeadsTab() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  if (q.isLoading) return <div className="py-10 text-center text-muted-foreground">Loading leadsâ€¦</div>;
+  if (q.isLoading)
+    return <div className="py-10 text-center text-muted-foreground">Loading leadsâ€¦</div>;
   const leads = q.data ?? [];
   const [partnerFilter, setPartnerFilter] = useState("");
   const [partnerIdFilter, setPartnerIdFilter] = useState("");
-  const filteredLeads = leads.filter((lead: any) =>
-    (!partnerFilter || (lead.partner_name ?? "").toLowerCase().includes(partnerFilter.toLowerCase())) &&
-    (!partnerIdFilter || (lead.partner_referral_code ?? "").toLowerCase().includes(partnerIdFilter.toLowerCase()))
+  const filteredLeads = leads.filter(
+    (lead: any) =>
+      (!partnerFilter ||
+        (lead.partner_name ?? "").toLowerCase().includes(partnerFilter.toLowerCase())) &&
+      (!partnerIdFilter ||
+        (lead.partner_referral_code ?? "").toLowerCase().includes(partnerIdFilter.toLowerCase())),
   );
   if (leads.length === 0) {
     return (
-      <Card className="mt-4"><CardContent className="p-10 text-center text-muted-foreground">
-        No leads yet. Share your site to start collecting inquiries.
-      </CardContent></Card>
+      <Card className="mt-4">
+        <CardContent className="p-10 text-center text-muted-foreground">
+          No leads yet. Share your site to start collecting inquiries.
+        </CardContent>
+      </Card>
     );
   }
 
   return (
     <Card className="mt-4">
-      <CardHeader><CardTitle>All leads</CardTitle><div className="mt-3 grid gap-3 sm:grid-cols-2"><Input value={partnerFilter} onChange={(e) => setPartnerFilter(e.target.value)} placeholder="Filter by Partner Name" /><Input value={partnerIdFilter} onChange={(e) => setPartnerIdFilter(e.target.value)} placeholder="Filter by Partner ID" /></div></CardHeader>
+      <CardHeader>
+        <CardTitle>All leads</CardTitle>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Input
+            value={partnerFilter}
+            onChange={(e) => setPartnerFilter(e.target.value)}
+            placeholder="Filter by Partner Name"
+          />
+          <Input
+            value={partnerIdFilter}
+            onChange={(e) => setPartnerIdFilter(e.target.value)}
+            placeholder="Filter by Partner ID"
+          />
+        </div>
+      </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -258,7 +301,7 @@ function LeadsTab() {
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>School / Country</TableHead>
-                            <TableHead>Partner referral</TableHead>
+              <TableHead>Partner referral</TableHead>
               <TableHead>Stage</TableHead>
               <TableHead>Reply</TableHead>
             </TableRow>
@@ -274,25 +317,37 @@ function LeadsTab() {
                   {l.phone && <div className="text-xs text-muted-foreground">{l.phone}</div>}
                 </TableCell>
                 <TableCell>
-                  <a className="text-primary hover:underline" href={`mailto:${l.email}`}>{l.email}</a>
-                  {l.message && <div className="text-xs text-muted-foreground line-clamp-2 max-w-xs">{l.message}</div>}
+                  <a className="text-primary hover:underline" href={`mailto:${l.email}`}>
+                    {l.email}
+                  </a>
+                  {l.message && (
+                    <div className="text-xs text-muted-foreground line-clamp-2 max-w-xs">
+                      {l.message}
+                    </div>
+                  )}
                 </TableCell>
                 <TableCell className="text-sm">
                   {l.school_name || "â€”"}
-                  <div className="text-xs text-muted-foreground">{[l.country, l.board].filter(Boolean).join(" â€¢ ")}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {[l.country, l.board].filter(Boolean).join(" â€¢ ")}
+                  </div>
                 </TableCell>
                 <TableCell>
                   <Select
                     value={l.stage}
                     onValueChange={(v) => update.mutate({ id: l.id, stage: v })}
                   >
-                    <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-32">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                      {["new","contacted","demo","won","lost"].map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
+                      {["new", "contacted", "demo", "won", "lost"].map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
                       ))}
                     </SelectContent>
-                                    </Select>
+                  </Select>
                 </TableCell>
                 <TableCell>
                   {l.email ? (
@@ -315,18 +370,26 @@ function LeadsTab() {
 function ClientsTab({ clients }: { clients: any[] }) {
   return (
     <Card className="mt-4">
-      <CardHeader><CardTitle>Clients ({clients.length})</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Clients ({clients.length})</CardTitle>
+      </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
-          <TableHeader><TableRow>
-            <TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Joined</TableHead>
-          </TableRow></TableHeader>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Joined</TableHead>
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {clients.map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="font-medium">{c.display_name || "â€”"}</TableCell>
                 <TableCell>{c.email}</TableCell>
-                <TableCell className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {new Date(c.created_at).toLocaleDateString()}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -340,20 +403,38 @@ function SubscriptionsTab({ subs, clients }: { subs: any[]; clients: any[] }) {
   const emailFor = (id: string) => clients.find((c) => c.id === id)?.email ?? id.slice(0, 8);
   return (
     <Card className="mt-4">
-      <CardHeader><CardTitle>Subscriptions ({subs.length})</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Subscriptions ({subs.length})</CardTitle>
+      </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
-          <TableHeader><TableRow>
-            <TableHead>Client</TableHead><TableHead>Plan</TableHead><TableHead>Status</TableHead>
-            <TableHead>Renews</TableHead><TableHead>Env</TableHead>
-          </TableRow></TableHeader>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Client</TableHead>
+              <TableHead>Plan</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Renews</TableHead>
+              <TableHead>Env</TableHead>
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {subs.map((s) => (
               <TableRow key={s.id}>
                 <TableCell>{emailFor(s.user_id)}</TableCell>
-                <TableCell className="text-xs">{s.product_id}<div className="text-muted-foreground">{s.price_id}</div></TableCell>
-                <TableCell><Badge variant={s.status === "active" ? "default" : "secondary"}>{s.status}</Badge></TableCell>
-                <TableCell className="text-xs text-muted-foreground">{s.current_period_end ? new Date(s.current_period_end).toLocaleDateString() : "â€”"}</TableCell>
+                <TableCell className="text-xs">
+                  {s.product_id}
+                  <div className="text-muted-foreground">{s.price_id}</div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={s.status === "active" ? "default" : "secondary"}>
+                    {s.status}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {s.current_period_end
+                    ? new Date(s.current_period_end).toLocaleDateString()
+                    : "â€”"}
+                </TableCell>
                 <TableCell className="text-xs uppercase">{s.environment}</TableCell>
               </TableRow>
             ))}
@@ -368,13 +449,19 @@ function UsageTab({ usage, clients }: { usage: any[]; clients: any[] }) {
   const emailFor = (id: string) => clients.find((c) => c.id === id)?.email ?? id.slice(0, 8);
   return (
     <Card className="mt-4">
-      <CardHeader><CardTitle>Plan usage</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Plan usage</CardTitle>
+      </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
-          <TableHeader><TableRow>
-            <TableHead>Client</TableHead><TableHead>Month</TableHead>
-            <TableHead>AI credits</TableHead><TableHead>Exports</TableHead>
-          </TableRow></TableHeader>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Client</TableHead>
+              <TableHead>Month</TableHead>
+              <TableHead>AI credits</TableHead>
+              <TableHead>Exports</TableHead>
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {usage.map((u, i) => (
               <TableRow key={i}>
@@ -394,21 +481,33 @@ function UsageTab({ usage, clients }: { usage: any[]; clients: any[] }) {
 function SchoolsTab({ schools }: { schools: any[] }) {
   return (
     <Card className="mt-4">
-      <CardHeader><CardTitle>Schools ({schools.length})</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Schools ({schools.length})</CardTitle>
+      </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
-          <TableHeader><TableRow>
-            <TableHead>School</TableHead><TableHead>Country</TableHead>
-            <TableHead>Board</TableHead><TableHead>Fee tier</TableHead><TableHead>Added</TableHead>
-          </TableRow></TableHeader>
+          <TableHeader>
+            <TableRow>
+              <TableHead>School</TableHead>
+              <TableHead>Country</TableHead>
+              <TableHead>Board</TableHead>
+              <TableHead>Fee tier</TableHead>
+              <TableHead>Added</TableHead>
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {schools.map((s) => (
               <TableRow key={s.id}>
-                <TableCell className="font-medium"><School className="inline h-3.5 w-3.5 mr-1.5 text-muted-foreground" />{s.name}</TableCell>
+                <TableCell className="font-medium">
+                  <School className="inline h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+                  {s.name}
+                </TableCell>
                 <TableCell>{s.country || "â€”"}</TableCell>
                 <TableCell>{s.board || "â€”"}</TableCell>
                 <TableCell>{s.fee_tier || "â€”"}</TableCell>
-                <TableCell className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleDateString()}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {new Date(s.created_at).toLocaleDateString()}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -454,42 +553,74 @@ function AccessTab() {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Enter the email of an existing user and the special promotion code.
-            Both are required â€” your login alone does not authorize promotion.
+            Enter the email of an existing user and the special promotion code. Both are required
+            â€” your login alone does not authorize promotion.
           </p>
           <div className="space-y-1.5">
             <Label htmlFor="email">User email</Label>
-            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@school.edu" />
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="user@school.edu"
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="code">Promotion code</Label>
-            <Input id="code" type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Special code" />
+            <Input
+              id="code"
+              type="password"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Special code"
+            />
           </div>
-          <Button onClick={() => promote.mutate()} disabled={!email || !code || promote.isPending} className="w-full">
+          <Button
+            onClick={() => promote.mutate()}
+            disabled={!email || !code || promote.isPending}
+            className="w-full"
+          >
             {promote.isPending ? "Grantingâ€¦" : "Grant admin access"}
           </Button>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Current admins</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Current admins</CardTitle>
+        </CardHeader>
         <CardContent>
           <ul className="divide-y">
             {(admins.data ?? []).map((a: any) => (
               <li key={`${a.user_id}-${a.role}`} className="flex items-center justify-between py-3">
                 <div>
                   <div className="text-sm font-medium">{a.email || a.user_id.slice(0, 8)}</div>
-                  <Badge variant={a.role === "super_admin" ? "default" : "secondary"} className="mt-1 text-[10px]">{a.role}</Badge>
+                  <Badge
+                    variant={a.role === "super_admin" ? "default" : "secondary"}
+                    className="mt-1 text-[10px]"
+                  >
+                    {a.role}
+                  </Badge>
                 </div>
                 {a.role === "admin" && (
-                  <Button size="sm" variant="ghost" onClick={() => revoke.mutate(a.user_id)} disabled={!code || revoke.isPending}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => revoke.mutate(a.user_id)}
+                    disabled={!code || revoke.isPending}
+                  >
                     Revoke
                   </Button>
                 )}
               </li>
             ))}
           </ul>
-          {!code && <p className="mt-3 text-xs text-muted-foreground">Enter the promotion code to enable revoke.</p>}
+          {!code && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Enter the promotion code to enable revoke.
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>
@@ -499,39 +630,59 @@ function AccessTab() {
 function AuditTab() {
   const fn = useServerFn(listAuditLog);
   const q = useQuery({ queryKey: ["admin-audit"], queryFn: () => fn() });
-  if (q.isLoading) return <div className="py-10 text-center text-muted-foreground">Loading audit logâ€¦</div>;
+  if (q.isLoading)
+    return <div className="py-10 text-center text-muted-foreground">Loading audit logâ€¦</div>;
   const rows = q.data ?? [];
   if (rows.length === 0) {
     return (
-      <Card className="mt-4"><CardContent className="p-10 text-center text-muted-foreground">
-        No admin actions logged yet.
-      </CardContent></Card>
+      <Card className="mt-4">
+        <CardContent className="p-10 text-center text-muted-foreground">
+          No admin actions logged yet.
+        </CardContent>
+      </Card>
     );
   }
   return (
     <Card className="mt-4">
-      <CardHeader><CardTitle>Admin audit log ({rows.length})</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Admin audit log ({rows.length})</CardTitle>
+      </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
-          <TableHeader><TableRow>
-            <TableHead>When</TableHead>
-            <TableHead>Actor</TableHead>
-            <TableHead>Action</TableHead>
-            <TableHead>Target</TableHead>
-            <TableHead>Details</TableHead>
-          </TableRow></TableHeader>
+          <TableHeader>
+            <TableRow>
+              <TableHead>When</TableHead>
+              <TableHead>Actor</TableHead>
+              <TableHead>Action</TableHead>
+              <TableHead>Target</TableHead>
+              <TableHead>Details</TableHead>
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {rows.map((r: any) => (
               <TableRow key={r.id}>
-                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</TableCell>
-                <TableCell className="text-sm">{r.actor_email || r.actor_id?.slice(0, 8)}</TableCell>
-                <TableCell><Badge variant="secondary" className="text-[10px]">{r.action}</Badge></TableCell>
+                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                  {new Date(r.created_at).toLocaleString()}
+                </TableCell>
+                <TableCell className="text-sm">
+                  {r.actor_email || r.actor_id?.slice(0, 8)}
+                </TableCell>
+                <TableCell>
+                  <Badge variant="secondary" className="text-[10px]">
+                    {r.action}
+                  </Badge>
+                </TableCell>
                 <TableCell className="text-xs">
-                  {r.target_type ? <span className="text-muted-foreground">{r.target_type}:</span> : null} {r.target_id?.slice(0, 8) || "â€”"}
+                  {r.target_type ? (
+                    <span className="text-muted-foreground">{r.target_type}:</span>
+                  ) : null}{" "}
+                  {r.target_id?.slice(0, 8) || "â€”"}
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground max-w-md">
                   {r.details && Object.keys(r.details).length > 0
-                    ? Object.entries(r.details).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(" Â· ")
+                    ? Object.entries(r.details)
+                        .map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`)
+                        .join(" Â· ")
                     : "â€”"}
                 </TableCell>
               </TableRow>
@@ -542,4 +693,3 @@ function AuditTab() {
     </Card>
   );
 }
-

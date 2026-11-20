@@ -1,0 +1,1130 @@
+[
+  {
+    "file": "hostinger-server.mjs",
+    "changed": false,
+    "count": 2,
+    "rules": {
+      "prettier/prettier": 2
+    }
+  },
+  {
+    "file": "scripts/diagnose-typecheck.mjs",
+    "changed": false,
+    "count": 12,
+    "rules": {
+      "prettier/prettier": 12
+    }
+  },
+  {
+    "file": "scripts/preview-premium.mjs",
+    "changed": false,
+    "count": 22,
+    "rules": {
+      "prettier/prettier": 22
+    }
+  },
+  {
+    "file": "scripts/test-ai-only.mjs",
+    "changed": false,
+    "count": 30,
+    "rules": {
+      "prettier/prettier": 30
+    }
+  },
+  {
+    "file": "scripts/test-ask-synkai.mjs",
+    "changed": false,
+    "count": 51,
+    "rules": {
+      "prettier/prettier": 51
+    }
+  },
+  {
+    "file": "scripts/test-curriculum-governance-repository.mjs",
+    "changed": false,
+    "count": 7,
+    "rules": {
+      "prettier/prettier": 7
+    }
+  },
+  {
+    "file": "scripts/test-curriculum-governance.mjs",
+    "changed": false,
+    "count": 12,
+    "rules": {
+      "prettier/prettier": 12
+    }
+  },
+  {
+    "file": "scripts/test-curriculum-registry.mjs",
+    "changed": false,
+    "count": 56,
+    "rules": {
+      "prettier/prettier": 56
+    }
+  },
+  {
+    "file": "scripts/test-pricing.mjs",
+    "changed": false,
+    "count": 435,
+    "rules": {
+      "prettier/prettier": 435
+    }
+  },
+  {
+    "file": "scripts/test-skill-routing.mjs",
+    "changed": false,
+    "count": 37,
+    "rules": {
+      "prettier/prettier": 37
+    }
+  },
+  {
+    "file": "scripts/test-storage-staging-checklist.mjs",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "scripts/test-two-skill-composition.mjs",
+    "changed": false,
+    "count": 20,
+    "rules": {
+      "prettier/prettier": 20
+    }
+  },
+  {
+    "file": "scripts/test-two-skill-premium-integration.mjs",
+    "changed": false,
+    "count": 7,
+    "rules": {
+      "prettier/prettier": 7
+    }
+  },
+  {
+    "file": "scripts/typecheck-scoped.mjs",
+    "changed": true,
+    "count": 18,
+    "rules": {
+      "prettier/prettier": 18
+    }
+  },
+  {
+    "file": "src/components/AcquisitionSourceFields.tsx",
+    "changed": false,
+    "count": 30,
+    "rules": {
+      "prettier/prettier": 30
+    }
+  },
+  {
+    "file": "src/components/AiContentDisclaimer.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/components/AppShell.tsx",
+    "changed": true,
+    "count": 1,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/components/AuthAuditTracker.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/components/CurriculumSourceRegistry.tsx",
+    "changed": false,
+    "count": 46,
+    "rules": {
+      "prettier/prettier": 46
+    }
+  },
+  {
+    "file": "src/components/NotificationBell.tsx",
+    "changed": false,
+    "count": 6,
+    "rules": {
+      "prettier/prettier": 5,
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/components/PasswordInput.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/components/PaymentTestModeBanner.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/components/PremiumPricing.tsx",
+    "changed": false,
+    "count": 164,
+    "rules": {
+      "prettier/prettier": 164
+    }
+  },
+  {
+    "file": "src/components/RazorpaySubscriptionButton.tsx",
+    "changed": false,
+    "count": 10,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 2,
+      "react-refresh/only-export-components": 1,
+      "prettier/prettier": 7
+    }
+  },
+  {
+    "file": "src/components/ReviewConfirmationCheckbox.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/components/SiteVisitTracker.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/components/V2Generator.tsx",
+    "changed": false,
+    "count": 69,
+    "rules": {
+      "prettier/prettier": 62,
+      "@typescript-eslint/no-explicit-any": 7
+    }
+  },
+  {
+    "file": "src/components/VersionHistoryDialog.tsx",
+    "changed": false,
+    "count": 7,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 2,
+      "prettier/prettier": 5
+    }
+  },
+  {
+    "file": "src/components/admin/AiModelSettingsTab.tsx",
+    "changed": false,
+    "count": 17,
+    "rules": {
+      "prettier/prettier": 15,
+      "@typescript-eslint/no-explicit-any": 2
+    }
+  },
+  {
+    "file": "src/components/admin/AiUsageTab.tsx",
+    "changed": false,
+    "count": 40,
+    "rules": {
+      "prettier/prettier": 33,
+      "@typescript-eslint/no-explicit-any": 7
+    }
+  },
+  {
+    "file": "src/components/admin/CurriculumReviewsTab.tsx",
+    "changed": false,
+    "count": 16,
+    "rules": {
+      "prettier/prettier": 14,
+      "@typescript-eslint/no-explicit-any": 2
+    }
+  },
+  {
+    "file": "src/components/admin/EnforcementTab.tsx",
+    "changed": false,
+    "count": 62,
+    "rules": {
+      "prettier/prettier": 52,
+      "@typescript-eslint/no-explicit-any": 10
+    }
+  },
+  {
+    "file": "src/components/ui/badge.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "react-refresh/only-export-components": 1
+    }
+  },
+  {
+    "file": "src/components/ui/button.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "react-refresh/only-export-components": 1
+    }
+  },
+  {
+    "file": "src/components/ui/form.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "react-refresh/only-export-components": 1
+    }
+  },
+  {
+    "file": "src/components/ui/navigation-menu.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "react-refresh/only-export-components": 1
+    }
+  },
+  {
+    "file": "src/components/ui/select.tsx",
+    "changed": false,
+    "count": 2,
+    "rules": {
+      "prettier/prettier": 2
+    }
+  },
+  {
+    "file": "src/components/ui/sidebar.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "react-refresh/only-export-components": 1
+    }
+  },
+  {
+    "file": "src/components/ui/toggle.tsx",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "react-refresh/only-export-components": 1
+    }
+  },
+  {
+    "file": "src/hooks/useSubscription.tsx",
+    "changed": false,
+    "count": 9,
+    "rules": {
+      "prettier/prettier": 9
+    }
+  },
+  {
+    "file": "src/integrations/lovable/index.ts",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/integrations/supabase/auth-attacher.ts",
+    "changed": false,
+    "count": 7,
+    "rules": {
+      "prettier/prettier": 7
+    }
+  },
+  {
+    "file": "src/integrations/supabase/auth-middleware.ts",
+    "changed": false,
+    "count": 32,
+    "rules": {
+      "prettier/prettier": 32
+    }
+  },
+  {
+    "file": "src/integrations/supabase/client.server.ts",
+    "changed": false,
+    "count": 7,
+    "rules": {
+      "prettier/prettier": 7
+    }
+  },
+  {
+    "file": "src/integrations/supabase/client.ts",
+    "changed": false,
+    "count": 9,
+    "rules": {
+      "prettier/prettier": 9
+    }
+  },
+  {
+    "file": "src/integrations/supabase/types.ts",
+    "changed": false,
+    "count": 1885,
+    "rules": {
+      "prettier/prettier": 1885
+    }
+  },
+  {
+    "file": "src/lib/__tests__/ai-education-premium.test.ts",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/lib/__tests__/org-errors.test.ts",
+    "changed": false,
+    "count": 2,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1,
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/lib/academic-execution.functions.ts",
+    "changed": true,
+    "count": 12,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 12
+    }
+  },
+  {
+    "file": "src/lib/acquisition.functions.ts",
+    "changed": false,
+    "count": 18,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 4,
+      "prettier/prettier": 14
+    }
+  },
+  {
+    "file": "src/lib/acquisition.ts",
+    "changed": false,
+    "count": 5,
+    "rules": {
+      "prettier/prettier": 5
+    }
+  },
+  {
+    "file": "src/lib/admin.functions.ts",
+    "changed": false,
+    "count": 31,
+    "rules": {
+      "prettier/prettier": 23,
+      "@typescript-eslint/no-explicit-any": 8
+    }
+  },
+  {
+    "file": "src/lib/ai-education-premium-generation.server.ts",
+    "changed": true,
+    "count": 7,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 7
+    }
+  },
+  {
+    "file": "src/lib/ai-education-premium-payment.server.ts",
+    "changed": false,
+    "count": 8,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 7,
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/lib/ai-education-premium.functions.ts",
+    "changed": false,
+    "count": 473,
+    "rules": {
+      "prettier/prettier": 458,
+      "@typescript-eslint/no-explicit-any": 15
+    }
+  },
+  {
+    "file": "src/lib/ai-education-premium.ts",
+    "changed": false,
+    "count": 3,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 3
+    }
+  },
+  {
+    "file": "src/lib/ai-education-skill-composer.server.ts",
+    "changed": false,
+    "count": 6,
+    "rules": {
+      "prettier/prettier": 6
+    }
+  },
+  {
+    "file": "src/lib/ai-generation.functions.ts",
+    "changed": true,
+    "count": 58,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 35,
+      "prettier/prettier": 23
+    }
+  },
+  {
+    "file": "src/lib/ai-policy.server.ts",
+    "changed": false,
+    "count": 4,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 4
+    }
+  },
+  {
+    "file": "src/lib/ai-policy.ts",
+    "changed": false,
+    "count": 13,
+    "rules": {
+      "prettier/prettier": 13
+    }
+  },
+  {
+    "file": "src/lib/ai-settings.functions.ts",
+    "changed": false,
+    "count": 13,
+    "rules": {
+      "prettier/prettier": 9,
+      "@typescript-eslint/no-explicit-any": 4
+    }
+  },
+  {
+    "file": "src/lib/ai-teaching-planner-skill.server.ts",
+    "changed": true,
+    "count": 8,
+    "rules": {
+      "prettier/prettier": 8
+    }
+  },
+  {
+    "file": "src/lib/ai-usage.functions.ts",
+    "changed": false,
+    "count": 14,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 11,
+      "prettier/prettier": 3
+    }
+  },
+  {
+    "file": "src/lib/anthropic-teaching-planner.server.ts",
+    "changed": true,
+    "count": 26,
+    "rules": {
+      "prettier/prettier": 23,
+      "@typescript-eslint/no-explicit-any": 3
+    }
+  },
+  {
+    "file": "src/lib/ask-synkai-knowledge.functions.ts",
+    "changed": false,
+    "count": 17,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 9,
+      "prettier/prettier": 8
+    }
+  },
+  {
+    "file": "src/lib/ask-synkai-provider.server.ts",
+    "changed": false,
+    "count": 17,
+    "rules": {
+      "prettier/prettier": 17
+    }
+  },
+  {
+    "file": "src/lib/assignments.functions.ts",
+    "changed": true,
+    "count": 3,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 3
+    }
+  },
+  {
+    "file": "src/lib/aws-storage.server.ts",
+    "changed": false,
+    "count": 2,
+    "rules": {
+      "prettier/prettier": 2
+    }
+  },
+  {
+    "file": "src/lib/billing-receipts.server.ts",
+    "changed": false,
+    "count": 16,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1,
+      "prettier/prettier": 15
+    }
+  },
+  {
+    "file": "src/lib/capacity-engine.ts",
+    "changed": false,
+    "count": 6,
+    "rules": {
+      "prettier/prettier": 6
+    }
+  },
+  {
+    "file": "src/lib/company-crm.functions.ts",
+    "changed": false,
+    "count": 168,
+    "rules": {
+      "prettier/prettier": 141,
+      "@typescript-eslint/no-explicit-any": 27
+    }
+  },
+  {
+    "file": "src/lib/crm.functions.ts",
+    "changed": false,
+    "count": 84,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 10,
+      "prettier/prettier": 74
+    }
+  },
+  {
+    "file": "src/lib/curriculum-governance-repository.server.ts",
+    "changed": false,
+    "count": 4,
+    "rules": {
+      "prettier/prettier": 4
+    }
+  },
+  {
+    "file": "src/lib/curriculum-governance.local.ts",
+    "changed": false,
+    "count": 16,
+    "rules": {
+      "prettier/prettier": 16
+    }
+  },
+  {
+    "file": "src/lib/curriculum-mapping.functions.ts",
+    "changed": true,
+    "count": 6,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 5,
+      "no-useless-escape": 1
+    }
+  },
+  {
+    "file": "src/lib/curriculum-registry.server.ts",
+    "changed": false,
+    "count": 12,
+    "rules": {
+      "prettier/prettier": 11,
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/lib/curriculum-registry.ts",
+    "changed": false,
+    "count": 6,
+    "rules": {
+      "prettier/prettier": 6
+    }
+  },
+  {
+    "file": "src/lib/curriculum-versions.functions.ts",
+    "changed": true,
+    "count": 9,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 9
+    }
+  },
+  {
+    "file": "src/lib/default-holidays.ts",
+    "changed": false,
+    "count": 19,
+    "rules": {
+      "prettier/prettier": 19
+    }
+  },
+  {
+    "file": "src/lib/disruptions.functions.ts",
+    "changed": true,
+    "count": 8,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 8
+    }
+  },
+  {
+    "file": "src/lib/enforcement.functions.ts",
+    "changed": false,
+    "count": 7,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 3,
+      "prefer-const": 1,
+      "prettier/prettier": 3
+    }
+  },
+  {
+    "file": "src/lib/exports.functions.ts",
+    "changed": true,
+    "count": 6,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 6
+    }
+  },
+  {
+    "file": "src/lib/governance.functions.ts",
+    "changed": false,
+    "count": 9,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 7,
+      "prettier/prettier": 2
+    }
+  },
+  {
+    "file": "src/lib/health.functions.ts",
+    "changed": false,
+    "count": 18,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 4,
+      "prettier/prettier": 14
+    }
+  },
+  {
+    "file": "src/lib/onboarding-schema.ts",
+    "changed": false,
+    "count": 21,
+    "rules": {
+      "prettier/prettier": 21
+    }
+  },
+  {
+    "file": "src/lib/onboarding.functions.ts",
+    "changed": true,
+    "count": 1,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/lib/org-errors.ts",
+    "changed": false,
+    "count": 2,
+    "rules": {
+      "prettier/prettier": 2
+    }
+  },
+  {
+    "file": "src/lib/partner.functions.ts",
+    "changed": false,
+    "count": 16,
+    "rules": {
+      "prettier/prettier": 16
+    }
+  },
+  {
+    "file": "src/lib/payments.functions.ts",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/lib/pilot-benefits.functions.ts",
+    "changed": false,
+    "count": 166,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 16,
+      "prettier/prettier": 150
+    }
+  },
+  {
+    "file": "src/lib/plan-entitlements.ts",
+    "changed": false,
+    "count": 9,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 4,
+      "prettier/prettier": 5
+    }
+  },
+  {
+    "file": "src/lib/plans.ts",
+    "changed": false,
+    "count": 611,
+    "rules": {
+      "prettier/prettier": 611
+    }
+  },
+  {
+    "file": "src/lib/proposal.functions.ts",
+    "changed": true,
+    "count": 7,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 7
+    }
+  },
+  {
+    "file": "src/lib/razorpay.functions.ts",
+    "changed": false,
+    "count": 14,
+    "rules": {
+      "prettier/prettier": 12,
+      "@typescript-eslint/no-explicit-any": 2
+    }
+  },
+  {
+    "file": "src/lib/razorpay.webhook.server.ts",
+    "changed": false,
+    "count": 24,
+    "rules": {
+      "prettier/prettier": 17,
+      "no-irregular-whitespace": 1,
+      "@typescript-eslint/no-explicit-any": 6
+    }
+  },
+  {
+    "file": "src/lib/referral-webhook.server.ts",
+    "changed": false,
+    "count": 6,
+    "rules": {
+      "prettier/prettier": 6
+    }
+  },
+  {
+    "file": "src/lib/regional-benchmarks.ts",
+    "changed": false,
+    "count": 3,
+    "rules": {
+      "prettier/prettier": 3
+    }
+  },
+  {
+    "file": "src/lib/school-crm.functions.ts",
+    "changed": false,
+    "count": 24,
+    "rules": {
+      "prettier/prettier": 20,
+      "@typescript-eslint/no-explicit-any": 4
+    }
+  },
+  {
+    "file": "src/lib/school-profile.functions.ts",
+    "changed": false,
+    "count": 6,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 3,
+      "prettier/prettier": 3
+    }
+  },
+  {
+    "file": "src/lib/school-storage.functions.ts",
+    "changed": false,
+    "count": 554,
+    "rules": {
+      "prettier/prettier": 543,
+      "@typescript-eslint/no-explicit-any": 11
+    }
+  },
+  {
+    "file": "src/lib/seats.functions.ts",
+    "changed": false,
+    "count": 4,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 3,
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/lib/site-analytics.functions.ts",
+    "changed": false,
+    "count": 39,
+    "rules": {
+      "prettier/prettier": 32,
+      "@typescript-eslint/no-explicit-any": 7
+    }
+  },
+  {
+    "file": "src/lib/storage-allocation.server.ts",
+    "changed": false,
+    "count": 384,
+    "rules": {
+      "prettier/prettier": 369,
+      "@typescript-eslint/no-explicit-any": 15
+    }
+  },
+  {
+    "file": "src/lib/stripe.server.ts",
+    "changed": false,
+    "count": 10,
+    "rules": {
+      "prettier/prettier": 9,
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/lib/subject-catalog.ts",
+    "changed": false,
+    "count": 39,
+    "rules": {
+      "prettier/prettier": 39
+    }
+  },
+  {
+    "file": "src/lib/subscription-gate.ts",
+    "changed": false,
+    "count": 12,
+    "rules": {
+      "prettier/prettier": 12
+    }
+  },
+  {
+    "file": "src/lib/syllabus-synk-ai-curriculum-skill.server.ts",
+    "changed": false,
+    "count": 15,
+    "rules": {
+      "prettier/prettier": 15
+    }
+  },
+  {
+    "file": "src/lib/teaching-assistant.functions.ts",
+    "changed": true,
+    "count": 20,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 20
+    }
+  },
+  {
+    "file": "src/lib/tester-access.functions.ts",
+    "changed": false,
+    "count": 233,
+    "rules": {
+      "prettier/prettier": 228,
+      "@typescript-eslint/no-explicit-any": 5
+    }
+  },
+  {
+    "file": "src/lib/upi.ts",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/lib/usage.functions.ts",
+    "changed": false,
+    "count": 2,
+    "rules": {
+      "prettier/prettier": 2
+    }
+  },
+  {
+    "file": "src/lib/v2.functions.ts",
+    "changed": true,
+    "count": 18,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 18
+    }
+  },
+  {
+    "file": "src/lib/v2.phase2.functions.ts",
+    "changed": true,
+    "count": 12,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 12
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/account.ai-cost.tsx",
+    "changed": true,
+    "count": 2,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 2
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/admin.tsx",
+    "changed": true,
+    "count": 18,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 16,
+      "react-hooks/rules-of-hooks": 2
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/ai-education-premium.tsx",
+    "changed": true,
+    "count": 14,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 14
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/audit-trail.tsx",
+    "changed": false,
+    "count": 7,
+    "rules": {
+      "prettier/prettier": 6,
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/company-crm.tsx",
+    "changed": true,
+    "count": 36,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 36
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/crm.accounts.$id.tsx",
+    "changed": false,
+    "count": 100,
+    "rules": {
+      "prettier/prettier": 79,
+      "@typescript-eslint/no-explicit-any": 21
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/crm.tsx",
+    "changed": true,
+    "count": 17,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 17
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/curriculum-mapping.tsx",
+    "changed": true,
+    "count": 10,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 10
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/notifications.tsx",
+    "changed": true,
+    "count": 4,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 4
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/partner.tsx",
+    "changed": true,
+    "count": 1,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/route.tsx",
+    "changed": false,
+    "count": 12,
+    "rules": {
+      "prettier/prettier": 12
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/school-crm.tsx",
+    "changed": true,
+    "count": 12,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 12
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/school-governance.tsx",
+    "changed": true,
+    "count": 10,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 10
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/school-storage.tsx",
+    "changed": false,
+    "count": 35,
+    "rules": {
+      "prettier/prettier": 31,
+      "@typescript-eslint/no-explicit-any": 4
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/seats.tsx",
+    "changed": false,
+    "count": 19,
+    "rules": {
+      "prettier/prettier": 19
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/super-admin.health.tsx",
+    "changed": true,
+    "count": 4,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 4
+    }
+  },
+  {
+    "file": "src/routes/_authenticated/tester-access.tsx",
+    "changed": false,
+    "count": 271,
+    "rules": {
+      "prettier/prettier": 265,
+      "@typescript-eslint/no-explicit-any": 6
+    }
+  },
+  {
+    "file": "src/routes/api/public/cron/health-check.ts",
+    "changed": false,
+    "count": 2,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1,
+      "prettier/prettier": 1
+    }
+  },
+  {
+    "file": "src/routes/api/public/payments/webhook.ts",
+    "changed": false,
+    "count": 63,
+    "rules": {
+      "prettier/prettier": 50,
+      "@typescript-eslint/no-explicit-any": 13
+    }
+  },
+  {
+    "file": "src/routes/api/public/razorpay/webhook.ts",
+    "changed": false,
+    "count": 3,
+    "rules": {
+      "prettier/prettier": 3
+    }
+  },
+  {
+    "file": "src/routes/auth.tsx",
+    "changed": true,
+    "count": 1,
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 1
+    }
+  },
+  {
+    "file": "vite.config.ts",
+    "changed": false,
+    "count": 1,
+    "rules": {
+      "prettier/prettier": 1
+    }
+  }
+]

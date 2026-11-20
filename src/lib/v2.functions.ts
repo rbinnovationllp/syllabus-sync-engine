@@ -1,4 +1,5 @@
-﻿import { createServerFn } from "@tanstack/react-start";
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
+import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { requireOrgFeature } from "@/lib/plan-entitlements";
@@ -87,21 +88,40 @@ async function loadV2Context(supabase: any, userId: string, yearId?: string | nu
   const year = await getPrimaryYear(supabase, orgIds, yearId);
   if (!year) return { memberships, orgIds, year: null };
 
-  const [capacityRes, subjectsRes, curriculaRes, calendarsRes, examsRes, eventsRes, runsRes] = await Promise.all([
-    supabase
-      .from("capacity_results")
-      .select("*")
-      .eq("academic_year_id", year.id)
-      .order("computed_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase.from("grade_subjects").select("*").eq("academic_year_id", year.id),
-    supabase.from("subject_curricula").select("*").eq("academic_year_id", year.id),
-    supabase.from("annual_calendars").select("*").eq("academic_year_id", year.id).order("created_at", { ascending: false }).limit(1),
-    supabase.from("exam_windows").select("*").eq("academic_year_id", year.id).order("start_date", { ascending: true }),
-    supabase.from("events").select("*").eq("academic_year_id", year.id).order("start_date", { ascending: true }),
-    supabase.from("ai_runs").select("*").eq("year_id", year.id).order("created_at", { ascending: false }).limit(20),
-  ]);
+  const [capacityRes, subjectsRes, curriculaRes, calendarsRes, examsRes, eventsRes, runsRes] =
+    await Promise.all([
+      supabase
+        .from("capacity_results")
+        .select("*")
+        .eq("academic_year_id", year.id)
+        .order("computed_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase.from("grade_subjects").select("*").eq("academic_year_id", year.id),
+      supabase.from("subject_curricula").select("*").eq("academic_year_id", year.id),
+      supabase
+        .from("annual_calendars")
+        .select("*")
+        .eq("academic_year_id", year.id)
+        .order("created_at", { ascending: false })
+        .limit(1),
+      supabase
+        .from("exam_windows")
+        .select("*")
+        .eq("academic_year_id", year.id)
+        .order("start_date", { ascending: true }),
+      supabase
+        .from("events")
+        .select("*")
+        .eq("academic_year_id", year.id)
+        .order("start_date", { ascending: true }),
+      supabase
+        .from("ai_runs")
+        .select("*")
+        .eq("year_id", year.id)
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ]);
 
   return {
     memberships,
@@ -153,20 +173,66 @@ function buildDashboard(ctx: any) {
     .map(([teacher, count]) => ({ teacher, count }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
-  const health = clamp((completion * 0.45) + (utilization * 0.25) + (aiReliability * 0.2) + ((behind.length ? 70 : 100) * 0.1));
+  const health = clamp(
+    completion * 0.45 + utilization * 0.25 + aiReliability * 0.2 + (behind.length ? 70 : 100) * 0.1,
+  );
   const alerts = [
-    ...(behind.length ? [{ level: "warning", title: "Curriculum generation pending", body: `${behind.length} grade-subject rows still need a generated plan.` }] : []),
-    ...(failedRuns ? [{ level: "warning", title: "AI generation errors", body: `${failedRuns} recent AI runs failed and may need review.` }] : []),
-    ...(utilization < 60 ? [{ level: "critical", title: "Low teaching-day utilization", body: "Available teaching days are low compared with the full year." }] : []),
+    ...(behind.length
+      ? [
+          {
+            level: "warning",
+            title: "Curriculum generation pending",
+            body: `${behind.length} grade-subject rows still need a generated plan.`,
+          },
+        ]
+      : []),
+    ...(failedRuns
+      ? [
+          {
+            level: "warning",
+            title: "AI generation errors",
+            body: `${failedRuns} recent AI runs failed and may need review.`,
+          },
+        ]
+      : []),
+    ...(utilization < 60
+      ? [
+          {
+            level: "critical",
+            title: "Low teaching-day utilization",
+            body: "Available teaching days are low compared with the full year.",
+          },
+        ]
+      : []),
   ];
 
   return {
     year: ctx.year,
     metrics: [
-      { label: "Academic Health Score", value: health, suffix: "/100", tone: health >= 80 ? "good" : health >= 60 ? "watch" : "risk" },
-      { label: "Syllabus Completion", value: completion, suffix: "%", tone: completion >= 80 ? "good" : completion >= 50 ? "watch" : "risk" },
-      { label: "Classes Behind", value: behind.length, suffix: "", tone: behind.length ? "watch" : "good" },
-      { label: "AI Reliability", value: aiReliability, suffix: "%", tone: aiReliability >= 90 ? "good" : "watch" },
+      {
+        label: "Academic Health Score",
+        value: health,
+        suffix: "/100",
+        tone: health >= 80 ? "good" : health >= 60 ? "watch" : "risk",
+      },
+      {
+        label: "Syllabus Completion",
+        value: completion,
+        suffix: "%",
+        tone: completion >= 80 ? "good" : completion >= 50 ? "watch" : "risk",
+      },
+      {
+        label: "Classes Behind",
+        value: behind.length,
+        suffix: "",
+        tone: behind.length ? "watch" : "good",
+      },
+      {
+        label: "AI Reliability",
+        value: aiReliability,
+        suffix: "%",
+        tone: aiReliability >= 90 ? "good" : "watch",
+      },
     ],
     alerts,
     upcomingExams: asArray(ctx.exams).slice(0, 5),
@@ -174,7 +240,7 @@ function buildDashboard(ctx: any) {
     teacherInterventions,
     readiness: {
       revision: clamp(completion - 10),
-      exam: clamp((completion * 0.7) + (utilization * 0.3)),
+      exam: clamp(completion * 0.7 + utilization * 0.3),
       homework: clamp(70 - behind.length * 4, 10, 95),
       attendance: 82,
     },
@@ -194,7 +260,8 @@ async function aiProviderDraft(data: z.infer<typeof draftInput>, ctx: any) {
     apiKey,
   });
   const school = ctx?.year?.schools?.name ?? "the school";
-  const subjectLine = [data.grade, data.subject].filter(Boolean).join(" - ") || "the selected class";
+  const subjectLine =
+    [data.grade, data.subject].filter(Boolean).join(" - ") || "the selected class";
   const system = [
     "You are CurriculumOS V2, an academic operations assistant for K-12 schools.",
     "Generate practical, editable content for school leaders and teachers.",
@@ -215,7 +282,8 @@ async function aiProviderDraft(data: z.infer<typeof draftInput>, ctx: any) {
     title: data.resource_type + " for " + subjectLine,
     content: result.text,
     provider: "openai_compatible",
-    notice: "Generated with the configured OpenAI-compatible provider. Review before export or sharing.",
+    notice:
+      "Generated with the configured OpenAI-compatible provider. Review before export or sharing.",
   };
 }
 
@@ -284,7 +352,8 @@ function offlineDraft(data: z.infer<typeof draftInput>, ctx: any) {
     title: heading,
     content: (byModule[data.module] ?? byModule.content_studio).join("\n\n"),
     provider: "offline_template",
-    notice: "AI provider is not configured yet. This editable draft used the local Phase 1 template engine.",
+    notice:
+      "AI provider is not configured yet. This editable draft used the local Phase 1 template engine.",
   };
 }
 
@@ -315,11 +384,17 @@ async function saveOutput(supabase: any, userId: string, data: z.infer<typeof sa
       .select("*")
       .maybeSingle();
     if (error) throw new Error(error.message);
-    await db.from("v2_ai_output_edits").insert({ output_id: data.id, user_id: userId, edit_summary: "Manual edit saved" });
+    await db
+      .from("v2_ai_output_edits")
+      .insert({ output_id: data.id, user_id: userId, edit_summary: "Manual edit saved" });
     return row;
   }
 
-  const { data: row, error } = await db.from("v2_ai_outputs").insert(payload).select("*").maybeSingle();
+  const { data: row, error } = await db
+    .from("v2_ai_outputs")
+    .insert(payload)
+    .select("*")
+    .maybeSingle();
   if (error) throw new Error(error.message);
   return row;
 }
@@ -327,6 +402,7 @@ async function saveOutput(supabase: any, userId: string, data: z.infer<typeof sa
 export const getV2PrincipalDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const ctx = await loadV2Context(context.supabase, context.userId);
     return buildDashboard(ctx);
@@ -336,6 +412,7 @@ export const listV2Outputs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => listInput.parse(i ?? {}))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const memberships = await getMembership(context.supabase, context.userId);
     const orgIds = memberships.map((m: any) => m.org_id).filter(Boolean);
@@ -356,13 +433,17 @@ export const generateV2Draft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => draftInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     const ctx = await loadV2Context(context.supabase, context.userId, data.year_id);
     let draft = offlineDraft(data, ctx);
     try {
       draft = (await aiProviderDraft(data, ctx)) ?? draft;
     } catch (e: any) {
-      draft = { ...draft, notice: `AI provider error: ${e?.message ?? "unknown"}. Showing editable local draft instead.` };
+      draft = {
+        ...draft,
+        notice: `AI provider error: ${e?.message ?? "unknown"}. Showing editable local draft instead.`,
+      };
     }
     let saved = null;
     if (data.save) {
@@ -388,9 +469,7 @@ export const saveV2Output = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => saveInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
     return saveOutput(context.supabase, context.userId, data);
   });
-
-
-

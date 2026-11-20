@@ -30,30 +30,19 @@ import { Route as AuthenticatedCurriculumMappingRouteImport } from './routes/_au
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedCompanyCrmRouteImport } from './routes/_authenticated/company-crm'
 import { Route as AuthenticatedAuditTrailRouteImport } from './routes/_authenticated/audit-trail'
-import { Route as AuthenticatedAssignmentsRouteImport } from './routes/_authenticated/assignments'
+import { Route as AuthenticatedAiProgrammeRouteImport } from './routes/_authenticated/ai-programme'
 import { Route as AuthenticatedAiEducationPremiumRouteImport } from './routes/_authenticated/ai-education-premium'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedAcademicExecutionRouteImport } from './routes/_authenticated/academic-execution'
 import { Route as AuthenticatedV2TeacherIntelligenceRouteImport } from './routes/_authenticated/v2.teacher-intelligence'
 import { Route as AuthenticatedV2StudentIntelligenceRouteImport } from './routes/_authenticated/v2.student-intelligence'
-import { Route as AuthenticatedV2PrincipalRouteImport } from './routes/_authenticated/v2.principal'
-import { Route as AuthenticatedV2ParentHubRouteImport } from './routes/_authenticated/v2.parent-hub'
-import { Route as AuthenticatedV2DigitalTwinRouteImport } from './routes/_authenticated/v2.digital-twin'
-import { Route as AuthenticatedV2CopilotRouteImport } from './routes/_authenticated/v2.copilot'
-import { Route as AuthenticatedV2ContentStudioRouteImport } from './routes/_authenticated/v2.content-studio'
-import { Route as AuthenticatedV2AssessmentsRouteImport } from './routes/_authenticated/v2.assessments'
 import { Route as AuthenticatedSuperAdminHealthRouteImport } from './routes/_authenticated/super-admin.health'
 import { Route as AuthenticatedSchoolProfileRouteImport } from './routes/_authenticated/school.profile'
-import { Route as AuthenticatedResultsYearIdRouteImport } from './routes/_authenticated/results.$yearId'
-import { Route as AuthenticatedCurriculumProposalsRouteImport } from './routes/_authenticated/curriculum.proposals'
 import { Route as AuthenticatedAccountUsageRouteImport } from './routes/_authenticated/account.usage'
 import { Route as AuthenticatedAccountAiCostRouteImport } from './routes/_authenticated/account.ai-cost'
 import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay/webhook'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicCronNotificationsTickRouteImport } from './routes/api/public/cron/notifications-tick'
 import { Route as ApiPublicCronHealthCheckRouteImport } from './routes/api/public/cron/health-check'
-import { Route as AuthenticatedCurriculumYearIdRescheduleRouteImport } from './routes/_authenticated/curriculum.$yearId.reschedule'
-import { Route as AuthenticatedCurriculumYearIdProposeRouteImport } from './routes/_authenticated/curriculum.$yearId.propose'
 import { Route as AuthenticatedCrmAccountsIdRouteImport } from './routes/_authenticated/crm.accounts.$id'
 
 const TermsRoute = TermsRouteImport.update({
@@ -165,10 +154,10 @@ const AuthenticatedAuditTrailRoute = AuthenticatedAuditTrailRouteImport.update({
   path: '/audit-trail',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAssignmentsRoute =
-  AuthenticatedAssignmentsRouteImport.update({
-    id: '/assignments',
-    path: '/assignments',
+const AuthenticatedAiProgrammeRoute =
+  AuthenticatedAiProgrammeRouteImport.update({
+    id: '/ai-programme',
+    path: '/ai-programme',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAiEducationPremiumRoute =
@@ -182,12 +171,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAcademicExecutionRoute =
-  AuthenticatedAcademicExecutionRouteImport.update({
-    id: '/academic-execution',
-    path: '/academic-execution',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedV2TeacherIntelligenceRoute =
   AuthenticatedV2TeacherIntelligenceRouteImport.update({
     id: '/v2/teacher-intelligence',
@@ -200,41 +183,6 @@ const AuthenticatedV2StudentIntelligenceRoute =
     path: '/v2/student-intelligence',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedV2PrincipalRoute =
-  AuthenticatedV2PrincipalRouteImport.update({
-    id: '/v2/principal',
-    path: '/v2/principal',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedV2ParentHubRoute =
-  AuthenticatedV2ParentHubRouteImport.update({
-    id: '/v2/parent-hub',
-    path: '/v2/parent-hub',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedV2DigitalTwinRoute =
-  AuthenticatedV2DigitalTwinRouteImport.update({
-    id: '/v2/digital-twin',
-    path: '/v2/digital-twin',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedV2CopilotRoute = AuthenticatedV2CopilotRouteImport.update({
-  id: '/v2/copilot',
-  path: '/v2/copilot',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedV2ContentStudioRoute =
-  AuthenticatedV2ContentStudioRouteImport.update({
-    id: '/v2/content-studio',
-    path: '/v2/content-studio',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedV2AssessmentsRoute =
-  AuthenticatedV2AssessmentsRouteImport.update({
-    id: '/v2/assessments',
-    path: '/v2/assessments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedSuperAdminHealthRoute =
   AuthenticatedSuperAdminHealthRouteImport.update({
     id: '/super-admin/health',
@@ -245,18 +193,6 @@ const AuthenticatedSchoolProfileRoute =
   AuthenticatedSchoolProfileRouteImport.update({
     id: '/school/profile',
     path: '/school/profile',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedResultsYearIdRoute =
-  AuthenticatedResultsYearIdRouteImport.update({
-    id: '/results/$yearId',
-    path: '/results/$yearId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCurriculumProposalsRoute =
-  AuthenticatedCurriculumProposalsRouteImport.update({
-    id: '/curriculum/proposals',
-    path: '/curriculum/proposals',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAccountUsageRoute =
@@ -295,18 +231,6 @@ const ApiPublicCronHealthCheckRoute =
     path: '/api/public/cron/health-check',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedCurriculumYearIdRescheduleRoute =
-  AuthenticatedCurriculumYearIdRescheduleRouteImport.update({
-    id: '/curriculum/$yearId/reschedule',
-    path: '/curriculum/$yearId/reschedule',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCurriculumYearIdProposeRoute =
-  AuthenticatedCurriculumYearIdProposeRouteImport.update({
-    id: '/curriculum/$yearId/propose',
-    path: '/curriculum/$yearId/propose',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedCrmAccountsIdRoute =
   AuthenticatedCrmAccountsIdRouteImport.update({
     id: '/accounts/$id',
@@ -321,10 +245,9 @@ export interface FileRoutesByFullPath {
   '/partners': typeof PartnersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
-  '/academic-execution': typeof AuthenticatedAcademicExecutionRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/ai-education-premium': typeof AuthenticatedAiEducationPremiumRoute
-  '/assignments': typeof AuthenticatedAssignmentsRoute
+  '/ai-programme': typeof AuthenticatedAiProgrammeRoute
   '/audit-trail': typeof AuthenticatedAuditTrailRoute
   '/company-crm': typeof AuthenticatedCompanyCrmRoute
   '/crm': typeof AuthenticatedCrmRouteWithChildren
@@ -341,21 +264,11 @@ export interface FileRoutesByFullPath {
   '/tester-access': typeof AuthenticatedTesterAccessRoute
   '/account/ai-cost': typeof AuthenticatedAccountAiCostRoute
   '/account/usage': typeof AuthenticatedAccountUsageRoute
-  '/curriculum/proposals': typeof AuthenticatedCurriculumProposalsRoute
-  '/results/$yearId': typeof AuthenticatedResultsYearIdRoute
   '/school/profile': typeof AuthenticatedSchoolProfileRoute
   '/super-admin/health': typeof AuthenticatedSuperAdminHealthRoute
-  '/v2/assessments': typeof AuthenticatedV2AssessmentsRoute
-  '/v2/content-studio': typeof AuthenticatedV2ContentStudioRoute
-  '/v2/copilot': typeof AuthenticatedV2CopilotRoute
-  '/v2/digital-twin': typeof AuthenticatedV2DigitalTwinRoute
-  '/v2/parent-hub': typeof AuthenticatedV2ParentHubRoute
-  '/v2/principal': typeof AuthenticatedV2PrincipalRoute
   '/v2/student-intelligence': typeof AuthenticatedV2StudentIntelligenceRoute
   '/v2/teacher-intelligence': typeof AuthenticatedV2TeacherIntelligenceRoute
   '/crm/accounts/$id': typeof AuthenticatedCrmAccountsIdRoute
-  '/curriculum/$yearId/propose': typeof AuthenticatedCurriculumYearIdProposeRoute
-  '/curriculum/$yearId/reschedule': typeof AuthenticatedCurriculumYearIdRescheduleRoute
   '/api/public/cron/health-check': typeof ApiPublicCronHealthCheckRoute
   '/api/public/cron/notifications-tick': typeof ApiPublicCronNotificationsTickRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -368,10 +281,9 @@ export interface FileRoutesByTo {
   '/partners': typeof PartnersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
-  '/academic-execution': typeof AuthenticatedAcademicExecutionRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/ai-education-premium': typeof AuthenticatedAiEducationPremiumRoute
-  '/assignments': typeof AuthenticatedAssignmentsRoute
+  '/ai-programme': typeof AuthenticatedAiProgrammeRoute
   '/audit-trail': typeof AuthenticatedAuditTrailRoute
   '/company-crm': typeof AuthenticatedCompanyCrmRoute
   '/crm': typeof AuthenticatedCrmRouteWithChildren
@@ -388,21 +300,11 @@ export interface FileRoutesByTo {
   '/tester-access': typeof AuthenticatedTesterAccessRoute
   '/account/ai-cost': typeof AuthenticatedAccountAiCostRoute
   '/account/usage': typeof AuthenticatedAccountUsageRoute
-  '/curriculum/proposals': typeof AuthenticatedCurriculumProposalsRoute
-  '/results/$yearId': typeof AuthenticatedResultsYearIdRoute
   '/school/profile': typeof AuthenticatedSchoolProfileRoute
   '/super-admin/health': typeof AuthenticatedSuperAdminHealthRoute
-  '/v2/assessments': typeof AuthenticatedV2AssessmentsRoute
-  '/v2/content-studio': typeof AuthenticatedV2ContentStudioRoute
-  '/v2/copilot': typeof AuthenticatedV2CopilotRoute
-  '/v2/digital-twin': typeof AuthenticatedV2DigitalTwinRoute
-  '/v2/parent-hub': typeof AuthenticatedV2ParentHubRoute
-  '/v2/principal': typeof AuthenticatedV2PrincipalRoute
   '/v2/student-intelligence': typeof AuthenticatedV2StudentIntelligenceRoute
   '/v2/teacher-intelligence': typeof AuthenticatedV2TeacherIntelligenceRoute
   '/crm/accounts/$id': typeof AuthenticatedCrmAccountsIdRoute
-  '/curriculum/$yearId/propose': typeof AuthenticatedCurriculumYearIdProposeRoute
-  '/curriculum/$yearId/reschedule': typeof AuthenticatedCurriculumYearIdRescheduleRoute
   '/api/public/cron/health-check': typeof ApiPublicCronHealthCheckRoute
   '/api/public/cron/notifications-tick': typeof ApiPublicCronNotificationsTickRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -417,10 +319,9 @@ export interface FileRoutesById {
   '/partners': typeof PartnersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
-  '/_authenticated/academic-execution': typeof AuthenticatedAcademicExecutionRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/ai-education-premium': typeof AuthenticatedAiEducationPremiumRoute
-  '/_authenticated/assignments': typeof AuthenticatedAssignmentsRoute
+  '/_authenticated/ai-programme': typeof AuthenticatedAiProgrammeRoute
   '/_authenticated/audit-trail': typeof AuthenticatedAuditTrailRoute
   '/_authenticated/company-crm': typeof AuthenticatedCompanyCrmRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRouteWithChildren
@@ -437,21 +338,11 @@ export interface FileRoutesById {
   '/_authenticated/tester-access': typeof AuthenticatedTesterAccessRoute
   '/_authenticated/account/ai-cost': typeof AuthenticatedAccountAiCostRoute
   '/_authenticated/account/usage': typeof AuthenticatedAccountUsageRoute
-  '/_authenticated/curriculum/proposals': typeof AuthenticatedCurriculumProposalsRoute
-  '/_authenticated/results/$yearId': typeof AuthenticatedResultsYearIdRoute
   '/_authenticated/school/profile': typeof AuthenticatedSchoolProfileRoute
   '/_authenticated/super-admin/health': typeof AuthenticatedSuperAdminHealthRoute
-  '/_authenticated/v2/assessments': typeof AuthenticatedV2AssessmentsRoute
-  '/_authenticated/v2/content-studio': typeof AuthenticatedV2ContentStudioRoute
-  '/_authenticated/v2/copilot': typeof AuthenticatedV2CopilotRoute
-  '/_authenticated/v2/digital-twin': typeof AuthenticatedV2DigitalTwinRoute
-  '/_authenticated/v2/parent-hub': typeof AuthenticatedV2ParentHubRoute
-  '/_authenticated/v2/principal': typeof AuthenticatedV2PrincipalRoute
   '/_authenticated/v2/student-intelligence': typeof AuthenticatedV2StudentIntelligenceRoute
   '/_authenticated/v2/teacher-intelligence': typeof AuthenticatedV2TeacherIntelligenceRoute
   '/_authenticated/crm/accounts/$id': typeof AuthenticatedCrmAccountsIdRoute
-  '/_authenticated/curriculum/$yearId/propose': typeof AuthenticatedCurriculumYearIdProposeRoute
-  '/_authenticated/curriculum/$yearId/reschedule': typeof AuthenticatedCurriculumYearIdRescheduleRoute
   '/api/public/cron/health-check': typeof ApiPublicCronHealthCheckRoute
   '/api/public/cron/notifications-tick': typeof ApiPublicCronNotificationsTickRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -466,10 +357,9 @@ export interface FileRouteTypes {
     | '/partners'
     | '/reset-password'
     | '/terms'
-    | '/academic-execution'
     | '/admin'
     | '/ai-education-premium'
-    | '/assignments'
+    | '/ai-programme'
     | '/audit-trail'
     | '/company-crm'
     | '/crm'
@@ -486,21 +376,11 @@ export interface FileRouteTypes {
     | '/tester-access'
     | '/account/ai-cost'
     | '/account/usage'
-    | '/curriculum/proposals'
-    | '/results/$yearId'
     | '/school/profile'
     | '/super-admin/health'
-    | '/v2/assessments'
-    | '/v2/content-studio'
-    | '/v2/copilot'
-    | '/v2/digital-twin'
-    | '/v2/parent-hub'
-    | '/v2/principal'
     | '/v2/student-intelligence'
     | '/v2/teacher-intelligence'
     | '/crm/accounts/$id'
-    | '/curriculum/$yearId/propose'
-    | '/curriculum/$yearId/reschedule'
     | '/api/public/cron/health-check'
     | '/api/public/cron/notifications-tick'
     | '/api/public/payments/webhook'
@@ -513,10 +393,9 @@ export interface FileRouteTypes {
     | '/partners'
     | '/reset-password'
     | '/terms'
-    | '/academic-execution'
     | '/admin'
     | '/ai-education-premium'
-    | '/assignments'
+    | '/ai-programme'
     | '/audit-trail'
     | '/company-crm'
     | '/crm'
@@ -533,21 +412,11 @@ export interface FileRouteTypes {
     | '/tester-access'
     | '/account/ai-cost'
     | '/account/usage'
-    | '/curriculum/proposals'
-    | '/results/$yearId'
     | '/school/profile'
     | '/super-admin/health'
-    | '/v2/assessments'
-    | '/v2/content-studio'
-    | '/v2/copilot'
-    | '/v2/digital-twin'
-    | '/v2/parent-hub'
-    | '/v2/principal'
     | '/v2/student-intelligence'
     | '/v2/teacher-intelligence'
     | '/crm/accounts/$id'
-    | '/curriculum/$yearId/propose'
-    | '/curriculum/$yearId/reschedule'
     | '/api/public/cron/health-check'
     | '/api/public/cron/notifications-tick'
     | '/api/public/payments/webhook'
@@ -561,10 +430,9 @@ export interface FileRouteTypes {
     | '/partners'
     | '/reset-password'
     | '/terms'
-    | '/_authenticated/academic-execution'
     | '/_authenticated/admin'
     | '/_authenticated/ai-education-premium'
-    | '/_authenticated/assignments'
+    | '/_authenticated/ai-programme'
     | '/_authenticated/audit-trail'
     | '/_authenticated/company-crm'
     | '/_authenticated/crm'
@@ -581,21 +449,11 @@ export interface FileRouteTypes {
     | '/_authenticated/tester-access'
     | '/_authenticated/account/ai-cost'
     | '/_authenticated/account/usage'
-    | '/_authenticated/curriculum/proposals'
-    | '/_authenticated/results/$yearId'
     | '/_authenticated/school/profile'
     | '/_authenticated/super-admin/health'
-    | '/_authenticated/v2/assessments'
-    | '/_authenticated/v2/content-studio'
-    | '/_authenticated/v2/copilot'
-    | '/_authenticated/v2/digital-twin'
-    | '/_authenticated/v2/parent-hub'
-    | '/_authenticated/v2/principal'
     | '/_authenticated/v2/student-intelligence'
     | '/_authenticated/v2/teacher-intelligence'
     | '/_authenticated/crm/accounts/$id'
-    | '/_authenticated/curriculum/$yearId/propose'
-    | '/_authenticated/curriculum/$yearId/reschedule'
     | '/api/public/cron/health-check'
     | '/api/public/cron/notifications-tick'
     | '/api/public/payments/webhook'
@@ -765,11 +623,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuditTrailRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/assignments': {
-      id: '/_authenticated/assignments'
-      path: '/assignments'
-      fullPath: '/assignments'
-      preLoaderRoute: typeof AuthenticatedAssignmentsRouteImport
+    '/_authenticated/ai-programme': {
+      id: '/_authenticated/ai-programme'
+      path: '/ai-programme'
+      fullPath: '/ai-programme'
+      preLoaderRoute: typeof AuthenticatedAiProgrammeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ai-education-premium': {
@@ -786,13 +644,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/academic-execution': {
-      id: '/_authenticated/academic-execution'
-      path: '/academic-execution'
-      fullPath: '/academic-execution'
-      preLoaderRoute: typeof AuthenticatedAcademicExecutionRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/v2/teacher-intelligence': {
       id: '/_authenticated/v2/teacher-intelligence'
       path: '/v2/teacher-intelligence'
@@ -807,48 +658,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedV2StudentIntelligenceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/v2/principal': {
-      id: '/_authenticated/v2/principal'
-      path: '/v2/principal'
-      fullPath: '/v2/principal'
-      preLoaderRoute: typeof AuthenticatedV2PrincipalRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/v2/parent-hub': {
-      id: '/_authenticated/v2/parent-hub'
-      path: '/v2/parent-hub'
-      fullPath: '/v2/parent-hub'
-      preLoaderRoute: typeof AuthenticatedV2ParentHubRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/v2/digital-twin': {
-      id: '/_authenticated/v2/digital-twin'
-      path: '/v2/digital-twin'
-      fullPath: '/v2/digital-twin'
-      preLoaderRoute: typeof AuthenticatedV2DigitalTwinRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/v2/copilot': {
-      id: '/_authenticated/v2/copilot'
-      path: '/v2/copilot'
-      fullPath: '/v2/copilot'
-      preLoaderRoute: typeof AuthenticatedV2CopilotRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/v2/content-studio': {
-      id: '/_authenticated/v2/content-studio'
-      path: '/v2/content-studio'
-      fullPath: '/v2/content-studio'
-      preLoaderRoute: typeof AuthenticatedV2ContentStudioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/v2/assessments': {
-      id: '/_authenticated/v2/assessments'
-      path: '/v2/assessments'
-      fullPath: '/v2/assessments'
-      preLoaderRoute: typeof AuthenticatedV2AssessmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/super-admin/health': {
       id: '/_authenticated/super-admin/health'
       path: '/super-admin/health'
@@ -861,20 +670,6 @@ declare module '@tanstack/react-router' {
       path: '/school/profile'
       fullPath: '/school/profile'
       preLoaderRoute: typeof AuthenticatedSchoolProfileRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/results/$yearId': {
-      id: '/_authenticated/results/$yearId'
-      path: '/results/$yearId'
-      fullPath: '/results/$yearId'
-      preLoaderRoute: typeof AuthenticatedResultsYearIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/curriculum/proposals': {
-      id: '/_authenticated/curriculum/proposals'
-      path: '/curriculum/proposals'
-      fullPath: '/curriculum/proposals'
-      preLoaderRoute: typeof AuthenticatedCurriculumProposalsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account/usage': {
@@ -919,20 +714,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronHealthCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/curriculum/$yearId/reschedule': {
-      id: '/_authenticated/curriculum/$yearId/reschedule'
-      path: '/curriculum/$yearId/reschedule'
-      fullPath: '/curriculum/$yearId/reschedule'
-      preLoaderRoute: typeof AuthenticatedCurriculumYearIdRescheduleRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/curriculum/$yearId/propose': {
-      id: '/_authenticated/curriculum/$yearId/propose'
-      path: '/curriculum/$yearId/propose'
-      fullPath: '/curriculum/$yearId/propose'
-      preLoaderRoute: typeof AuthenticatedCurriculumYearIdProposeRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/crm/accounts/$id': {
       id: '/_authenticated/crm/accounts/$id'
       path: '/accounts/$id'
@@ -955,10 +736,9 @@ const AuthenticatedCrmRouteWithChildren =
   AuthenticatedCrmRoute._addFileChildren(AuthenticatedCrmRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAcademicExecutionRoute: typeof AuthenticatedAcademicExecutionRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAiEducationPremiumRoute: typeof AuthenticatedAiEducationPremiumRoute
-  AuthenticatedAssignmentsRoute: typeof AuthenticatedAssignmentsRoute
+  AuthenticatedAiProgrammeRoute: typeof AuthenticatedAiProgrammeRoute
   AuthenticatedAuditTrailRoute: typeof AuthenticatedAuditTrailRoute
   AuthenticatedCompanyCrmRoute: typeof AuthenticatedCompanyCrmRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRouteWithChildren
@@ -975,27 +755,16 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTesterAccessRoute: typeof AuthenticatedTesterAccessRoute
   AuthenticatedAccountAiCostRoute: typeof AuthenticatedAccountAiCostRoute
   AuthenticatedAccountUsageRoute: typeof AuthenticatedAccountUsageRoute
-  AuthenticatedCurriculumProposalsRoute: typeof AuthenticatedCurriculumProposalsRoute
-  AuthenticatedResultsYearIdRoute: typeof AuthenticatedResultsYearIdRoute
   AuthenticatedSchoolProfileRoute: typeof AuthenticatedSchoolProfileRoute
   AuthenticatedSuperAdminHealthRoute: typeof AuthenticatedSuperAdminHealthRoute
-  AuthenticatedV2AssessmentsRoute: typeof AuthenticatedV2AssessmentsRoute
-  AuthenticatedV2ContentStudioRoute: typeof AuthenticatedV2ContentStudioRoute
-  AuthenticatedV2CopilotRoute: typeof AuthenticatedV2CopilotRoute
-  AuthenticatedV2DigitalTwinRoute: typeof AuthenticatedV2DigitalTwinRoute
-  AuthenticatedV2ParentHubRoute: typeof AuthenticatedV2ParentHubRoute
-  AuthenticatedV2PrincipalRoute: typeof AuthenticatedV2PrincipalRoute
   AuthenticatedV2StudentIntelligenceRoute: typeof AuthenticatedV2StudentIntelligenceRoute
   AuthenticatedV2TeacherIntelligenceRoute: typeof AuthenticatedV2TeacherIntelligenceRoute
-  AuthenticatedCurriculumYearIdProposeRoute: typeof AuthenticatedCurriculumYearIdProposeRoute
-  AuthenticatedCurriculumYearIdRescheduleRoute: typeof AuthenticatedCurriculumYearIdRescheduleRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAcademicExecutionRoute: AuthenticatedAcademicExecutionRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAiEducationPremiumRoute: AuthenticatedAiEducationPremiumRoute,
-  AuthenticatedAssignmentsRoute: AuthenticatedAssignmentsRoute,
+  AuthenticatedAiProgrammeRoute: AuthenticatedAiProgrammeRoute,
   AuthenticatedAuditTrailRoute: AuthenticatedAuditTrailRoute,
   AuthenticatedCompanyCrmRoute: AuthenticatedCompanyCrmRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRouteWithChildren,
@@ -1012,24 +781,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTesterAccessRoute: AuthenticatedTesterAccessRoute,
   AuthenticatedAccountAiCostRoute: AuthenticatedAccountAiCostRoute,
   AuthenticatedAccountUsageRoute: AuthenticatedAccountUsageRoute,
-  AuthenticatedCurriculumProposalsRoute: AuthenticatedCurriculumProposalsRoute,
-  AuthenticatedResultsYearIdRoute: AuthenticatedResultsYearIdRoute,
   AuthenticatedSchoolProfileRoute: AuthenticatedSchoolProfileRoute,
   AuthenticatedSuperAdminHealthRoute: AuthenticatedSuperAdminHealthRoute,
-  AuthenticatedV2AssessmentsRoute: AuthenticatedV2AssessmentsRoute,
-  AuthenticatedV2ContentStudioRoute: AuthenticatedV2ContentStudioRoute,
-  AuthenticatedV2CopilotRoute: AuthenticatedV2CopilotRoute,
-  AuthenticatedV2DigitalTwinRoute: AuthenticatedV2DigitalTwinRoute,
-  AuthenticatedV2ParentHubRoute: AuthenticatedV2ParentHubRoute,
-  AuthenticatedV2PrincipalRoute: AuthenticatedV2PrincipalRoute,
   AuthenticatedV2StudentIntelligenceRoute:
     AuthenticatedV2StudentIntelligenceRoute,
   AuthenticatedV2TeacherIntelligenceRoute:
     AuthenticatedV2TeacherIntelligenceRoute,
-  AuthenticatedCurriculumYearIdProposeRoute:
-    AuthenticatedCurriculumYearIdProposeRoute,
-  AuthenticatedCurriculumYearIdRescheduleRoute:
-    AuthenticatedCurriculumYearIdRescheduleRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

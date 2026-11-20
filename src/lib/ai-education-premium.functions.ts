@@ -1,10 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { entitlementActive, packageAvailable, packageFromRow } from "@/lib/ai-education-premium";
+import {
+  entitlementActive,
+  isAiClassesLaunchGrade,
+  packageAvailable,
+  packageSupportsBillingInterval,
+  packageFromRow,
+} from "@/lib/ai-education-premium";
 import { getPrimaryOrgId } from "@/lib/plan-entitlements";
 
-const grade = z.enum(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
+const grade = z.enum(["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
 const packageCode = z.string().regex(/^[a-z0-9_]{3,80}$/);
 const adminRoles = ["admin", "super_admin", "owner"];
 async function school(context: any, adminOnly = false) {
@@ -31,6 +37,42 @@ const safeQuoteError = (message: string) =>
         ? "Please wait a minute before starting another checkout."
         : "This package is currently unavailable. Refresh the pricing page and try again.";
 
+type PackageCatalogReader = {
+  from: (relation: "ai_education_premium_package_catalog") => {
+    select: (columns: string) => {
+      eq: (
+        column: string,
+        value: string,
+      ) => {
+        maybeSingle: () => PromiseLike<{ data: unknown; error: unknown }>;
+      };
+    };
+  };
+};
+
+async function assertLaunchPackage(
+  db: PackageCatalogReader,
+  code: string,
+  billingInterval: "monthly" | "annual",
+) {
+  const result = await db
+    .from("ai_education_premium_package_catalog")
+    .select("active,grades,effective_from,effective_to,currency,available_billing_intervals")
+    .eq("code", code)
+    .maybeSingle();
+  const catalogPackage = result.data as any;
+  if (
+    result.error ||
+    !packageAvailable(catalogPackage) ||
+    !packageSupportsBillingInterval(catalogPackage, billingInterval) ||
+    (code === "classes_3_12_school" && catalogPackage?.currency?.toLowerCase() !== "inr")
+  ) {
+    throw new Error(
+      "This package is not available for the Classes 3–12 launch. Please choose an available AI Classes package.",
+    );
+  }
+}
+
 export const getAiEducationPremium = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -51,29 +93,36 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
         "AI Education Premium is being configured. Please contact support if this message continues.",
       );
     }
-    const [entitlementResult, assignmentResult, subscriptionResult, trialResult] = await Promise.all([
-      db
-        .from("ai_education_premium_entitlements")
-        .select(
-          "grade,status,starts_at,ends_at,ai_education_premium_subscriptions(status,starts_at,renews_at)",
-        )
-        .eq("org_id", orgId),
-      db
-        .from("ai_education_premium_teacher_assignments")
-        .select("grade")
-        .eq("org_id", orgId)
-        .eq("user_id", context.userId)
-        .eq("active", true),
-      db
-        .from("ai_education_premium_subscriptions")
-        .select(
-          "id,billing_interval,currency,status,starts_at,renews_at,base_amount_minor,tax_amount_minor,final_amount_minor,cancel_at_period_end,metadata,created_at",
-        )
-        .eq("org_id", orgId)
-        .order("created_at", { ascending: false })
-        .limit(50),
-      db.from("ai_education_premium_trials").select("id,package_code,selected_grades,intended_billing_interval,starts_at,ends_at,status").eq("org_id", orgId).maybeSingle(),
-    ]);
+    const [entitlementResult, assignmentResult, subscriptionResult, trialResult] =
+      await Promise.all([
+        db
+          .from("ai_education_premium_entitlements")
+          .select(
+            "grade,status,starts_at,ends_at,ai_education_premium_subscriptions(status,starts_at,renews_at)",
+          )
+          .eq("org_id", orgId),
+        db
+          .from("ai_education_premium_teacher_assignments")
+          .select("grade")
+          .eq("org_id", orgId)
+          .eq("user_id", context.userId)
+          .eq("active", true),
+        db
+          .from("ai_education_premium_subscriptions")
+          .select(
+            "id,billing_interval,currency,status,starts_at,renews_at,base_amount_minor,tax_amount_minor,final_amount_minor,cancel_at_period_end,metadata,created_at",
+          )
+          .eq("org_id", orgId)
+          .order("created_at", { ascending: false })
+          .limit(50),
+        db
+          .from("ai_education_premium_trials")
+          .select(
+            "id,package_code,selected_grades,intended_billing_interval,starts_at,ends_at,status",
+          )
+          .eq("org_id", orgId)
+          .maybeSingle(),
+      ]);
     for (const [name, result] of [
       ["entitlements", entitlementResult],
       ["teacher assignments", assignmentResult],
@@ -95,8 +144,19 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
     const assigned = new Set(assignments.map((r: any) => r.grade));
     const subscribedGrades = [
       ...new Set<string>([
-        ...entitlements.filter((r: any) => entitlementActive(r) && (canManage || assigned.has(r.grade))).map((r: any) => r.grade),
-        ...(trial?.status === "active" && Date.parse(trial.ends_at) > Date.now() ? trial.selected_grades.filter((g: string) => canManage || assigned.has(g)) : []),
+        ...entitlements
+          .filter(
+            (r: any) =>
+              entitlementActive(r) &&
+              isAiClassesLaunchGrade(r.grade) &&
+              (canManage || assigned.has(r.grade)),
+          )
+          .map((r: any) => r.grade),
+        ...(trial?.status === "active" && Date.parse(trial.ends_at) > Date.now()
+          ? trial.selected_grades.filter(
+              (g: string) => isAiClassesLaunchGrade(g) && (canManage || assigned.has(g)),
+            )
+          : []),
       ]),
     ].sort((a, b) => Number(a) - Number(b));
     const members = canManage
@@ -117,14 +177,24 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
 
 export const startAiEducationPremiumTrial = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input))
+  .inputValidator((input: unknown) =>
+    z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
+  )
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context, true);
+    await assertLaunchPackage(
+      context.supabase as unknown as PackageCatalogReader,
+      data.packageCode,
+      data.billingInterval,
+    );
     const { data: trial, error } = await (context.supabase as any).rpc("premium_start_trial", {
-      p_org: orgId, p_code: data.packageCode, p_interval: data.billingInterval,
+      p_org: orgId,
+      p_code: data.packageCode,
+      p_interval: data.billingInterval,
     });
     if (error) {
-      if (error.message.includes("ALREADY_USED")) throw new Error("Your school has already used its AI Education Premium trial.");
+      if (error.message.includes("ALREADY_USED"))
+        throw new Error("Your school has already used its AI Education Premium trial.");
       throw new Error("This trial could not be started. Please contact support.");
     }
     return trial;
@@ -136,6 +206,11 @@ export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context, true);
+    await assertLaunchPackage(
+      context.supabase as unknown as PackageCatalogReader,
+      data.packageCode,
+      data.billingInterval,
+    );
     const { data: subscription, error } = await (context.supabase as any).rpc(
       "premium_create_quote",
       { p_org: orgId, p_code: data.packageCode, p_interval: data.billingInterval },
@@ -145,10 +220,9 @@ export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
     const { premiumRazorpay } = await import("@/lib/ai-education-premium-payment.server");
     let orderId = subscription.provider_order_id;
     if (!orderId) {
-      const { data: claimed, error: claimError } = await admin.rpc(
-        "premium_claim_order_creation",
-        { p_subscription: subscription.id },
-      );
+      const { data: claimed, error: claimError } = await admin.rpc("premium_claim_order_creation", {
+        p_subscription: subscription.id,
+      });
       if (claimError) {
         console.error("[AI Education Premium] checkout lock claim failed", {
           subscriptionId: subscription.id,
@@ -158,7 +232,9 @@ export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
         throw new Error("Checkout could not be prepared. Please use Reset checkout and try again.");
       }
       if (!claimed)
-        throw new Error("Another checkout request is in progress. Use Reset checkout if no payment window is open.");
+        throw new Error(
+          "Another checkout request is in progress. Use Reset checkout if no payment window is open.",
+        );
       try {
         const order = await premiumRazorpay("/orders", {
           amount: subscription.final_amount_minor,
@@ -192,11 +268,14 @@ export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
             .eq("id", subscription.id)
             .maybeSingle();
           if (existing.error || !existing.data?.provider_order_id) {
-            console.error("[AI Education Premium] Razorpay order persistence did not return an order", {
-              reference: `PREM-ORDER-${String(subscription.id).slice(0, 8).toUpperCase()}`,
-              code: existing.error?.code,
-              message: existing.error?.message,
-            });
+            console.error(
+              "[AI Education Premium] Razorpay order persistence did not return an order",
+              {
+                reference: `PREM-ORDER-${String(subscription.id).slice(0, 8).toUpperCase()}`,
+                code: existing.error?.code,
+                message: existing.error?.message,
+              },
+            );
             throw new Error("PREMIUM_ORDER_SAVE_FAILED");
           }
           orderId = existing.data.provider_order_id;
@@ -347,15 +426,23 @@ const teachingRequest = z
     facilities: z.string().trim().max(500).default("Not specified"),
   })
   .strict();
-const annualTeachingRequest = z.object({
-  grade,
-  academicYear: z.string().trim().min(3).max(40),
-  term: z.string().trim().max(80).optional(),
-  previousLearning: z.string().trim().max(1000).optional(),
-  calendarContext: z.string().trim().max(4000).default("Use the school's available teaching weeks, holidays, examinations and events where supplied."),
-  language: z.string().trim().min(1).max(80).default("English"),
-  facilities: z.string().trim().max(500).default("Not specified"),
-}).strict();
+const annualTeachingRequest = z
+  .object({
+    grade,
+    academicYear: z.string().trim().min(3).max(40),
+    term: z.string().trim().max(80).optional(),
+    previousLearning: z.string().trim().max(1000).optional(),
+    calendarContext: z
+      .string()
+      .trim()
+      .max(4000)
+      .default(
+        "Use the school's available teaching weeks, holidays, examinations and events where supplied.",
+      ),
+    language: z.string().trim().min(1).max(80).default("English"),
+    facilities: z.string().trim().max(500).default("Not specified"),
+  })
+  .strict();
 
 export const generateAiEducationPremiumAnnualPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -363,12 +450,17 @@ export const generateAiEducationPremiumAnnualPlan = createServerFn({ method: "PO
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context);
     const admin = await adminClient();
-    const { generatePremiumAnnualPlan } = await import("@/lib/ai-education-premium-generation.server");
+    const { generatePremiumAnnualPlan } =
+      await import("@/lib/ai-education-premium-generation.server");
     try {
       return await generatePremiumAnnualPlan(admin, context.userId, orgId, data);
     } catch (e) {
       const message = e instanceof Error ? e.message : "";
-      throw new Error(message === "PREMIUM_CLASS_NOT_SUBSCRIBED" ? "This class is not available in your active subscription or teacher assignment." : "Annual AI curriculum planning is temporarily unavailable. Please try again later.");
+      throw new Error(
+        message === "PREMIUM_CLASS_NOT_SUBSCRIBED"
+          ? "This class is not available in your active subscription or teacher assignment."
+          : "Annual AI curriculum planning is temporarily unavailable. Please try again later.",
+      );
     }
   });
 export const generateAiEducationPremiumTeachingPlan = createServerFn({ method: "POST" })
@@ -387,11 +479,11 @@ export const generateAiEducationPremiumTeachingPlan = createServerFn({ method: "
           ? "This class is not available in your active subscription or teacher assignment."
           : message === "PREMIUM_ANNUAL_PLAN_REQUIRED"
             ? "Enter a topic, or generate an annual AI plan and choose a week so the planner can select today's scheduled module."
-          : message === "PREMIUM_GENERATION_LIMIT"
-            ? "Your school has reached its teaching-plan generation limit. You can still reuse saved plans."
-            : message === "PREMIUM_GENERATION_IN_PROGRESS"
-              ? "This plan is already being prepared. Try again shortly."
-              : "Teaching guidance is temporarily unavailable. Please try again later.",
+            : message === "PREMIUM_GENERATION_LIMIT"
+              ? "Your school has reached its teaching-plan generation limit. You can still reuse saved plans."
+              : message === "PREMIUM_GENERATION_IN_PROGRESS"
+                ? "This plan is already being prepared. Try again shortly."
+                : "Teaching guidance is temporarily unavailable. Please try again later.",
       );
     }
   });
@@ -500,5 +592,3 @@ export const saveAiEducationPremiumPackage = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Pricing changes could not be saved.");
     return { ok: true };
   });
-
-

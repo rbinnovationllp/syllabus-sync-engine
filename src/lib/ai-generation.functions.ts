@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -46,11 +47,7 @@ const curriculumSchema = z.object({
 });
 
 // ---------- Helpers ----------
-async function loadContext(
-  supabaseAdmin: any,
-  userId: string,
-  yearId: string,
-) {
+async function loadContext(supabaseAdmin: any, userId: string, yearId: string) {
   const [yearRes, capRes, gsRes, holidaysRes, vacRes, examsRes, eventsRes, trainingRes, booksRes] =
     await Promise.all([
       supabaseAdmin
@@ -179,6 +176,7 @@ export const generateAnnualCalendar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { userId, supabase } = context;
     const gate = await requireActiveSubscription(supabase, userId);
     if (!gate.ok) return { error: "PAID_PLAN_REQUIRED" as const };
@@ -199,7 +197,14 @@ export const generateAnnualCalendar = createServerFn({ method: "POST" })
     try {
       ctx = await loadContext(supabaseAdmin, userId, data.year_id);
     } catch (e: any) {
-      await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "generate_annual_calendar", creditsSpent: cost, status: "error", error: e.message });
+      await logRun(supabaseAdmin, {
+        userId,
+        yearId: data.year_id,
+        action: "generate_annual_calendar",
+        creditsSpent: cost,
+        status: "error",
+        error: e.message,
+      });
       await refundCredits(supabaseAdmin, userId, cost);
       return { error: "LOAD_FAILED" as const, message: e.message };
     }
@@ -216,11 +221,12 @@ export const generateAnnualCalendar = createServerFn({ method: "POST" })
 - Treat co-curricular rows (Sports, Music, Art, etc.) as protected periods — schedule them but do not allocate syllabus chapters to them.
 Return strictly the requested JSON schema, no prose outside it.`;
 
-    const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-    const extras = Object.entries((ctx.year as any).senior_extra_classes ?? {})
-      .filter(([, v]: any) => v?.enabled)
-      .map(([g, v]: any) => `Grade ${g}: ${v.start_time}-${v.end_time}`)
-      .join("; ") || "none";
+    const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const extras =
+      Object.entries((ctx.year as any).senior_extra_classes ?? {})
+        .filter(([, v]: any) => v?.enabled)
+        .map(([g, v]: any) => `Grade ${g}: ${v.start_time}-${v.end_time}`)
+        .join("; ") || "none";
 
     const prompt = `School: ${ctx.year.schools?.name} (${ctx.year.schools?.country}, board: ${ctx.year.schools?.board})
 Academic year: ${ctx.year.label} (${ctx.year.start_date} → ${ctx.year.end_date})
@@ -229,7 +235,7 @@ School day: ${(ctx.year as any).school_start_time ?? "?"} – ${(ctx.year as any
 Senior extra-class windows: ${extras}
 Capacity: ${ctx.capacity?.t_available ?? "?"} teaching days available.
 Grades & subjects:
-${ctx.gradeSubjects.map((g: any) => `  - Grade ${g.grade} · ${g.subject} [${g.kind ?? "core"}] → ${g.periods_per_week} pds/wk on ${(g.weekdays ?? [1,2,3,4,5]).map((d: number) => DOW[d]).join("/")}${g.teacher_name ? ` (teacher: ${g.teacher_name})` : ""}`).join("\n")}
+${ctx.gradeSubjects.map((g: any) => `  - Grade ${g.grade} · ${g.subject} [${g.kind ?? "core"}] → ${g.periods_per_week} pds/wk on ${(g.weekdays ?? [1, 2, 3, 4, 5]).map((d: number) => DOW[d]).join("/")}${g.teacher_name ? ` (teacher: ${g.teacher_name})` : ""}`).join("\n")}
 Holidays: ${ctx.holidays.length}, Vacations: ${ctx.vacations.length}, Exam windows: ${ctx.exams.length}, Events: ${ctx.events.length}, Training days: ${ctx.training.length}
 Build a 12-month plan covering ${ctx.year.start_date} → ${ctx.year.end_date}.`;
 
@@ -248,7 +254,15 @@ Build a 12-month plan covering ${ctx.year.start_date} → ${ctx.year.end_date}.`
       modelUsed = r.modelUsed;
       escalated = r.escalated;
     } catch (e: any) {
-      await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "generate_annual_calendar", creditsSpent: cost, status: "error", error: e.message, runId });
+      await logRun(supabaseAdmin, {
+        userId,
+        yearId: data.year_id,
+        action: "generate_annual_calendar",
+        creditsSpent: cost,
+        status: "error",
+        error: e.message,
+        runId,
+      });
       await refundCredits(supabaseAdmin, userId, cost);
       return { error: "AI_FAILED" as const, message: e.message };
     }
@@ -256,7 +270,12 @@ Build a 12-month plan covering ${ctx.year.start_date} → ${ctx.year.end_date}.`
     await supabaseAdmin
       .from("annual_calendars")
       .upsert(
-        { year_id: data.year_id, user_id: userId, plan: output, meta: { model: modelUsed, escalated, generated_at: new Date().toISOString() } },
+        {
+          year_id: data.year_id,
+          user_id: userId,
+          plan: output,
+          meta: { model: modelUsed, escalated, generated_at: new Date().toISOString() },
+        },
         { onConflict: "year_id" },
       );
     await supabaseAdmin.rpc("append_curriculum_version", {
@@ -270,7 +289,15 @@ Build a 12-month plan covering ${ctx.year.start_date} → ${ctx.year.end_date}.`
       _source: "generation",
       _created_by: userId,
     });
-    await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "generate_annual_calendar", creditsSpent: cost, status: "success", runId, details: { model: modelUsed, escalated } });
+    await logRun(supabaseAdmin, {
+      userId,
+      yearId: data.year_id,
+      action: "generate_annual_calendar",
+      creditsSpent: cost,
+      status: "success",
+      runId,
+      details: { model: modelUsed, escalated },
+    });
     return { ok: true as const, plan: output, model: modelUsed, escalated };
   });
 
@@ -284,6 +311,7 @@ export const generateSubjectCurriculum = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => subjectInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { userId, supabase } = context;
     const gate = await requireActiveSubscription(supabase, userId);
     const isFreePreview = !gate.ok;
@@ -311,7 +339,10 @@ export const generateSubjectCurriculum = createServerFn({ method: "POST" })
       const quota = await getMonthlyQuota(supabaseAdmin, userId);
       cost = AI_ACTION_COSTS.generate_subject_curriculum;
       const { data: spent, error: rpcErr } = await supabaseAdmin.rpc("consume_ai_credits", {
-        _user_id: userId, _cost: cost, _monthly_quota: quota, _check_env: "live",
+        _user_id: userId,
+        _cost: cost,
+        _monthly_quota: quota,
+        _check_env: "live",
       });
       if (rpcErr) return { error: "CREDITS_ERROR" as const, message: rpcErr.message };
       if (spent === null) return { error: "INSUFFICIENT_CREDITS" as const };
@@ -321,15 +352,31 @@ export const generateSubjectCurriculum = createServerFn({ method: "POST" })
     try {
       ctx = await loadContext(supabaseAdmin, userId, data.year_id);
     } catch (e: any) {
-      await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "generate_subject_curriculum", creditsSpent: cost, status: "error", error: e.message });
+      await logRun(supabaseAdmin, {
+        userId,
+        yearId: data.year_id,
+        action: "generate_subject_curriculum",
+        creditsSpent: cost,
+        status: "error",
+        error: e.message,
+      });
       if (cost > 0) await refundCredits(supabaseAdmin, userId, cost);
       return { error: "LOAD_FAILED" as const, message: e.message };
     }
-    const gs = ctx.gradeSubjects.find((g: any) => String(g.grade) === data.grade && g.subject.toLowerCase() === data.subject.toLowerCase());
+    const gs = ctx.gradeSubjects.find(
+      (g: any) =>
+        String(g.grade) === data.grade && g.subject.toLowerCase() === data.subject.toLowerCase(),
+    );
     if (!gs) return { error: "SUBJECT_NOT_FOUND" as const };
-    const books = ctx.textbooks.filter((b: any) => String(b.grade) === data.grade && b.subject?.toLowerCase() === data.subject.toLowerCase());
-    const approvedMapping = (ctx.curriculumMappings ?? [])
-      .find((run: any) => String(run.grade).toLowerCase() === data.grade.toLowerCase() && String(run.subject).toLowerCase() === data.subject.toLowerCase());
+    const books = ctx.textbooks.filter(
+      (b: any) =>
+        String(b.grade) === data.grade && b.subject?.toLowerCase() === data.subject.toLowerCase(),
+    );
+    const approvedMapping = (ctx.curriculumMappings ?? []).find(
+      (run: any) =>
+        String(run.grade).toLowerCase() === data.grade.toLowerCase() &&
+        String(run.subject).toLowerCase() === data.subject.toLowerCase(),
+    );
     const mappingRows = (approvedMapping?.curriculum_chapter_mappings ?? []) as any[];
     const mappingClause = mappingRows.length
       ? `Approved curriculum mapping for this grade-subject:
@@ -354,7 +401,7 @@ Use this approved mapping as the chapter structure. Unique/school-specific chapt
       : `No chapters have been completed yet — start from the first chapter.`;
 
     const previewClause = isFreePreview
-      ? `This is a FREE 30-day preview. Plan ONLY the next ${windowDays} calendar days (~${weeks} teaching weeks) of lessons starting today (${today.toISOString().slice(0,10)}). Limit chapter count to fit this window. Add a final summary note: "Subscribe to your category plan to unlock the full annual curriculum."`
+      ? `This is a FREE 30-day preview. Plan ONLY the next ${windowDays} calendar days (~${weeks} teaching weeks) of lessons starting today (${today.toISOString().slice(0, 10)}). Limit chapter count to fit this window. Add a final summary note: "Subscribe to your category plan to unlock the full annual curriculum."`
       : `Plan the FULL remaining session (${ctx.year.start_date} → ${ctx.year.end_date}).`;
 
     const system = `You are CurriculumOS, a senior academic coordinator. Produce a chapter-by-chapter teaching plan for ONE grade-subject that:
@@ -367,8 +414,8 @@ Use this approved mapping as the chapter structure. Unique/school-specific chapt
 - Respects any "already completed" chapters listed by the teacher and continues from the next chapter.
 Return strictly the JSON schema; no extra prose.`;
 
-    const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-    const weekdaysLabel = (gs.weekdays ?? [1,2,3,4,5]).map((d: number) => DOW[d]).join("/");
+    const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const weekdaysLabel = (gs.weekdays ?? [1, 2, 3, 4, 5]).map((d: number) => DOW[d]).join("/");
     const seniorWin = ((ctx.year as any).senior_extra_classes ?? {})[data.grade];
     const seniorClause = seniorWin?.enabled
       ? `Extra-class window for Grade ${data.grade}: ${seniorWin.start_time}-${seniorWin.end_time}. Only put remedial/board-prep work in this window; never disturb the regular school day.`
@@ -386,56 +433,95 @@ ${mappingClause}
 ${completedNote}
 ${previewClause}`;
 
-    let output, runId, modelUsed: AllowedModel = MODEL, escalated = false;
+    let output,
+      runId,
+      modelUsed: AllowedModel = MODEL,
+      escalated = false;
     try {
       const r = await runAi(prompt, system, curriculumSchema, {
         orgId: ctx.year.org_id,
         lowConfidence: (o: any) => Array.isArray(o?.warnings) && o.warnings.length >= 3,
       });
-      output = r.output; runId = r.runId; modelUsed = r.modelUsed; escalated = r.escalated;
+      output = r.output;
+      runId = r.runId;
+      modelUsed = r.modelUsed;
+      escalated = r.escalated;
     } catch (e: any) {
-      await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "generate_subject_curriculum", creditsSpent: cost, status: "error", error: e.message, runId });
+      await logRun(supabaseAdmin, {
+        userId,
+        yearId: data.year_id,
+        action: "generate_subject_curriculum",
+        creditsSpent: cost,
+        status: "error",
+        error: e.message,
+        runId,
+      });
       if (cost > 0) await refundCredits(supabaseAdmin, userId, cost);
       return { error: "AI_FAILED" as const, message: e.message };
     }
 
-    await supabaseAdmin
-      .from("subject_curricula")
-      .upsert(
-        {
-          year_id: data.year_id,
-          user_id: userId,
-          grade: data.grade,
-          subject: data.subject,
-          chapters: output.chapters,
-          meta: {
-            model: modelUsed,
-            escalated,
-            summary: output.summary,
-            total_periods: output.total_periods,
-            buffer_periods: output.buffer_periods,
-            warnings: output.warnings,
-            generated_at: new Date().toISOString(),
-            preview: isFreePreview,
-            preview_window_days: isFreePreview ? windowDays : null,
-            completed_chapters: gs.completed_chapters ?? null,
-          },
+    await supabaseAdmin.from("subject_curricula").upsert(
+      {
+        year_id: data.year_id,
+        user_id: userId,
+        grade: data.grade,
+        subject: data.subject,
+        chapters: output.chapters,
+        meta: {
+          model: modelUsed,
+          escalated,
+          summary: output.summary,
+          total_periods: output.total_periods,
+          buffer_periods: output.buffer_periods,
+          warnings: output.warnings,
+          generated_at: new Date().toISOString(),
+          preview: isFreePreview,
+          preview_window_days: isFreePreview ? windowDays : null,
+          completed_chapters: gs.completed_chapters ?? null,
         },
-        { onConflict: "year_id,grade,subject" },
-      );
+      },
+      { onConflict: "year_id,grade,subject" },
+    );
     await supabaseAdmin.rpc("append_curriculum_version", {
       _year_id: data.year_id,
       _entity_type: "subject_curriculum",
       _grade: data.grade,
       _subject: data.subject,
       _payload: { chapters: output.chapters, summary: output.summary } as any,
-      _meta: { model: modelUsed, escalated, total_periods: output.total_periods, buffer_periods: output.buffer_periods, preview: isFreePreview },
+      _meta: {
+        model: modelUsed,
+        escalated,
+        total_periods: output.total_periods,
+        buffer_periods: output.buffer_periods,
+        preview: isFreePreview,
+      },
       _diff_summary: isFreePreview ? "30-day preview generated" : "Generated subject curriculum",
       _source: "generation",
       _created_by: userId,
     });
-    await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "generate_subject_curriculum", creditsSpent: cost, status: "success", runId, details: { grade: data.grade, subject: data.subject, preview: isFreePreview, model: modelUsed, escalated } });
-    return { ok: true as const, preview: isFreePreview, preview_window_days: isFreePreview ? windowDays : null, model: modelUsed, escalated, ...output };
+    await logRun(supabaseAdmin, {
+      userId,
+      yearId: data.year_id,
+      action: "generate_subject_curriculum",
+      creditsSpent: cost,
+      status: "success",
+      runId,
+      details: {
+        grade: data.grade,
+        subject: data.subject,
+        preview: isFreePreview,
+        model: modelUsed,
+        escalated,
+      },
+    });
+    return {
+      ok: true as const,
+      preview: isFreePreview,
+      preview_window_days: isFreePreview ? windowDays : null,
+      model: modelUsed,
+      escalated,
+      ...output,
+    };
   });
 
 const recalcInput = z.object({
@@ -447,6 +533,7 @@ export const recalculateSchedule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => recalcInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { userId, supabase } = context;
     const gate = await requireActiveSubscription(supabase, userId);
     if (!gate.ok) return { error: "PAID_PLAN_REQUIRED" as const };
@@ -455,14 +542,20 @@ export const recalculateSchedule = createServerFn({ method: "POST" })
     const quota = await getMonthlyQuota(supabaseAdmin, userId);
     const cost = AI_ACTION_COSTS.recalculate_schedule;
     const { data: spent, error: rpcErr } = await supabaseAdmin.rpc("consume_ai_credits", {
-      _user_id: userId, _cost: cost, _monthly_quota: quota, _check_env: "live",
+      _user_id: userId,
+      _cost: cost,
+      _monthly_quota: quota,
+      _check_env: "live",
     });
     if (rpcErr) return { error: "CREDITS_ERROR" as const, message: rpcErr.message };
     if (spent === null) return { error: "INSUFFICIENT_CREDITS" as const };
 
     const ctx = await loadContext(supabaseAdmin, userId, data.year_id);
     const { data: existing } = await supabaseAdmin
-      .from("annual_calendars").select("plan").eq("year_id", data.year_id).maybeSingle();
+      .from("annual_calendars")
+      .select("plan")
+      .eq("year_id", data.year_id)
+      .maybeSingle();
 
     const system = `You are CurriculumOS recalibration engine. Given an existing annual plan and a disruption, output a revised 12-month plan that:
 1) Compresses easy/medium chapters.
@@ -476,16 +569,30 @@ Capacity: ${ctx.capacity?.t_available ?? "?"} teaching days.
 Working days/wk: ${ctx.year.working_days_per_week}, periods/day: ${ctx.year.periods_per_day}.
 Output a revised month-by-month plan covering ${ctx.year.start_date} → ${ctx.year.end_date}.`;
 
-    let output, runId, modelUsed: AllowedModel = MODEL, escalated = false;
+    let output,
+      runId,
+      modelUsed: AllowedModel = MODEL,
+      escalated = false;
     try {
       const r = await runAi(prompt, system, calendarSchema, {
         orgId: ctx.year.org_id,
         // Recalibration always allowed to escalate — disruptions are sensitive.
         lowConfidence: (o: any) => Array.isArray(o?.warnings) && o.warnings.length >= 2,
       });
-      output = r.output; runId = r.runId; modelUsed = r.modelUsed; escalated = r.escalated;
+      output = r.output;
+      runId = r.runId;
+      modelUsed = r.modelUsed;
+      escalated = r.escalated;
     } catch (e: any) {
-      await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "recalculate_schedule", creditsSpent: cost, status: "error", error: e.message, runId });
+      await logRun(supabaseAdmin, {
+        userId,
+        yearId: data.year_id,
+        action: "recalculate_schedule",
+        creditsSpent: cost,
+        status: "error",
+        error: e.message,
+        runId,
+      });
       await refundCredits(supabaseAdmin, userId, cost);
       return { error: "AI_FAILED" as const, message: e.message };
     }
@@ -493,7 +600,17 @@ Output a revised month-by-month plan covering ${ctx.year.start_date} → ${ctx.y
     await supabaseAdmin
       .from("annual_calendars")
       .upsert(
-        { year_id: data.year_id, user_id: userId, plan: output, meta: { model: modelUsed, escalated, recalibrated_at: new Date().toISOString(), disruption: data.disruption } },
+        {
+          year_id: data.year_id,
+          user_id: userId,
+          plan: output,
+          meta: {
+            model: modelUsed,
+            escalated,
+            recalibrated_at: new Date().toISOString(),
+            disruption: data.disruption,
+          },
+        },
         { onConflict: "year_id" },
       );
     await supabaseAdmin.rpc("append_curriculum_version", {
@@ -502,12 +619,25 @@ Output a revised month-by-month plan covering ${ctx.year.start_date} → ${ctx.y
       _grade: null as unknown as string,
       _subject: null as unknown as string,
       _payload: output as any,
-      _meta: { model: modelUsed, escalated, recalibrated_at: new Date().toISOString(), disruption: data.disruption },
+      _meta: {
+        model: modelUsed,
+        escalated,
+        recalibrated_at: new Date().toISOString(),
+        disruption: data.disruption,
+      },
       _diff_summary: `Recalibrated: ${data.disruption.slice(0, 120)}`,
       _source: "recalibration",
       _created_by: userId,
     });
-    await logRun(supabaseAdmin, { userId, yearId: data.year_id, action: "recalculate_schedule", creditsSpent: cost, status: "success", runId, details: { disruption: data.disruption, model: modelUsed, escalated } });
+    await logRun(supabaseAdmin, {
+      userId,
+      yearId: data.year_id,
+      action: "recalculate_schedule",
+      creditsSpent: cost,
+      status: "success",
+      runId,
+      details: { disruption: data.disruption, model: modelUsed, escalated },
+    });
     return { ok: true as const, plan: output, model: modelUsed, escalated };
   });
 
@@ -516,10 +646,21 @@ export const getYearArtifacts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const [calendar, curricula] = await Promise.all([
-      supabase.from("annual_calendars").select("plan, meta, updated_at").eq("year_id", data.year_id).maybeSingle(),
-      supabase.from("subject_curricula").select("*").eq("year_id", data.year_id).is("deleted_at", null).order("grade").order("subject"),
+      supabase
+        .from("annual_calendars")
+        .select("plan, meta, updated_at")
+        .eq("year_id", data.year_id)
+        .maybeSingle(),
+      supabase
+        .from("subject_curricula")
+        .select("*")
+        .eq("year_id", data.year_id)
+        .is("deleted_at", null)
+        .order("grade")
+        .order("subject"),
     ]);
     return {
       calendar: calendar.data ?? null,
@@ -532,6 +673,7 @@ export const listAiRunsForYear = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase } = context;
     const { data: rows, error } = await supabase
       .from("ai_runs")

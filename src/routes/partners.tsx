@@ -17,15 +17,15 @@ import {
 export const Route = createFileRoute("/partners")({
   head: () => ({
     meta: [
-      { title: "Become a Partner - Earn 10% Recurring with CurriculumOS" },
+      { title: "Become a Partner - Earn 10% Recurring with Syllabus Synk" },
       {
         name: "description",
         content:
-          "Refer schools to CurriculumOS and earn 10% recurring commission on every subscription, for as long as they stay subscribed. No cap. Monthly payouts.",
+          "Refer schools to Syllabus Synk and earn 10% recurring commission on every subscription, for as long as they stay subscribed. No cap. Monthly payouts.",
       },
       {
         property: "og:title",
-        content: "Partner with CurriculumOS - 10% recurring referral commission",
+        content: "Partner with Syllabus Synk - 10% recurring referral commission",
       },
       {
         property: "og:description",
@@ -63,7 +63,7 @@ function Nav() {
           <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-indigo-600 via-fuchsia-500 to-amber-500 text-white shadow-md">
             <GraduationCap className="h-4 w-4" />
           </div>
-          <span className="font-bold tracking-tight">CurriculumOS</span>
+          <span className="font-bold tracking-tight">Syllabus Synk</span>
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="ghost" asChild className="hidden sm:inline-flex">
@@ -98,7 +98,7 @@ function Hero() {
       <div className="container mx-auto px-4 pt-20 pb-24 text-center text-white">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs backdrop-blur">
           <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-          <span className="text-white/80">CurriculumOS Partner Program</span>
+          <span className="text-white/80">Syllabus Synk Partner Program</span>
         </div>
 
         <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
@@ -110,7 +110,7 @@ function Hero() {
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-base text-white/70 sm:text-lg">
-          Help schools plan their academic year in minutes - and earn a 10% commission on every
+          Help schools introduce age-appropriate AI education - and earn a 10% commission on every
           subscription payment they make, every month, for as long as they remain a customer.
         </p>
 
@@ -224,7 +224,7 @@ function WhoFits() {
     {
       icon: Users,
       t: "Edtech consultants",
-      d: "Add CurriculumOS to your stack and monetise every implementation.",
+      d: "Add Syllabus Synk to your stack and monetise every implementation.",
     },
     {
       icon: Share2,
@@ -266,7 +266,7 @@ function WhoFits() {
 
 function Steps() {
   const steps = [
-    { n: "01", t: "Sign up free", d: "Create your CurriculumOS account.", icon: Sparkles },
+    { n: "01", t: "Sign up free", d: "Create your Syllabus Synk account.", icon: Sparkles },
     {
       n: "02",
       t: "Activate partner mode",
@@ -319,7 +319,7 @@ function Terms() {
   const items = [
     "Commission is 10% of the net invoice amount successfully settled by the active payment gateway. Refunds and chargebacks reverse the corresponding commission.",
     "Attribution is sticky: the first valid referral code captured at signup wins, for the full lifetime of that school's subscription.",
-    'Cookie window: 90 days from first click. Self-referrals, fraudulent traffic, paid brand bidding on "CurriculumOS" keywords, and incentivised signups are not permitted.',
+    'Cookie window: 90 days from first click. Self-referrals, fraudulent traffic, paid brand bidding on "Syllabus Synk" keywords, and incentivised signups are not permitted.',
     "Payouts are released monthly once your ledger crosses Rs 2,000 (or equivalent). Below the threshold, balance rolls forward.",
     "All partners accept a short NDA and code-of-conduct on activation. Breach may forfeit accrued and future commissions after a show-cause notice.",
     "If a referred school signs up without a referral code attributed, the referral defaults to the house partner of record and no third-party commission is paid.",
@@ -390,7 +390,7 @@ function Footer() {
     <footer className="border-t border-slate-200 bg-white">
       <div className="container mx-auto flex flex-col gap-3 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          (c) {new Date().getFullYear()} CurriculumOS - Rashi Bhartiya Innovation LLP. All rights
+          (c) {new Date().getFullYear()} Syllabus Synk - Rashi Bhartiya Innovation LLP. All rights
           reserved.
         </p>
         <div className="flex gap-5">

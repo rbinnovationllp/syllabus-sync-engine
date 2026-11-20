@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -8,8 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PremiumPricing } from "@/components/PremiumPricing";
+import { CurriculumSourceRegistry } from "@/components/CurriculumSourceRegistry";
 import { loadCheckoutScript } from "@/components/RazorpaySubscriptionButton";
-import { formatMoney } from "@/lib/ai-education-premium";
+import {
+  AI_CLASSES_LAUNCH_GRADES,
+  formatMoney,
+  isAiClassesLaunchGrade,
+} from "@/lib/ai-education-premium";
 import {
   getAiEducationPremium,
   createAiEducationPremiumQuote,
@@ -31,6 +36,26 @@ export const Route = createFileRoute("/_authenticated/ai-education-premium")({
 });
 const date = (value: string) => new Date(value).toLocaleDateString("en-IN");
 const message = (e: unknown) => (e instanceof Error ? e.message : "Please try again later.");
+function customerSubscriptionLabel(metadata: Record<string, unknown> | null | undefined) {
+  const grades = metadata?.selected_grades;
+  const label = typeof metadata?.package_label === "string" ? metadata.package_label : "";
+  const hasRetiredGrade =
+    (Array.isArray(grades) &&
+      grades.some((grade) => typeof grade === "string" && !isAiClassesLaunchGrade(grade))) ||
+    /\bclasses?\s+(?:1|2)\s*(?:[–—-]|\b)/i.test(label);
+  if (hasRetiredGrade) {
+    return "Historical AI Classes package (retired)";
+  }
+  return label || "AI Classes";
+}
+function customerTrialLabel(trial: { package_code?: unknown; selected_grades?: unknown }) {
+  const grades = trial.selected_grades;
+  const retired =
+    (Array.isArray(grades) &&
+      grades.some((grade) => typeof grade === "string" && !isAiClassesLaunchGrade(grade))) ||
+    (typeof trial.package_code === "string" && /^classes_(?:1|2)(?:_|$)/i.test(trial.package_code));
+  return retired ? "Historical AI Classes package (retired)" : "AI Classes package";
+}
 function PremiumPage() {
   const get = useServerFn(getAiEducationPremium),
     checkout = useServerFn(createAiEducationPremiumQuote),
@@ -57,7 +82,7 @@ function PremiumPage() {
     [receipt, setReceipt] = useState<any>(null),
     [plan, setPlan] = useState<any>(null),
     [teacher, setTeacher] = useState(""),
-    [teacherGrade, setTeacherGrade] = useState("1"),
+    [teacherGrade, setTeacherGrade] = useState("3"),
     [config, setConfig] = useState("");
   const [form, setForm] = useState({
     grade: "",
@@ -147,15 +172,26 @@ function PremiumPage() {
   async function makeAnnualPlan() {
     setPlanBusy(true);
     try {
-      const r = await generateAnnual({ data: {
-        grade: form.grade as any, academicYear: form.academicYear, term: form.term,
-        previousLearning: form.previousLearning, language: form.language, facilities: form.facilities,
-        calendarContext: "Use approximately two AI periods each week. Account for school holidays, examinations and events where available; retain revision, assessment, project and buffer time.",
-      } });
+      const r = await generateAnnual({
+        data: {
+          grade: form.grade as any,
+          academicYear: form.academicYear,
+          term: form.term,
+          previousLearning: form.previousLearning,
+          language: form.language,
+          facilities: form.facilities,
+          calendarContext:
+            "Use approximately two AI periods each week. Account for school holidays, examinations and events where available; retain revision, assessment, project and buffer time.",
+        },
+      });
       setPlan(r.plan);
       toast.success(r.cached ? "Opened your saved annual AI plan." : "Annual AI plan saved.");
       void saved.refetch();
-    } catch (e) { toast.error(message(e)); } finally { setPlanBusy(false); }
+    } catch (e) {
+      toast.error(message(e));
+    } finally {
+      setPlanBusy(false);
+    }
   }
   async function showReceipt(id: string) {
     try {
@@ -166,13 +202,27 @@ function PremiumPage() {
   }
   const data = query.data;
   return (
-    <AppShell title="AI Education Premium">
+    <AppShell title="AI Classes">
       <main className="mx-auto max-w-6xl space-y-8 pb-12">
+        <section className="rounded-xl border border-primary/30 bg-primary/5 p-5">
+          <h1 className="text-2xl font-bold">AI Classes for Classes 3–12</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            India-first AI education delivery. Class plans are teacher-reviewed drafts. A
+            CBSE-aligned status is shown only where its source, version and review state are
+            available.
+          </p>
+        </section>
         {query.isPending ? (
           <p role="status">Loading school plans…</p>
         ) : query.isError ? (
           <div role="alert">
-            <p>{message(query.error)}</p>
+            <p>
+              AI Classes could not be loaded. If you are new, create or join a school first.
+              Otherwise retry or contact support.
+            </p>
+            <Button asChild variant="outline">
+              <Link to="/onboarding">School setup</Link>
+            </Button>
             <Button onClick={() => setReloadAttempt((attempt) => attempt + 1)}>Try again</Button>
           </div>
         ) : (
@@ -192,12 +242,21 @@ function PremiumPage() {
             }}
           />
         )}
+        <CurriculumSourceRegistry />
         {data?.trial && (
           <section className="rounded-xl border border-primary/30 bg-primary/5 p-5 space-y-2">
             <h2 className="text-xl font-semibold">Your AI Education Premium trial</h2>
-            <p>Package: {data.trial.package_code} · intended {data.trial.intended_billing_interval} billing</p>
-            <p>Started: {date(data.trial.starts_at)} · expires: {date(data.trial.ends_at)}</p>
-            <p className="text-sm text-muted-foreground">Trial access ends exactly 72 hours after activation. Saved plans remain available to view after expiry.</p>
+            <p>
+              Package: {customerTrialLabel(data.trial)} · intended{" "}
+              {data.trial.intended_billing_interval} billing
+            </p>
+            <p>
+              Started: {date(data.trial.starts_at)} · expires: {date(data.trial.ends_at)}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Trial access ends exactly 72 hours after activation. Saved plans remain available to
+              view after expiry.
+            </p>
           </section>
         )}
         {!!data?.subscriptions.length && (
@@ -209,7 +268,7 @@ function PremiumPage() {
             {data.subscriptions.map((s: any) => (
               <div className="rounded-lg border p-4 space-y-2" key={s.id}>
                 <h3 className="font-semibold">
-                  {s.metadata.package_label ?? "AI Education Premium"} · {s.billing_interval}
+                  {customerSubscriptionLabel(s.metadata)} · {s.billing_interval}
                 </h3>
                 <p className="text-sm">
                   {s.renews_at && Date.parse(s.renews_at) <= Date.now()
@@ -257,7 +316,7 @@ function PremiumPage() {
         {receipt && (
           <section className="rounded-xl border p-5 space-y-2" aria-label="Payment receipt">
             <h2 className="text-xl font-semibold">Payment receipt</h2>
-            <p>{receipt.subscription.metadata.package_label}</p>
+            <p>{customerSubscriptionLabel(receipt.subscription.metadata)}</p>
             <p className="break-all text-sm">
               Payment reference: {receipt.payment.provider_payment_id}
             </p>
@@ -295,8 +354,9 @@ function PremiumPage() {
             <h2 className="text-xl font-semibold">Teacher planner</h2>
             <p className="text-sm text-muted-foreground">
               Choose your class and session for age-appropriate teaching guidance, activities,
-              practice and understanding checks. Generate an annual plan first to make “what should I
-              teach today?” follow the school sequence; otherwise enter a permitted topic for assisted planning.
+              practice and understanding checks. Generate an annual plan first to make “what should
+              I teach today?” follow the school sequence; otherwise enter a permitted topic for
+              assisted planning.
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="space-y-1">
@@ -376,8 +436,16 @@ function PremiumPage() {
               <Button disabled={!form.grade || planBusy} onClick={makeAnnualPlan}>
                 {planBusy ? "Preparing guidance…" : "Generate annual AI plan"}
               </Button>
-              <Button variant="outline" disabled={!form.grade || (!form.topic?.trim() && !form.weekNo) || planBusy} onClick={makePlan}>
-                {planBusy ? "Preparing guidance…" : form.topic?.trim() ? "Prepare teaching plan" : "What should I teach today?"}
+              <Button
+                variant="outline"
+                disabled={!form.grade || (!form.topic?.trim() && !form.weekNo) || planBusy}
+                onClick={makePlan}
+              >
+                {planBusy
+                  ? "Preparing guidance…"
+                  : form.topic?.trim()
+                    ? "Prepare teaching plan"
+                    : "What should I teach today?"}
               </Button>
             </div>
             {!!saved.data?.length && (
@@ -401,9 +469,11 @@ function PremiumPage() {
           <section className="rounded-xl border p-5 space-y-4">
             <h2 className="text-2xl font-semibold">{plan.title}</h2>
             {plan.what_to_teach && <p>{plan.what_to_teach}</p>}
-            {plan.when_to_teach && <p>
-              <strong>When:</strong> {plan.when_to_teach}
-            </p>}
+            {plan.when_to_teach && (
+              <p>
+                <strong>When:</strong> {plan.when_to_teach}
+              </p>
+            )}
             {plan.full_lesson ? (
               Object.entries(plan.full_lesson).map(([key, value]) => (
                 <details key={key} open={key === "A"} className="rounded border p-3">
@@ -437,7 +507,17 @@ function PremiumPage() {
             ) : plan.modules ? (
               <div className="space-y-3">
                 <p>{plan.grade_progression}</p>
-                {plan.modules.map((module: any, index: number) => <div key={index} className="rounded border p-3 text-sm"><strong>Weeks {module.week_start}–{module.week_end}: {module.title}</strong><p>{module.competencies.join(" · ")}</p><p className="text-muted-foreground">{module.period_type} · {module.responsible_ai_focus}</p></div>)}
+                {plan.modules.map((module: any, index: number) => (
+                  <div key={index} className="rounded border p-3 text-sm">
+                    <strong>
+                      Weeks {module.week_start}–{module.week_end}: {module.title}
+                    </strong>
+                    <p>{module.competencies.join(" · ")}</p>
+                    <p className="text-muted-foreground">
+                      {module.period_type} · {module.responsible_ai_focus}
+                    </p>
+                  </div>
+                ))}
               </div>
             ) : (
               <>
@@ -474,7 +554,7 @@ function PremiumPage() {
                 onChange={(e) => setTeacherGrade(e.target.value)}
                 className="rounded border p-2"
               >
-                {Array.from({ length: 12 }, (_, i) => String(i + 1)).map((g) => (
+                {AI_CLASSES_LAUNCH_GRADES.map((g) => (
                   <option key={g} value={g}>
                     Class {g}
                   </option>

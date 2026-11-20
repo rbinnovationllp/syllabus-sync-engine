@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -6,8 +7,14 @@ import { recalculateSchedule } from "./ai-generation.functions";
 const reportInput = z.object({
   year_id: z.string().uuid(),
   category: z.enum([
-    "weather", "closure", "illness", "exam_shift",
-    "event_overrun", "election", "strike", "other",
+    "weather",
+    "closure",
+    "illness",
+    "exam_shift",
+    "event_overrun",
+    "election",
+    "strike",
+    "other",
   ]),
   reason: z.string().trim().min(3).max(500),
   lost_days: z.number().int().min(0).max(365),
@@ -23,6 +30,7 @@ export const reportDisruption = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => reportInput.parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
 
     const { data: yr } = await supabase
@@ -62,7 +70,9 @@ export const reportDisruption = createServerFn({ method: "POST" })
       `Lost ${data.lost_days} day(s)/${data.lost_periods} period(s). ` +
       (data.affected_grades.length ? `Grades: ${data.affected_grades.join(", ")}. ` : "") +
       (data.affected_sections.length ? `Sections: ${data.affected_sections.join(", ")}. ` : "") +
-      (data.start_date ? `Window: ${data.start_date}${data.end_date ? `→${data.end_date}` : ""}. ` : "");
+      (data.start_date
+        ? `Window: ${data.start_date}${data.end_date ? `→${data.end_date}` : ""}. `
+        : "");
 
     const recalc = await recalculateSchedule({
       data: { year_id: data.year_id, disruption: summary.slice(0, 500) },
@@ -103,9 +113,12 @@ export const reportDisruption = createServerFn({ method: "POST" })
 export const listDisruptions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) =>
-    z.object({ year_id: z.string().uuid(), limit: z.number().int().min(1).max(200).optional() }).parse(i),
+    z
+      .object({ year_id: z.string().uuid(), limit: z.number().int().min(1).max(200).optional() })
+      .parse(i),
   )
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { data: rows, error } = await context.supabase
       .from("disruptions")
       .select("*")
@@ -120,6 +133,7 @@ export const dismissDisruption = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { error } = await context.supabase
       .from("disruptions")
       .update({ status: "dismissed" })

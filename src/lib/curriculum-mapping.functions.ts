@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -70,7 +71,10 @@ const BUILT_IN_REFERENCES: Reference[] = [
     subject: "Science",
     chapter_name: "Nutrition in Plants",
     topic_names: ["photosynthesis", "autotrophs", "chlorophyll"],
-    learning_objectives: ["explain how plants prepare food", "identify conditions for photosynthesis"],
+    learning_objectives: [
+      "explain how plants prepare food",
+      "identify conditions for photosynthesis",
+    ],
     key_concepts: ["nutrition", "photosynthesis", "plants"],
     suggested_periods: 6,
   },
@@ -203,7 +207,9 @@ function parseChapters(chapterText: string): ChapterInput[] {
     .filter(Boolean)
     .map((line) => {
       const cleaned = line.replace(/^\s*(chapter|ch\.?)?\s*\d+[\).:-]?\s*/i, "").trim();
-      const [namePart, topicsPart = "", objectivesPart = ""] = cleaned.split(/\s+(?:topics?|objectives?|outcomes?)\s*:\s*/i);
+      const [namePart, topicsPart = "", objectivesPart = ""] = cleaned.split(
+        /\s+(?:topics?|objectives?|outcomes?)\s*:\s*/i,
+      );
       return {
         chapter_name: (namePart || cleaned).trim().slice(0, 220),
         topic_names: splitList(topicsPart),
@@ -215,7 +221,23 @@ function parseChapters(chapterText: string): ChapterInput[] {
 }
 
 function tokens(value: string) {
-  const stop = new Set(["and", "the", "for", "with", "from", "into", "of", "in", "a", "an", "to", "how", "what", "is", "are"]);
+  const stop = new Set([
+    "and",
+    "the",
+    "for",
+    "with",
+    "from",
+    "into",
+    "of",
+    "in",
+    "a",
+    "an",
+    "to",
+    "how",
+    "what",
+    "is",
+    "are",
+  ]);
   return new Set(
     value
       .toLowerCase()
@@ -260,7 +282,10 @@ function estimatePeriods(chapter: ChapterInput, match?: Reference | null, confid
   return confidence >= 0.7 ? base : base + 1;
 }
 
-async function loadReferences(admin: any, data: z.infer<typeof chapterInputSchema>): Promise<Reference[]> {
+async function loadReferences(
+  admin: any,
+  data: z.infer<typeof chapterInputSchema>,
+): Promise<Reference[]> {
   const { data: rows, error } = await admin
     .from("curriculum_standard_references")
     .select("*")
@@ -268,7 +293,8 @@ async function loadReferences(admin: any, data: z.infer<typeof chapterInputSchem
     .ilike("grade", data.grade)
     .ilike("subject", data.subject)
     .limit(200);
-  if (error && !String(error.message).includes("curriculum_standard_references")) throw new Error(error.message);
+  if (error && !String(error.message).includes("curriculum_standard_references"))
+    throw new Error(error.message);
   const dbRefs: Reference[] = (rows ?? []).map((row: any) => ({
     id: row.id,
     source: row.source,
@@ -281,9 +307,10 @@ async function loadReferences(admin: any, data: z.infer<typeof chapterInputSchem
     key_concepts: row.key_concepts ?? [],
     suggested_periods: row.suggested_periods,
   }));
-  const builtIns = BUILT_IN_REFERENCES.filter((ref) =>
-    ref.grade.toLowerCase() === data.grade.toLowerCase() &&
-    ref.subject.toLowerCase() === data.subject.toLowerCase()
+  const builtIns = BUILT_IN_REFERENCES.filter(
+    (ref) =>
+      ref.grade.toLowerCase() === data.grade.toLowerCase() &&
+      ref.subject.toLowerCase() === data.subject.toLowerCase(),
   );
   return [...dbRefs, ...builtIns];
 }
@@ -305,9 +332,10 @@ function mapChapter(chapter: ChapterInput, refs: Reference[]) {
   if (confidence >= 0.72) mapping_status = "mapped";
   else if (confidence >= 0.42) mapping_status = "partial_match";
   else mapping_status = "needs_information";
-  const information_needed = mapping_status === "needs_information"
-    ? ["chapter_summary", "learning_objectives", "topics_covered", "key_concepts"]
-    : [];
+  const information_needed =
+    mapping_status === "needs_information"
+      ? ["chapter_summary", "learning_objectives", "topics_covered", "key_concepts"]
+      : [];
   return {
     best,
     confidence,
@@ -321,9 +349,11 @@ export const generateCurriculumMapping = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => chapterInputSchema.parse(input))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const me = await loadMembership(context.supabase, context.userId);
-    if (!isAdminRole(me.role)) throw new Error("Only school admins/coordinators can create curriculum mappings.");
+    if (!isAdminRole(me.role))
+      throw new Error("Only school admins/coordinators can create curriculum mappings.");
 
     const chapters = parseChapters(data.chapter_text);
     if (!chapters.length) throw new Error("Enter at least one chapter name.");
@@ -332,9 +362,13 @@ export const generateCurriculumMapping = createServerFn({ method: "POST" })
     const mappedCount = mapped.filter((row) => row.mapping_status === "mapped").length;
     const uniqueCount = mapped.filter((row) => row.mapping_status === "needs_information").length;
     const averageConfidence = mapped.length
-      ? Math.round((mapped.reduce((sum, row) => sum + row.confidence, 0) / mapped.length) * 100) / 100
+      ? Math.round((mapped.reduce((sum, row) => sum + row.confidence, 0) / mapped.length) * 100) /
+        100
       : 0;
-    const status = uniqueCount > 0 || mapped.some((row) => row.mapping_status === "partial_match") ? "needs_review" : "mapped";
+    const status =
+      uniqueCount > 0 || mapped.some((row) => row.mapping_status === "partial_match")
+        ? "needs_review"
+        : "mapped";
 
     const { data: run, error: runError } = await supabaseAdmin
       .from("curriculum_mapping_runs")
@@ -352,14 +386,17 @@ export const generateCurriculumMapping = createServerFn({ method: "POST" })
         mapped_chapters: mappedCount,
         unique_chapters: uniqueCount,
         average_confidence: averageConfidence,
-        notes: "Generated with copyright-safe curriculum mapping. Full textbook upload was not required.",
+        notes:
+          "Generated with copyright-safe curriculum mapping. Full textbook upload was not required.",
         created_by: context.userId,
       })
       .select()
       .single();
     if (runError) {
       if (String(runError.message).includes("curriculum_mapping_runs")) {
-        throw new Error("Apply the Curriculum Mapping Supabase migration before using this module.");
+        throw new Error(
+          "Apply the Curriculum Mapping Supabase migration before using this module.",
+        );
       }
       throw new Error(runError.message);
     }
@@ -378,7 +415,8 @@ export const generateCurriculumMapping = createServerFn({ method: "POST" })
       confidence: row.confidence,
       estimated_periods: row.estimated_periods,
       revision_periods: Math.max(1, Math.round(row.estimated_periods * 0.15)),
-      examination_weight: row.confidence >= 0.72 ? "standard" : row.confidence >= 0.42 ? "review" : "school_specific",
+      examination_weight:
+        row.confidence >= 0.72 ? "standard" : row.confidence >= 0.42 ? "review" : "school_specific",
       information_needed: row.information_needed,
       copyright_handling: "metadata_only",
     }));
@@ -399,7 +437,9 @@ export const generateCurriculumMapping = createServerFn({ method: "POST" })
         created_by: context.userId,
       }));
     if (uniqueRequests.length) {
-      const { error } = await supabaseAdmin.from("curriculum_unique_chapter_requests").insert(uniqueRequests);
+      const { error } = await supabaseAdmin
+        .from("curriculum_unique_chapter_requests")
+        .insert(uniqueRequests);
       if (error) throw new Error(error.message);
     }
 
@@ -409,6 +449,7 @@ export const generateCurriculumMapping = createServerFn({ method: "POST" })
 export const getCurriculumMappingWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const me = await loadMembership(context.supabase, context.userId);
     const { data: years } = await supabaseAdmin
@@ -436,9 +477,11 @@ export const approveCurriculumMappingRun = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => acceptSchema.parse(input))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const me = await loadMembership(context.supabase, context.userId);
-    if (!isAdminRole(me.role)) throw new Error("Only school admins/coordinators can approve curriculum mappings.");
+    if (!isAdminRole(me.role))
+      throw new Error("Only school admins/coordinators can approve curriculum mappings.");
     const { data: run, error } = await supabaseAdmin
       .from("curriculum_mapping_runs")
       .update({
@@ -459,8 +502,11 @@ export const submitUniqueChapterInformation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => uniqueInfoSchema.parse(input))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     if (!data.rights_confirmation) {
-      throw new Error("Confirm that the school has permission to use the provided information for internal academic planning.");
+      throw new Error(
+        "Confirm that the school has permission to use the provided information for internal academic planning.",
+      );
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const me = await loadMembership(context.supabase, context.userId);

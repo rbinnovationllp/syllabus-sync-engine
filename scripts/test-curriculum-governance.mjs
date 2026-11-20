@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import ts from "typescript";
+const src = await fs.readFile("src/lib/curriculum-governance.local.ts", "utf8");
+const js = ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const m = await import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
+const author={id:"author",role:"teacher"}, reviewer={id:"reviewer",role:"rbil_super_admin"}, school={id:"principal",role:"principal"};
+let v={id:"v1",board:"CBSE",grade:"6",track:"supplementary",academicYear:"2026-27",state:"draft",authorId:"author",contentHash:"a".repeat(64),objectives:["Explain inputs and outputs"]};
+v=m.transition(v,"submitted",author,"submit"); v=m.transition(v,"reviewed",reviewer,"review");
+await assert.rejects(async()=>m.transition(v,"approved",{id:"author",role:"rbil_super_admin"},"self"),/FORBIDDEN/);
+v=m.transition(v,"approved",reviewer,"approve"); v=m.transition(v,"published",reviewer,"publish");
+const adoption=m.adopt(v,{schoolId:"school-a",versionId:"v1",academicYear:"2026-27",board:"CBSE",grade:"6",track:"supplementary",status:"active",adoptedBy:"principal"},school);
+const capacity=m.validateCapacity({schoolId:"school-a",academicYear:"2026-27",grade:"6",track:"supplementary",periods:3,minutes:45,approvedBy:"principal"},school);
+assert.equal(m.resolveSynthetic(adoption,v,capacity).weeklyPeriods,3);
+assert.throws(()=>m.resolveSynthetic({...adoption,schoolId:"school-b"},v,capacity),/FAILED/);
+assert.throws(()=>m.validateCapacity({...capacity,periods:8},school),/INVALID/);
+console.log("PASS: lifecycle, separation of duties, publication, adoption isolation, capacity and fail-closed resolver fixtures.");

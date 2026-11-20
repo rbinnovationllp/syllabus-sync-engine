@@ -1,4 +1,5 @@
-﻿import { createServerFn } from "@tanstack/react-start";
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
+import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { fullOnboardingSchema } from "./onboarding-schema";
@@ -10,6 +11,7 @@ export const submitOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => fullOnboardingSchema.parse(input))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId, claims } = context;
     const { step1, step2, step3, step4 } = data;
 
@@ -146,29 +148,35 @@ export const submitOnboarding = createServerFn({ method: "POST" })
 
     // 7. Holidays / vacations / events / exams / training
     if (step4.holidays.length > 0) {
-      await supabase.from("holidays").insert(
-        step4.holidays.map((h) => ({ ...h, academic_year_id: year.id, org_id: org.id })),
-      );
+      await supabase
+        .from("holidays")
+        .insert(step4.holidays.map((h) => ({ ...h, academic_year_id: year.id, org_id: org.id })));
     }
     if (step4.vacation_breaks.length > 0) {
-      await supabase.from("vacation_breaks").insert(
-        step4.vacation_breaks.map((v) => ({ ...v, academic_year_id: year.id, org_id: org.id })),
-      );
+      await supabase
+        .from("vacation_breaks")
+        .insert(
+          step4.vacation_breaks.map((v) => ({ ...v, academic_year_id: year.id, org_id: org.id })),
+        );
     }
     if (step4.events.length > 0) {
-      await supabase.from("events").insert(
-        step4.events.map((e) => ({ ...e, academic_year_id: year.id, org_id: org.id })),
-      );
+      await supabase
+        .from("events")
+        .insert(step4.events.map((e) => ({ ...e, academic_year_id: year.id, org_id: org.id })));
     }
     if (step4.exam_windows.length > 0) {
-      await supabase.from("exam_windows").insert(
-        step4.exam_windows.map((x) => ({ ...x, academic_year_id: year.id, org_id: org.id })),
-      );
+      await supabase
+        .from("exam_windows")
+        .insert(
+          step4.exam_windows.map((x) => ({ ...x, academic_year_id: year.id, org_id: org.id })),
+        );
     }
     if (step4.training_days.length > 0) {
-      await supabase.from("training_days").insert(
-        step4.training_days.map((t) => ({ ...t, academic_year_id: year.id, org_id: org.id })),
-      );
+      await supabase
+        .from("training_days")
+        .insert(
+          step4.training_days.map((t) => ({ ...t, academic_year_id: year.id, org_id: org.id })),
+        );
     }
 
     // 8. Compute & persist capacity
@@ -178,9 +186,19 @@ export const submitOnboarding = createServerFn({ method: "POST" })
       weekly_off_days: step3.weekly_off_days,
       buffer_days: step3.buffer_days,
       holidays: step4.holidays.map((h) => ({ date: h.date, scope: h.scope })),
-      vacation_breaks: step4.vacation_breaks.map((v) => ({ start_date: v.start_date, end_date: v.end_date })),
-      events: step4.events.map((e) => ({ start_date: e.start_date, end_date: e.end_date, prep_days: e.prep_days })),
-      exam_windows: step4.exam_windows.map((x) => ({ start_date: x.start_date, end_date: x.end_date })),
+      vacation_breaks: step4.vacation_breaks.map((v) => ({
+        start_date: v.start_date,
+        end_date: v.end_date,
+      })),
+      events: step4.events.map((e) => ({
+        start_date: e.start_date,
+        end_date: e.end_date,
+        prep_days: e.prep_days,
+      })),
+      exam_windows: step4.exam_windows.map((x) => ({
+        start_date: x.start_date,
+        end_date: x.end_date,
+      })),
       training_days: step4.training_days.map((t) => ({ date: t.date })),
     });
 
@@ -205,6 +223,7 @@ export const submitOnboarding = createServerFn({ method: "POST" })
 export const listMyAcademicYears = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     const { data, error } = await context.supabase
       .from("academic_years")
       .select("id, label, start_date, end_date, school_id, schools(name, country, board)")
@@ -219,11 +238,22 @@ export const getYearResults = createServerFn({ method: "POST" })
     z.object({ academic_year_id: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase } = context;
     const [year, school, capacity, gs] = await Promise.all([
       supabase.from("academic_years").select("*").eq("id", data.academic_year_id).maybeSingle(),
-      supabase.from("academic_years").select("schools(*)").eq("id", data.academic_year_id).maybeSingle(),
-      supabase.from("capacity_results").select("*").eq("academic_year_id", data.academic_year_id).order("computed_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase
+        .from("academic_years")
+        .select("schools(*)")
+        .eq("id", data.academic_year_id)
+        .maybeSingle(),
+      supabase
+        .from("capacity_results")
+        .select("*")
+        .eq("academic_year_id", data.academic_year_id)
+        .order("computed_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
       supabase.from("grade_subjects").select("*").eq("academic_year_id", data.academic_year_id),
     ]);
     if (!year.data) throw new Error("Academic year not found");
@@ -234,4 +264,3 @@ export const getYearResults = createServerFn({ method: "POST" })
       grade_subjects: gs.data ?? [],
     };
   });
-

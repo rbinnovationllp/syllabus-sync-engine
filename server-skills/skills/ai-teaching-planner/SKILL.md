@@ -1,11 +1,11 @@
 ---
 name: ai-teaching-planner
-description: Plan and create classroom-ready AI lessons and curricula for Classes 1–12 (ages 6–18), calibrated from ELI6 to ELI18. Use when teachers, schools, education consultants, curriculum planners, or trainers request AI lessons, chapters, worksheets, activities, projects, assessments, teacher guidance, responsible-AI content, classroom tool guidance, adaptations by class, language, or resources, or weekly, term-wise, and annual plans. Also use for Syllabus Synk or CurriculumOS annual-plan workflows, including teaching today's scheduled topic, tracking progress, and planning capacity at one or two periods per week.
+description: Plan and create classroom-ready AI lessons and curricula for Classes 3–12, calibrated from ELI8 to ELI18.
 ---
 
-# AI Teaching Planner — Skill for Planning and Teaching Artificial Intelligence in Classes (1–12)
+# AI Teaching Planner — Skill for Planning and Teaching Artificial Intelligence in Classes 3–12
 
-Produces complete, classroom-ready AI lesson and course material for Class 1–12 (~age 6–18), with genuinely different teaching approaches per class — not the same explanation shortened.
+Produces complete, classroom-ready AI lesson and course material for Classes 3–12, with genuinely different teaching approaches per class — not the same explanation shortened.
 
 ## Core principle: ELI level drives everything
 
@@ -13,12 +13,11 @@ Each class maps to an ELI (Explain-Like-I'm-X) level. The ELI level is not just 
 
 | Class | ELI | Class | ELI |
 |---|---|---|---|
-| 1 | ELI6 | 7 | ELI12 |
-| 2 | ELI7 | 8 | ELI13 |
-| 3 | ELI8 | 9 | ELI14 |
-| 4 | ELI9 | 10 | ELI15 |
-| 5 | ELI10 | 11 | ELI16 |
-| 6 | ELI11 | 12 | ELI17–18 |
+| 3 | ELI8 | 8 | ELI13 |
+| 4 | ELI9 | 9 | ELI14 |
+| 5 | ELI10 | 10 | ELI15 |
+| 6 | ELI11 | 11 | ELI16 |
+| 7 | ELI12 | 12 | ELI17–18 |
 
 The ELI level determines: language simplicity, explanation depth, choice of examples, lesson length, activity complexity, math level, coding difficulty, project complexity, assessment difficulty, and how responsible-AI concepts are framed. Before writing, decide concretely how each of these dimensions changes for the selected class — do not reuse the same content across bands with words swapped.
 
@@ -26,7 +25,6 @@ The ELI level determines: language simplicity, explanation depth, choice of exam
 
 Read the relevant reference file for the requested class(es) before drafting — each contains the topic list, progression logic, and band-specific calibration (math level, coding approach, project scale) for that band:
 
-- Classes 1–2 ("Discovering Smart Machines") → `references/classes-1-2.md`
 - Classes 3–5 ("Foundations of AI Thinking") → `references/classes-3-5.md`
 - Classes 6–8 ("Understanding AI Systems") → `references/classes-6-8.md`
 - Classes 9–10 ("Applied AI and Problem-Solving") → `references/classes-9-10.md`
@@ -44,7 +42,7 @@ The user may hand over the actual content to teach — chapter headings, a table
 - Still run the full ELI-calibration engine from "Core principle" above **on that supplied content**: rewrite and explain it at the language, depth, example, math, coding, and assessment level appropriate to the stated class — don't just hand back the heading at adult reading level with simpler words swapped in.
 - If the chapter is long, break it into logical subtopics/headings and map those onto however many periods are available — a single-lesson request picks the right slice; a multi-period allocation sequences the subtopics across periods the same way the internal topic list gets sequenced in Syllabus Synk mode.
 - Still read the matching band reference file for *calibration* guidance (language/math/coding/project-complexity norms for that class) even though the *topic itself* comes from the user, not from that file's topic list.
-- Sanity-check fit: if the supplied content looks significantly above or below the stated class's typical level (e.g., transformer internals handed to Class 4, or a Class-1-level topic handed to Class 11), say so plainly and ask whether to teach it as given, simplify/extend it, or flag it back — don't silently rewrite the user's chapter into a different topic without saying so.
+- Sanity-check fit: if the supplied content looks significantly above or below the stated class's typical level (e.g., transformer internals handed to Class 4, or an early-primary-level topic handed to Class 11), say so plainly and ask whether to teach it as given, simplify/extend it, or flag it back — don't silently rewrite the user's chapter into a different topic without saying so.
 - Everything else about the output is unchanged — still full A–R (or T/U in Syllabus Synk mode), Indian-context examples, and responsible-AI/accessibility content woven in as usual.
 
 This applies whether the chapter content arrives standalone ("teach this chapter to Class 5") or as part of a Syllabus Synk annual plan whose periods are labelled with real chapter headings instead of generic topic names — see the Mode 1/Mode 2 notes in `references/syllabus-synk-integration.md`.

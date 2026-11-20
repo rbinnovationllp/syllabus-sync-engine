@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "name": "syllabus-synk-ai-curriculum",
+  "packageVersion": "0.1.0-local-prototype",
+  "contentHash": "e54c39f13141ef4634e8f85c8b7ecc670cd4c466634f40af7eed31d1ce2448be",
+  "source": ".claude/skills/syllabus-synk-ai-curriculum",
+  "files": [
+    "README.md", "SKILL.md", "references/ai-tool-safety.md", "references/cbse-2026-27.md", "references/classes-3-to-12-competencies.md", "references/curriculum-update-policy.md", "references/international-frameworks.md", "references/research-quality-policy.md", "references/teacher-pedagogy.md", "templates/annual-curriculum.md", "templates/assessment.md", "templates/change-proposal.md", "templates/newsletter.md", "templates/student-chapter.md", "templates/teacher-guide.md", "templates/tool-evaluation.md", "tests/curriculum-evaluations.md"
+  ]
+}

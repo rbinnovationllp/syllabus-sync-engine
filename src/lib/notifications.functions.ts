@@ -7,7 +7,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const listMyNotifications = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ unread_only: z.boolean().optional(), limit: z.number().int().min(1).max(200).optional() }).parse(d ?? {}),
+    z
+      .object({
+        unread_only: z.boolean().optional(),
+        limit: z.number().int().min(1).max(200).optional(),
+      })
+      .parse(d ?? {}),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -15,6 +20,7 @@ export const listMyNotifications = createServerFn({ method: "POST" })
       .from("notifications")
       .select("*")
       .eq("user_id", userId)
+      .not("type", "in", "(syllabus_risk,training_reminder,disruption)")
       .order("created_at", { ascending: false })
       .limit(data.limit ?? 50);
     if (data.unread_only) q = q.is("read_at", null);
@@ -31,6 +37,7 @@ export const getUnreadNotificationCount = createServerFn({ method: "GET" })
       .from("notifications")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
+      .not("type", "in", "(syllabus_risk,training_reminder,disruption)")
       .is("read_at", null);
     if (error) throw new Error(error.message);
     return { count: count ?? 0 };
@@ -96,9 +103,14 @@ export const createNotificationAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => notificationInput.parse(d))
   .handler(async ({ data, context }) => {
+    if (["syllabus_risk", "training_reminder", "disruption"].includes(data.type))
+      throw new Error("This notification category is retired.");
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-    const { data: isSuper } = await supabase.rpc("has_role", { _user_id: userId, _role: "super_admin" });
+    const { data: isSuper } = await supabase.rpc("has_role", {
+      _user_id: userId,
+      _role: "super_admin",
+    });
     if (!isAdmin && !isSuper) throw new Error("Admin only");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin

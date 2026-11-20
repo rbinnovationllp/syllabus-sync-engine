@@ -1,3 +1,4 @@
+import { assertRegularPlanningAvailable } from "@/lib/regular-planning-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -43,10 +44,31 @@ const reviewSchema = z.object({
 
 async function loadBaseContext(supabase: any, yearId: string, grade: string, subject: string) {
   const [yearRes, capRes, gsRes, booksRes, examsRes, baseVerRes] = await Promise.all([
-    supabase.from("academic_years").select("*, schools(name,country,board,fee_tier)").eq("id", yearId).maybeSingle(),
-    supabase.from("capacity_results").select("*").eq("academic_year_id", yearId).order("computed_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("grade_subjects").select("*").eq("academic_year_id", yearId).eq("grade", grade).eq("subject", subject).maybeSingle(),
-    supabase.from("textbooks_input").select("*").eq("academic_year_id", yearId).eq("grade", grade).eq("subject", subject),
+    supabase
+      .from("academic_years")
+      .select("*, schools(name,country,board,fee_tier)")
+      .eq("id", yearId)
+      .maybeSingle(),
+    supabase
+      .from("capacity_results")
+      .select("*")
+      .eq("academic_year_id", yearId)
+      .order("computed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("grade_subjects")
+      .select("*")
+      .eq("academic_year_id", yearId)
+      .eq("grade", grade)
+      .eq("subject", subject)
+      .maybeSingle(),
+    supabase
+      .from("textbooks_input")
+      .select("*")
+      .eq("academic_year_id", yearId)
+      .eq("grade", grade)
+      .eq("subject", subject),
     supabase.from("exam_windows").select("*").eq("academic_year_id", yearId),
     supabase
       .from("curriculum_versions")
@@ -84,6 +106,7 @@ export const openProposalDraft = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
 
     // Assignment check — RLS also enforces this on insert, but fail early with a clean message.
@@ -113,12 +136,11 @@ export const openProposalDraft = createServerFn({ method: "POST" })
 
     const ctx = await loadBaseContext(supabase, data.year_id, data.grade, data.subject);
 
-    const basePayload =
-      (ctx.baseVersion?.payload as any) ?? {
-        chapters: [],
-        total_periods: 0,
-        summary: "",
-      };
+    const basePayload = (ctx.baseVersion?.payload as any) ?? {
+      chapters: [],
+      total_periods: 0,
+      summary: "",
+    };
 
     const { data: created, error } = await supabase
       .from("curriculum_edit_proposals")
@@ -154,6 +176,7 @@ export const saveProposalDraft = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const { data: row } = await supabase
       .from("curriculum_edit_proposals")
@@ -184,6 +207,7 @@ export const submitProposalForReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ proposal_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
 
     const { data: proposal } = await supabase
@@ -315,12 +339,15 @@ const ACK_PHRASE = "I accept the noted faults and request the amended version";
 export const acknowledgeAndProceed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({
-      proposal_id: z.string().uuid(),
-      ack_text: z.string().trim().min(1).max(2000),
-    }).parse(d),
+    z
+      .object({
+        proposal_id: z.string().uuid(),
+        ack_text: z.string().trim().min(1).max(2000),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     if (!data.ack_text.toLowerCase().includes(ACK_PHRASE.toLowerCase())) {
       throw new Error(`Acknowledgement must contain the exact phrase: "${ACK_PHRASE}".`);
@@ -354,6 +381,7 @@ export const getProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ proposal_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase } = context;
     const { data: row, error } = await supabase
       .from("curriculum_edit_proposals")
@@ -368,6 +396,7 @@ export const getProposal = createServerFn({ method: "POST" })
 export const listMyProposals = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("curriculum_edit_proposals")
@@ -381,10 +410,9 @@ export const listMyProposals = createServerFn({ method: "GET" })
 
 export const listProposalsForReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z.object({ status: z.string().optional() }).parse(d ?? {}),
-  )
+  .inputValidator((d: unknown) => z.object({ status: z.string().optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase } = context;
     let q = supabase
       .from("curriculum_edit_proposals")
@@ -400,9 +428,12 @@ export const listProposalsForReview = createServerFn({ method: "POST" })
 export const rejectProposalPostHoc = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ proposal_id: z.string().uuid(), reason: z.string().trim().min(10).max(1000) }).parse(d),
+    z
+      .object({ proposal_id: z.string().uuid(), reason: z.string().trim().min(10).max(1000) })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
+    assertRegularPlanningAvailable();
     const { supabase, userId } = context;
     const { data: ok } = await supabase.rpc("has_role", { _user_id: userId, _role: "super_admin" });
     if (!ok) throw new Error("Super admin only");

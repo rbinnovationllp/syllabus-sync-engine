@@ -11,7 +11,28 @@ export type AiEducationPremiumPackage = {
   gstRate: number;
   gstInclusive: boolean;
   groupKind: "group" | "school";
+  availableBillingIntervals: Array<"monthly" | "annual">;
 };
+
+/** The approved India-first launch range. Historical Class 1–2 records remain stored,
+ * but cannot be sold, assigned, or generated through the launch product. */
+export const AI_CLASSES_LAUNCH_GRADES = [
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+] as const;
+export type AiClassesLaunchGrade = (typeof AI_CLASSES_LAUNCH_GRADES)[number];
+
+export function isAiClassesLaunchGrade(value: string): value is AiClassesLaunchGrade {
+  return (AI_CLASSES_LAUNCH_GRADES as readonly string[]).includes(value);
+}
 export function formatMoney(amount: number, currency = "inr") {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -23,9 +44,23 @@ export const formatInr = (amount: number) => formatMoney(amount);
 export function packageAvailable(row: any, now = Date.now()): boolean {
   return (
     row?.active === true &&
+    Array.isArray(row?.grades) &&
+    row.grades.length > 0 &&
+    row.grades.every(
+      (grade: unknown) => typeof grade === "string" && isAiClassesLaunchGrade(grade),
+    ) &&
     (!row.effective_from || Date.parse(row.effective_from) <= now) &&
     (!row.effective_to || Date.parse(row.effective_to) > now)
   );
+}
+export function packageSupportsBillingInterval(
+  row: Pick<AiEducationPremiumPackage, "availableBillingIntervals"> | any,
+  interval: "monthly" | "annual",
+): boolean {
+  return Array.isArray(row?.availableBillingIntervals)
+    ? row.availableBillingIntervals.includes(interval)
+    : Array.isArray(row?.available_billing_intervals) &&
+        row.available_billing_intervals.includes(interval);
 }
 export function packageFromRow(row: any): AiEducationPremiumPackage {
   return {
@@ -40,6 +75,9 @@ export function packageFromRow(row: any): AiEducationPremiumPackage {
     gstRate: Number(row.gst_rate),
     gstInclusive: row.gst_inclusive,
     groupKind: row.group_kind,
+    availableBillingIntervals: Array.isArray(row.available_billing_intervals)
+      ? row.available_billing_intervals
+      : ["monthly", "annual"],
   };
 }
 export function priceBreakdown(item: AiEducationPremiumPackage, interval: "monthly" | "annual") {

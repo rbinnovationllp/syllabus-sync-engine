@@ -40,42 +40,24 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
       <header className="border-b sticky top-0 z-10 bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-screen-2xl items-center justify-between px-4 sm:px-6">
           <Link to="/dashboard" className="shrink-0 font-semibold tracking-tight">
-            CurriculumOS
+            Syllabus Synk
           </Link>
           <div className="ml-4 flex min-w-0 items-center gap-3 overflow-x-auto">
             {title && (
               <span className="text-sm text-muted-foreground hidden sm:inline">{title}</span>
             )}
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/v2/principal">
-                <Brain className="h-4 w-4 mr-1" /> AI Suite
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to={"/v2/copilot" as any}>
-                <LightbulbIcon className="h-4 w-4 mr-1" /> Teaching AI
-              </Link>
-            </Button>
+
             <Button asChild variant="ghost" size="sm">
               <Link to={"/ai-education-premium" as any}>
-                <GraduationCap className="h-4 w-4 mr-1" /> AI Education
+                <GraduationCap className="h-4 w-4 mr-1" /> AI Classes
               </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link to="/school-crm">
-                <Building2 className="h-4 w-4 mr-1" /> School CRM
+              <Link to={"/ai-programme" as any}>
+                <BookOpenCheck className="h-4 w-4 mr-1" /> Programme
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/academic-execution">
-                <ClipboardCheck className="h-4 w-4 mr-1" /> Execution
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to={"/curriculum-mapping" as any}>
-                <BookOpenCheck className="h-4 w-4 mr-1" /> Mapping
-              </Link>
-            </Button>
+
             <Button asChild variant="ghost" size="sm">
               <Link to="/school-governance">
                 <Landmark className="h-4 w-4 mr-1" /> Governance
