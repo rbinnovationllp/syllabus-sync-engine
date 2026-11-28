@@ -1,5 +1,73 @@
 # Project Status
 
+> **Current audit (27 November 2026):** this historic status document is superseded by the AI-only local baseline in `docs/SYLLABUS_SYNK_COMPLETE_PROJECT_AUDIT.md`. The target scope is teacher-led AI education for Classes 3–12 only. The release is **NOT READY**: academic approval, operational scheduling, isolated RLS/Auth evidence, full build/type/lint results and authorised deployment verification remain open. The historical detail below is retained as context, not as the current product claim.
+
+## Release Evidence — 28 November 2026
+
+**Release decision: NOT READY FOR DEPLOYMENT.** All work in this evidence set used local source and disposable PGlite data. No production service, DNS entry, remote Supabase project, payment endpoint or backup was accessed or changed.
+
+### Commands and results
+
+| Command | Result | Notes |
+| --- | --- | --- |
+| `node --max-old-space-size=6144 node_modules/typescript/bin/tsc --noEmit` | PASS | The earlier `npx tsc` attempt was blocked before TypeScript began by a PowerShell `System.OutOfMemoryException`. Direct Node invocation completed with no compiler diagnostics. |
+| `node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js .` | PASS | Full repository lint completed with no output/errors. |
+| `npm run build` with `NODE_OPTIONS=--max-old-space-size=8192` | PASS | Vite production build completed. It needs the normal filesystem context; the restricted sandbox could not read Vite's config directory. |
+| `node --max-old-space-size=6144 scripts/test-ai-programme-migration.mjs` | PASS | Disposable PGlite ran `20261108000100_ai_classes_launch_workflows.sql`; Class 1–2 profile insertion, cross-school data access and non-admin control were denied. |
+| `node --max-old-space-size=6144 scripts/test-ai-curriculum-scheduler-migration.mjs` | PASS | Disposable PGlite ran `20261108000100_ai_classes_launch_workflows.sql` then `20261127000100_ai_curriculum_scheduler_foundation.sql`. |
+| `node scripts/test-ai-curriculum-foundations.mjs` | PASS | Classes 3–12 are present; Class 3 and Class 12 feasible April–March schedules pass; insufficient capacity reports the complete shortfall. |
+| `node scripts/test-ai-only.mjs` | PASS | 51 retired server handler boundaries, retired navigation/cron, AI-only school setup and below-Class-3 controls passed. |
+
+### Two-school isolation evidence
+
+Synthetic school A had an administrator and teacher; school B had an administrator. Known school-A record IDs were used in the negative checks.
+
+| Role | Action | Expected | Actual |
+| --- | --- | --- | --- |
+| School A admin | Create school session, Class 3 schedule configuration and feasibility record | Allowed | Allowed. |
+| School A teacher | Read school-A schedule configuration | Allowed | One record returned. |
+| School A teacher | Create session or move a configuration to school B | Denied/no change | Insert denied; update affected zero rows and the record stayed in school A. |
+| School B admin | Read school-A session by known ID | Denied | Zero rows returned. |
+| School B admin | Insert a school-A configuration or pair school-B organisation with school-A session | Denied | RLS denied both writes. |
+| School A admin | Move school-A configuration to school B | Denied/no change | `WITH CHECK` rejected the update; row remained in school A. |
+| Anonymous | Read known school-A session or create a school-A session | Denied | Select returned zero rows; insert was denied. |
+
+### Remaining blockers and required dependency
+
+1. **Local Supabase/Auth/PostgREST browser test** — blocked. Missing dependencies: **Docker Desktop (with WSL 2 backend)** and the **Supabase CLI**; `docker`, `docker-compose`, `supabase` and `psql` are not installed on this Windows machine. After they are installed, run `supabase start` from this repository, apply the migrations only to that local stack, create synthetic users through local Auth, and rerun browser/API isolation tests with real JWTs.
+2. **Operational scheduling** — the current UI is a transparent feasibility preview. Persisted school calendars, closures, sections, teacher capacity, dated schedules and rescheduling remain to be connected through authorised server functions.
+3. **Academic approval** — `2026-27-draft-1` is clearly marked draft pending approval; it must not be published as an approved board curriculum.
+4. **Payment/entitlement and staging checks** — still require isolated test-mode verification.
+
+The historic status record continues below.
+
+## Timetable Save, Reopen and Reschedule — 28 November 2026
+
+**Status: locally implemented and database-tested; NOT READY FOR DEPLOYMENT.**
+
+### Implementation
+
+- `src/lib/ai-schedule-feasibility.ts` now generates dated timetable periods as well as feasibility totals. Every mandatory chapter period and contingency period is retained. When capacity is insufficient, each excess period is saved as `unscheduled` instead of being dropped.
+- `src/components/AiCurriculumCatalogue.tsx` lets a school administrator save an April–March school session, save a timetable, reopen the stored timetable after workspace reload/sign-in, and regenerate it after changing periods, duration or unavailable dates. The saved view lists every unscheduled period.
+- `src/lib/ai-programme.functions.ts` reads school sessions/schedules and exposes admin-only session/timetable server functions. It calculates timetable periods server-side rather than trusting client-supplied lesson rows.
+- `supabase/migrations/20261128000100_ai_timetable_persistence.sql` adds `ai_timetable_periods` and an atomic `save_ai_timetable` function. A failed replacement rolls back before the prior timetable is deleted, so the previous saved timetable remains available. Its security-definer entry point verifies the signed-in administrator's school, grade range, complete period sequence, status/date consistency and session-date bounds, including when called directly through the API.
+
+### Checks
+
+| Command | Result |
+| --- | --- |
+| `node --max-old-space-size=6144 node_modules/typescript/bin/tsc --noEmit` | PASS |
+| `node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js .` | PASS |
+| `node scripts/test-ai-curriculum-foundations.mjs` | PASS — Class 3 and Class 12 feasible scenarios; every shortfall period represented in the generated timetable. |
+| `node --max-old-space-size=6144 scripts/test-ai-programme-migration.mjs` | PASS |
+| `node --max-old-space-size=6144 scripts/test-ai-curriculum-scheduler-migration.mjs` | PASS — applies workflow, scheduler and timetable migrations to disposable PGlite; verifies atomic failed-save preservation and two-school RLS controls. |
+| `node scripts/test-ai-only.mjs` | PASS — 51 retired handler boundaries remain blocked. |
+| `npm run build` with `NODE_OPTIONS=--max-old-space-size=8192` | PASS — local Vite production build. |
+
+### Open end-to-end prerequisite
+
+Authenticated browser and real PostgREST testing remains blocked because this machine does not have **Docker Desktop with the WSL 2 backend**, the **Supabase CLI**, or a local **PostgreSQL/Supabase stack**. To resume: install Docker Desktop, enable its WSL 2 engine, install the Supabase CLI, then from this repository run `supabase start`, apply the migrations only to that local project, create two synthetic schools/users through local Auth, and test sign-out/sign-in reopening and API calls with their real synthetic JWTs. No remote Supabase access is requested or required.
+
 Date: 2026-07-17
 
 Project: CurriculumOS / Syllabus Synk

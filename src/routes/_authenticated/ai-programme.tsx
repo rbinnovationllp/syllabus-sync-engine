@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { CurriculumSourceRegistry } from "@/components/CurriculumSourceRegistry";
+import { AiCurriculumCatalogue } from "@/components/AiCurriculumCatalogue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -109,6 +110,12 @@ function AiProgrammePage() {
           </p>
         ) : (
           <>
+            <AiCurriculumCatalogue
+              canManage={data?.canManage ?? false}
+              sessions={data?.sessions ?? []}
+              schedules={data?.schedules ?? []}
+              onSaved={refresh}
+            />
             {data?.canManage && (
               <section className="rounded-xl border p-5 space-y-4">
                 <h2 className="text-xl font-semibold">1. Programme setup</h2>

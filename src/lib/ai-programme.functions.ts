@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { curriculumForGrade } from "@/lib/ai-curriculum-registry";
+import { generateAiTimetable } from "@/lib/ai-schedule-feasibility";
 
 const grades = z
   .array(z.enum(["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]))
@@ -43,7 +45,7 @@ export const getAiProgrammeWorkspace = createServerFn({ method: "GET" })
     const { orgId, role } = await membership(context);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- additive tables await generated Supabase types.
     const db: any = context.supabase;
-    const [profile, readiness, consents, tools, training, delivery, portfolios] = await Promise.all(
+    const [profile, readiness, consents, tools, training, delivery, portfolios, sessions, schedules] = await Promise.all(
       [
         db.from("ai_programme_profiles").select("*").eq("org_id", orgId).maybeSingle(),
         db.from("ai_programme_readiness_checks").select("*").eq("org_id", orgId).order("item_key"),
@@ -64,10 +66,16 @@ export const getAiProgrammeWorkspace = createServerFn({ method: "GET" })
           .eq("org_id", orgId)
           .order("created_at", { ascending: false })
           .limit(100),
+        db.from("ai_school_sessions").select("*").eq("org_id", orgId).order("starts_on", { ascending: false }),
+        db
+          .from("ai_class_schedule_configs")
+          .select("*, ai_timetable_periods(*)")
+          .eq("org_id", orgId)
+          .order("grade"),
       ],
     );
     if (
-      [profile, readiness, consents, tools, training, delivery, portfolios].some(
+      [profile, readiness, consents, tools, training, delivery, portfolios, sessions, schedules].some(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase query result type is absent for additive tables.
         (r: any) => r.error,
       )
@@ -84,7 +92,105 @@ export const getAiProgrammeWorkspace = createServerFn({ method: "GET" })
       training: training.data ?? [],
       delivery: delivery.data ?? [],
       portfolios: portfolios.data ?? [],
+      sessions: sessions.data ?? [],
+      schedules: schedules.data ?? [],
     };
+  });
+
+export const saveAiSchoolSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        sessionId: z.string().uuid().optional(),
+        name: z.string().trim().min(2).max(100),
+        startsOn: z.string().date(),
+        endsOn: z.string().date(),
+      })
+      .refine((value) => value.endsOn >= value.startsOn, "The session must end after it starts.")
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { orgId } = await membership(context, true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- additive tables await generated Supabase types.
+    const db: any = context.supabase;
+    const values = {
+      org_id: orgId,
+      name: data.name,
+      starts_on: data.startsOn,
+      ends_on: data.endsOn,
+      updated_at: new Date().toISOString(),
+    };
+    const request = data.sessionId
+      ? db.from("ai_school_sessions").update(values).eq("id", data.sessionId).eq("org_id", orgId).select("id").single()
+      : db.from("ai_school_sessions").insert({ ...values, created_by: context.userId }).select("id").single();
+    const result = await request;
+    if (result.error || !result.data) throw new Error("School session could not be saved.");
+    return { sessionId: result.data.id as string };
+  });
+
+export const saveAiTimetable = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        sessionId: z.string().uuid(),
+        grade: z.enum(["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]),
+        sectionName: z.string().trim().max(80).default(""),
+        periodsPerWeek: z.number().int().min(1).max(10),
+        periodMinutes: z.number().int().min(15).max(180),
+        teachingWeekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7),
+        unavailableDates: z.array(z.string().date()).max(370),
+        contingencyPercent: z.number().int().min(0).max(40),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { orgId } = await membership(context, true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- additive tables await generated Supabase types.
+    const db: any = context.supabase;
+    const session = await db
+      .from("ai_school_sessions")
+      .select("id,starts_on,ends_on")
+      .eq("id", data.sessionId)
+      .eq("org_id", orgId)
+      .maybeSingle();
+    if (session.error || !session.data) throw new Error("The selected school session is unavailable.");
+    const curriculum = curriculumForGrade(data.grade);
+    const generated = generateAiTimetable(curriculum, {
+      sessionStart: session.data.starts_on,
+      sessionEnd: session.data.ends_on,
+      teachingWeekdays: [...new Set(data.teachingWeekdays)],
+      periodsPerWeek: data.periodsPerWeek,
+      periodMinutes: data.periodMinutes,
+      unavailableDates: [...new Set(data.unavailableDates)],
+      contingencyPercent: data.contingencyPercent,
+    });
+    const result = await db.rpc("save_ai_timetable", {
+      p_session_id: data.sessionId,
+      p_grade: Number(data.grade),
+      p_section_name: data.sectionName,
+      p_periods_per_week: data.periodsPerWeek,
+      p_period_minutes: data.periodMinutes,
+      p_teaching_weekdays: [...new Set(data.teachingWeekdays)],
+      p_unavailable_dates: [...new Set(data.unavailableDates)],
+      p_contingency_percent: data.contingencyPercent,
+      p_required_periods: generated.feasibility.requiredPeriods,
+      p_available_periods: generated.feasibility.availablePeriods,
+      p_curriculum_version: "2026-27-draft-1",
+      p_periods: generated.periods.map((period) => ({
+        lesson_number: period.lessonNumber,
+        chapter_number: period.chapterNumber,
+        lesson_kind: period.kind,
+        scheduled_on: period.scheduledOn,
+        status: period.status,
+      })),
+    });
+    if (result.error) {
+      console.info("[ai-programme]", JSON.stringify({ event: "timetable_save_failed", category: "database" }));
+      throw new Error("Timetable could not be saved. Your previously saved timetable is unchanged.");
+    }
+    return { scheduleConfigId: result.data as string, feasibility: generated.feasibility };
   });
 
 export const saveAiProgrammeProfile = createServerFn({ method: "POST" })
