@@ -621,3 +621,45 @@ The owner created the separate healthy free QA project `fkkbsehmjemlgjiayxny` in
 **PASS:** strict TLS certificate-chain and hostname verification, QA PostgreSQL authentication and target isolation succeeded using the Session pooler only. `.env.qa` and the root certificate remain Git-ignored. The guarded `scripts/rehearse-qa-migrations.mjs` replayed all 82 approved migration files, excluded `20261022000100_curriculum_governance_PROPOSED.sql`, and recorded SHA-256 checksums in the QA-only `qa_verification` ledger. A repeat run applied zero migrations. Required AI programme, scheduler and timetable tables are present with RLS enabled, policies, and `save_ai_timetable`, `premium_has_class`, `is_org_member`, and `has_role` functions.
 
 The rehearsal identified and locally corrected two source defects: a leading UTF-8 BOM in `20260626000100_v2_phase1_foundation.sql`, and a trailing comma before `ON CONFLICT` in `20260626000300_crm_expansion.sql`. Production remains untouched. Authenticated browser/JWT role testing, fictional account seeding, isolated mocked-provider verification, and captured fresh technical-gate output remain open. Release decision: **NO-GO — NOT READY FOR DEPLOYMENT**.
+
+## 2026-11-29 — AI Classes Razorpay catalogue rectification
+
+The local catalogue now has the approved Classes 3–8, Classes 3–10, and ordinary Classes 3–12 packages through forward migration `20261129000100_ai_classes_combined_package_catalog.sql`. They are priced at ₹5,500/₹55,000, ₹8,500/₹85,000, and ₹11,500/₹1,15,000 monthly/annual respectively, GST-inclusive. The ₹85,000 Complete School package remains a separate annual-only, non-renewing special offer. The pricing regression suite completed 23 test groups successfully, including mocked signed Premium webhook settlement; fresh TypeScript validation and a production build also exited successfully.
+
+AI Classes checkout is intentionally based on server-created Razorpay **Orders**, not the legacy generic `priceId` subscription mapping. This is required to preserve immutable quote snapshots, payment/receipt checks and the special package's no-automatic-renewal rule. Pre-created Razorpay Plan IDs are not used by the active AI Classes entitlement path and must not be inserted into `RAZORPAY_PLAN_MAP_JSON`. A live/Test Mode gateway payment and webhook exercise remains **NOT TESTED** until isolated QA Test Mode credentials are configured. The release stays **NOT READY FOR DEPLOYMENT**.
+
+The isolated real-JWT RLS suite was also rerun successfully: same-school administrator access passed; cross-school access, teacher administrative writes, anonymous access, and direct platform-superadmin school-table access were denied. Test Mode payment validation remains blocked only by missing isolated Test Mode gateway configuration, not by production access.
+
+### Razorpay Test Mode credentials — 2026-11-29
+
+The owner-authorised Razorpay Test Mode credential download was validated without displaying either value. The Test Key ID was confirmed to have the `rzp_test_` prefix, and only the Git-ignored `.env.qa` received the Test Key ID, Test Key Secret, and `RAZORPAY_ENV=test`. The QA Supabase target guard passed and a bounded read-only Razorpay Test Mode API request returned HTTP 200. No order, payment, Plan, webhook, production file, or live credential was created or modified. Genuine Test Mode payment/webhook validation remains blocked until a temporary public HTTPS QA callback and server-only webhook secret are configured.
+
+## Urgent school demonstration — 2026-11-29
+
+The principal demonstration is using the isolated QA environment, not production. The existing temporary HTTPS QA tunnel served the current AI-only homepage successfully after a fresh build. Online payment was explicitly disabled in both the client and server purchase paths with the approved professional contact message; no Test or live payment can be created through the demonstration. The QA-only switch is stored in Git-ignored `.env.qa` and no production configuration changed.
+
+Production deployment was intentionally not attempted: production schema compatibility remains incomplete and the full TypeScript check exposes unrelated stale generated types. The isolated Vite production build passed; the full type gate remains a release blocker for production but not a reason to risk an unsafe urgent cutover.
+
+### Urgent QA demonstration authentication recovery — 2026-11-29
+
+**PASS (isolated QA only):** the apparent authentication failure at the temporary Cloudflare demonstration URL was traced to a stale in-memory local Node server after a fresh asset build. The server-side renderer returned an older asset manifest while `dist/client/assets` contained newly hashed files; every referenced JavaScript chunk consequently returned HTTP 404. The static sign-in form rendered, but its client code could not run.
+
+The QA build was rebuilt with `npm run build:qa`; the QA target guard passed and the browser bundle contains the QA project reference only (not the production reference). Restarting only the local port-3100 QA Node process loaded the matching server bundle. The tunnel then returned HTTP 200 for `/auth` and all referenced JavaScript assets returned HTTP 200.
+
+Playwright verification through the actual temporary Cloudflare URL passed for the fictional School A administrator: sign-in, requested-route redirection, dashboard, Classes 3–12 programme workspace, saved 2026–27 session, persisted Class 3 timetable (36 scheduled, 0 unscheduled), pricing display with online payments explicitly disabled, Ask Synk AI preset response, sign-out, and subsequent sign-in. The synthetic programme now has Classes 3–12 selected. No production service, database, credentials or payment setting changed.
+
+### QA mobile demonstration polish — 2026-11-29
+
+The QA-only demonstration header now keeps AI Classes and Programme immediately available on small screens, while Governance, Admin, Seats, Plans and Sign out move to an accessible More menu instead of forcing horizontal navigation scrolling. The main content has a mobile bottom safe area so the fixed Ask Synk AI control does not conceal dashboard links. The inaccurate dashboard phrase “available trials” was removed because trials are not enabled for this demonstration. Focused lint passed, `npm run build:qa` passed its target guard, and the temporary dashboard URL plus all ten referenced JavaScript assets returned HTTP 200. A final automated mobile visual capture was blocked by the browser automation service usage limit; it remains a manual visual check only. No production change was made.
+
+### Tomorrow's controlled QA continuation
+
+The complete ordered handoff, exact starting commands, current baseline (`b49d80a`), local-change preservation requirements, remaining blockers, and the production-safety boundary are recorded in `docs/QA_TOMORROW_CONTINUATION.md`. This repository remains **NOT READY FOR DEPLOYMENT**.
+
+### Resumed QA execution — 30 November 2026
+
+**PASS:** final responsive checks now include a real 390×844 mobile browser inspection: the compact header, More menu, navigation links and fixed assistant placement are usable. A 1440×900 desktop inspection retains the full navigation and three-card dashboard. Existing real-JWT access/RLS checks were rerun successfully.
+
+**PARTIAL:** the real QA registration form correctly requires a referral source. Supabase rejects non-routable test addresses and currently rate-limits a reserved-address registration attempt. This is an isolated QA Auth/email configuration or quota condition; no validation or email-control bypass was introduced. The existing synthetic no-membership, school-member and platform-superadmin fixtures continue to cover the corresponding authenticated access states.
+
+**PARTIAL:** a controlled QA-only Razorpay Test Mode order for Classes 3–5 monthly reached Razorpay Checkout. The next screen requires a contact number, which is a third-party data transmission. No payment was completed and no live Razorpay resource was accessed. Production remains **NOT READY FOR DEPLOYMENT**.

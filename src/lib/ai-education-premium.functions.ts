@@ -38,6 +38,10 @@ const safeQuoteError = (message: string) =>
         ? "Please wait a minute before starting another checkout."
         : "This package is currently unavailable. Refresh the pricing page and try again.";
 
+const onlinePaymentsAvailable = () => process.env.DEMO_DISABLE_ONLINE_PAYMENTS !== "true";
+const onlinePaymentsUnavailableMessage =
+  "Online subscription payments will be available shortly. Please contact our team for school onboarding and subscription assistance.";
+
 type PackageCatalogReader = {
   from: (relation: "ai_education_premium_package_catalog") => {
     select: (columns: string) => {
@@ -103,6 +107,7 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
         packages: catalog.filter((p: any) => packageAvailable(p)).map(packageFromRow),
         subscribedGrades: [],
         canManage: false,
+        onlinePaymentsAvailable: onlinePaymentsAvailable(),
         subscriptions: [],
         trial: null,
       };
@@ -186,6 +191,7 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
       packages: catalog.filter((p: any) => packageAvailable(p)).map(packageFromRow),
       subscribedGrades,
       canManage,
+      onlinePaymentsAvailable: onlinePaymentsAvailable(),
       subscriptions: canManage ? subscriptions : [],
       trial: canManage ? trial : null,
     };
@@ -197,6 +203,7 @@ export const startAiEducationPremiumTrial = createServerFn({ method: "POST" })
     z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    if (!onlinePaymentsAvailable()) throw new Error(onlinePaymentsUnavailableMessage);
     const { orgId } = await school(context, true);
     await assertLaunchPackage(
       context.supabase as unknown as PackageCatalogReader,

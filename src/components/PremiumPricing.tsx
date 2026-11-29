@@ -12,6 +12,7 @@ export function PremiumPricing({
   onCheckout,
   onResetCheckout,
   busy = false,
+  onlinePaymentsAvailable = true,
 }: {
   packages: AiEducationPremiumPackage[];
   canManage: boolean;
@@ -19,6 +20,7 @@ export function PremiumPricing({
   onResetCheckout?: (code: string, interval: "monthly" | "annual") => void;
   onStartTrial?: (code: string, interval: "monthly" | "annual") => void;
   busy?: boolean;
+  onlinePaymentsAvailable?: boolean;
 }) {
   const [selected, setSelected] = useState("");
   const [interval, setInterval] = useState<"monthly" | "annual">("annual");
@@ -187,15 +189,21 @@ export function PremiumPricing({
           from monthly to annual coverage start after your existing paid term ends. Cancellation
           leaves access available until the paid term ends.
         </p>
+        {!onlinePaymentsAvailable && (
+          <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm font-medium" role="status">
+            Online subscription payments will be available shortly. Please contact our team for school
+            onboarding and subscription assistance.
+          </p>
+        )}
         {!canManage && <p className="text-sm">Your School Admin can purchase or renew coverage.</p>}
         <Button
           className="w-full sm:w-auto"
-          disabled={!item || !canManage || busy || !item.availableBillingIntervals.includes(interval)}
+          disabled={!onlinePaymentsAvailable || !item || !canManage || busy || !item.availableBillingIntervals.includes(interval)}
           onClick={() => item && item.availableBillingIntervals.includes(interval) && onCheckout(item.code, interval)}
         >
-          {busy ? "Opening secure checkout…" : "Continue to secure payment"}
+          {!onlinePaymentsAvailable ? "Online payments coming soon" : busy ? "Opening secure checkout…" : "Continue to secure payment"}
         </Button>
-        {item && onResetCheckout && (
+        {onlinePaymentsAvailable && item && onResetCheckout && (
           <Button
             variant="outline"
             disabled={busy}

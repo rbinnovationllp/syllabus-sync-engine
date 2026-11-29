@@ -25,8 +25,8 @@ function Dashboard() {
           <article className="rounded-xl border p-6 space-y-4">
             <h2 className="text-xl font-semibold">2. Choose classes and plans</h2>
             <p>
-              Review AI education packages, class access and available trials. School administrators
-              manage subscriptions and teacher assignments.
+              Review AI education packages and class access. School administrators manage
+              subscriptions and teacher assignments.
             </p>
             <Link to="/ai-education-premium" className="underline">
               AI Classes and subscriptions

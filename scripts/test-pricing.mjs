@@ -141,6 +141,51 @@ await test("Captured payment binding and manipulated-payment rejection", () => {
     assert.throws(() => payment.assertPremiumPayment(s, { ...p, ...change }, o));
   assert.equal(payment.verifyPremiumCheckout("order_1", "pay_1", "0".repeat(64), "secret"), false);
 });
+await test("Signed Premium payment events settle only the matching immutable order", async () => {
+  const subscription = {
+    id: "premium-subscription-1",
+    provider_order_id: "order_premium_1",
+    final_amount_minor: 8500000,
+    currency: "inr",
+  };
+  const calls = [];
+  const admin = {
+    from: (table) => {
+      assert.equal(table, "ai_education_premium_subscriptions");
+      return {
+        select: () => ({
+          eq: () => ({ maybeSingle: async () => ({ data: subscription, error: null }) }),
+        }),
+      };
+    },
+    rpc: async (name, args) => {
+      calls.push([name, args]);
+      return { error: null };
+    },
+  };
+  const gateway = async (path) =>
+    path.includes("/payments/")
+      ? {
+          id: "pay_premium_1", order_id: "order_premium_1", amount: 8500000,
+          currency: "INR", status: "captured", captured: true, amount_refunded: 0,
+        }
+      : {
+          id: "order_premium_1", amount: 8500000, currency: "INR",
+          notes: { product: "ai_education_premium", premiumSubscriptionId: "premium-subscription-1" },
+        };
+  assert.equal(
+    await payment.handlePremiumPaymentEvent(
+      { event: "payment.captured", payload: { payment: { entity: { id: "pay_premium_1", order_id: "order_premium_1" } } } },
+      admin,
+      gateway,
+    ),
+    true,
+  );
+  assert.deepEqual(calls, [["premium_settle_payment", {
+    p_order: "order_premium_1", p_payment: "pay_premium_1", p_amount: 8500000,
+    p_currency: "INR", p_invoice: null,
+  }]]);
+});
 await test("Entitlement expiry and future terms fail closed", () => {
   const row = {
     status: "active",
@@ -436,6 +481,7 @@ await test("Base database prices/limits match frontend and retired entries stay 
 });
 await db.exec(await fs.readFile("supabase/migrations/20261108000300_retire_pre_class_3_ai_packages.sql", "utf8"));
 await db.exec(await fs.readFile("supabase/migrations/20261108000400_ai_classes_3_to_12_pricing.sql", "utf8"));
+await db.exec(await fs.readFile("supabase/migrations/20261129000100_ai_classes_combined_package_catalog.sql", "utf8"));
 await test("AI Classes 3–12 pricing is forward-only and the school bundle is INR annual-only", async () => {
   const revised = await sql(
     "select code,grades,monthly_price_inr,annual_price_inr,currency,active,featured,available_billing_intervals from ai_education_premium_package_catalog order by sort_order,code",
@@ -476,6 +522,20 @@ await test("AI Classes 3–12 pricing is forward-only and the school bundle is I
   await sql("select premium_settle_payment('order_bundle','pay_bundle',8500000,'INR')");
   const entitlements = await sql("select grade from ai_education_premium_entitlements where subscription_id=$1 order by grade::integer", [annualBundle.id]);
   assert.deepEqual(entitlements.map((row) => row.grade), ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
+});
+await test("Approved combined packages quote exact GST-inclusive prices and grade coverage", async () => {
+  const packages = await sql(
+    "select code,grades,monthly_price_inr,annual_price_inr,available_billing_intervals from ai_education_premium_package_catalog where code = any($1::text[]) order by code",
+    [["classes_3_8", "classes_3_10", "classes_3_12"]],
+  );
+  assert.deepEqual(
+    packages.map((item) => [item.code, item.monthly_price_inr, item.annual_price_inr]),
+    [["classes_3_10", 8500, 85000], ["classes_3_12", 11500, 115000], ["classes_3_8", 5500, 55000]],
+  );
+  assert.deepEqual(packages[0].grades, ["3", "4", "5", "6", "7", "8", "9", "10"]);
+  assert.deepEqual(packages[1].grades, ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
+  assert.deepEqual(packages[2].grades, ["3", "4", "5", "6", "7", "8"]);
+  for (const item of packages) assert.deepEqual(item.available_billing_intervals, ["monthly", "annual"]);
 });
 await db.close();
 console.log(`PASS ${tests} test groups`);

@@ -253,3 +253,15 @@ The release remains **NO-GO** until the isolated rehearsal, production migration
 ### Revised QA infrastructure decision
 
 The owner declined local WSL/Docker installation. A separate free Supabase Cloud QA project is the recommended replacement. Official plan limits support the intended rehearsal (two active free projects across organizations, 500 MB database, 50,000 MAUs, Auth, PostgREST/Data API, RLS and SQL migrations), subject to the account having a free-project slot. Free projects can pause after roughly seven days of low activity. QA must use a separate project reference, keys, users and Git-ignored configuration; production reference `cpldkanbxcyzcedzvaoa` must be rejected by QA tooling. Project creation is pending explicit owner approval.
+
+### 2026-11-29 — AI Classes payment catalogue update
+
+Local-only forward migration `20261129000100_ai_classes_combined_package_catalog.sql` adds the approved combined AI Classes offers: Classes 3–8 (₹5,500 monthly / ₹55,000 annual), Classes 3–10 (₹8,500 / ₹85,000), and ordinary Classes 3–12 (₹11,500 / ₹1,15,000). The special Complete School Classes 3–12 package remains ₹85,000 prepaid annually, with no monthly option. All figures are GST-inclusive.
+
+The active AI Classes flow is catalogue → server-side quote → Razorpay Order → provider/signature verification → subscription, receipt and grade entitlement settlement. It does not use the legacy generic `RAZORPAY_PLAN_MAP_JSON` mechanism. This is intentional: it prevents a second pricing authority and ensures the special package cannot auto-renew. Local pricing tests passed 23 groups, including mocked signed Premium webhook settlement; fresh TypeScript/build and focused payment-route lint checks passed. Razorpay Test Mode payment, webhook, GST-invoice and authenticated browser checkout validation remain required before any release is considered.
+
+### 2026-11-29 — isolated QA demonstration authentication recovery
+
+**PASS for the temporary QA demonstration; not production evidence.** The Cloudflare demonstration sign-in page initially rendered while every JavaScript chunk referenced by its stale server-rendered asset manifest returned HTTP 404. This prevented client-side Supabase authentication code from loading and was the root cause of the observed “Failed to switch” behaviour. It was not a QA user, membership, session, RLS or password defect.
+
+The local application was rebuilt in explicit QA mode, with the QA-target guard confirming `fkkbsehmjemlgjiayxny` and rejecting the production project. Restarting only the local Node process serving port 3100 loaded the matching server manifest; `/auth` and all referenced assets then returned HTTP 200 through the existing temporary tunnel. Browser verification using a fictional School A administrator passed sign-in, dashboard, programme access, Classes 3–12 selection, a saved 2026–27 school session, a saved Class 3 timetable with 36 scheduled/zero unscheduled periods, Ask Synk AI response, pricing visibility with online payments disabled, sign-out and repeat sign-in. No production infrastructure or data changed. This does not remove the existing production **NO-GO** blockers.

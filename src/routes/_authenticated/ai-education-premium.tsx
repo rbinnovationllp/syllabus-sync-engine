@@ -257,6 +257,7 @@ function PremiumPage() {
             packages={data?.packages ?? []}
             canManage={!!data?.canManage}
             busy={busy}
+            onlinePaymentsAvailable={data?.onlinePaymentsAvailable ?? false}
             onCheckout={pay}
             onStartTrial={activateTrial}
             onResetCheckout={async (code, interval) => {
