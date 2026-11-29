@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { getSupabaseServerSecretKey } from "@/integrations/supabase/client.server";
 
 const PLAN_STORAGE_GB: Record<string, number> = {
   "RET-SINGLE": 1,
@@ -36,7 +37,7 @@ function getSupabaseAdmin() {
   if (!_supabaseAdmin) {
     _supabaseAdmin = createClient(
       process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      getSupabaseServerSecretKey()!,
     );
   }
   return _supabaseAdmin as any;

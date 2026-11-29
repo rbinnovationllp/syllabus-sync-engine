@@ -10,6 +10,7 @@ import {
   reverseCommissionForInvoice,
 } from "@/lib/referral-webhook.server";
 import { handleAutomaticStorageAllocation } from "@/lib/storage-allocation.server";
+import { getSupabaseServerSecretKey } from "@/integrations/supabase/client.server";
 
 
 let _supabase: ReturnType<typeof createClient> | null = null;
@@ -17,7 +18,7 @@ function getSupabase() {
   if (!_supabase) {
     _supabase = createClient(
       process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      getSupabaseServerSecretKey()!,
     );
   }
   return _supabase as any;

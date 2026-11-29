@@ -358,7 +358,7 @@ export const draftFollowUpEmail = createServerFn({ method: "POST" })
       name: lead.name, stage: lead.stage, notes: lead.notes,
       account: lead.crm_accounts,
     };
-    const prompt = `Draft a ${data.tone} follow-up email from the founder of CurriculumOS (AI school curriculum planning platform) to this prospect. Keep under 140 words. Include: 1 specific value point, 1 next step. Plain text, no markdown.\n\nLead context: ${JSON.stringify(ctx)}`;
+    const prompt = `Draft a ${data.tone} follow-up email from the founder of Syllabus Synk (AI education planning and classroom implementation platform for schools, Classes 3–12) to this prospect. Keep under 140 words. Include: 1 specific value point, 1 next step. Plain text, no markdown.\n\nLead context: ${JSON.stringify(ctx)}`;
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

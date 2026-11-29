@@ -1,6 +1,7 @@
 ﻿import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { getSupabaseServerSecretKey } from "@/integrations/supabase/client.server";
 import { ADD_ONS, PLANS, tierForPriceId } from "@/lib/plans";
 
 type RazorpaySubResult =
@@ -58,7 +59,7 @@ async function razorpay(path: string, init: RequestInit = {}) {
 }
 
 function getSupabaseAdmin() {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  return createClient(process.env.SUPABASE_URL!, getSupabaseServerSecretKey()!);
 }
 
 export const createRazorpaySubscription = createServerFn({ method: "POST" })

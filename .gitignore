@@ -18,6 +18,8 @@ dist-ssr
 *.local
 .env
 .env.*
+.qa-supabase-root.crt
+.qa-test-credentials.json
 
 # Wrangler / Cloudflare
 .wrangler/

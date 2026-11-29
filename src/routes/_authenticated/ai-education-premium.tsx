@@ -76,7 +76,12 @@ function PremiumPage() {
     queryFn: () => get(),
     retry: false,
   });
-  const adminQuery = useQuery({ queryKey: ["premium-admin-catalog"], queryFn: () => adminFn() });
+  const adminQuery = useQuery({
+    queryKey: ["premium-admin-catalog"],
+    queryFn: () => adminFn(),
+    enabled: query.data?.isSuperAdmin === true,
+    retry: false,
+  });
   const [busy, setBusy] = useState(false),
     [planBusy, setPlanBusy] = useState(false),
     [receipt, setReceipt] = useState<any>(null),
@@ -225,6 +230,28 @@ function PremiumPage() {
             </Button>
             <Button onClick={() => setReloadAttempt((attempt) => attempt + 1)}>Try again</Button>
           </div>
+        ) : data?.accessState === "platform_super_admin" ? (
+          <section className="rounded-xl border border-primary/30 bg-primary/5 p-5 space-y-3">
+            <h2 className="text-xl font-semibold">Platform administrator workspace</h2>
+            <p>
+              Your platform administrator account is active, but it is not attached to a school.
+              School subscriptions, teacher assignments and teaching plans are therefore unavailable
+              until you intentionally join a school. Your platform controls remain available.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline"><Link to="/admin">Open platform administration</Link></Button>
+              <Button asChild variant="outline"><Link to="/company-crm">Open Company CRM</Link></Button>
+            </div>
+          </section>
+        ) : data?.accessState === "no_school" ? (
+          <section className="rounded-xl border p-5 space-y-3">
+            <h2 className="text-xl font-semibold">Set up or join a school</h2>
+            <p>
+              Your sign-in is working, but no active school membership is available. Create a school
+              workspace or ask a school administrator to invite you before using AI Classes.
+            </p>
+            <Button asChild><Link to="/onboarding">Create school workspace</Link></Button>
+          </section>
         ) : (
           <PremiumPricing
             packages={data?.packages ?? []}

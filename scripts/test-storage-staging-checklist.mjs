@@ -1,4 +1,4 @@
-const required = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "AWS_REGION", "AWS_S3_BUCKET"];
+const required = ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "AWS_REGION", "AWS_S3_BUCKET"];
 const missing = required.filter((name) => !process.env[name]);
 if (missing.length) {
   console.error(`BLOCKED: staging configuration required: ${missing.join(", ")}`);

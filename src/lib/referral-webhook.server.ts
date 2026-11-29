@@ -4,6 +4,7 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { type StripeEnv } from "@/lib/stripe.server";
+import { getSupabaseServerSecretKey } from "@/integrations/supabase/client.server";
 
 const HOUSE_PARTNER_CODE = "HOUSE";
 const DEFAULT_COMMISSION_RATE = 0.10;
@@ -13,7 +14,7 @@ function admin(): SupabaseClient {
   if (!_admin) {
     _admin = createClient(
       process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      getSupabaseServerSecretKey()!,
     );
   }
   return _admin;

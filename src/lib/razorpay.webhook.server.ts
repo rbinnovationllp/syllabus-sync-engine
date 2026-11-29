@@ -4,6 +4,7 @@ import { premiumRazorpay } from "./ai-education-premium-payment.server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { creditsForAddOnPrice, storageGbForAddOnPrice } from "@/lib/plans";
 import { handleAutomaticStorageAllocation } from "@/lib/storage-allocation.server";
+import { getSupabaseServerSecretKey } from "@/integrations/supabase/client.server";
 
 function env(name: string) {
   const value = process.env[name];
@@ -12,7 +13,7 @@ function env(name: string) {
 }
 
 function getSupabaseAdmin() {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  return createClient(process.env.SUPABASE_URL!, getSupabaseServerSecretKey()!);
 }
 
 export function verifyRazorpaySignature(body: string, signature: string | null, secret = env("RAZORPAY_WEBHOOK_SECRET")) {

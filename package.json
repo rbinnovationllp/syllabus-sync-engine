@@ -6,11 +6,15 @@
     "scripts": {
         "dev": "vite dev",
         "build": "vite build",
+        "build:qa": "node scripts/assert-qa-supabase-target.mjs && vite build --mode qa",
         "build:dev": "vite build --mode development",
         "preview": "vite preview",
         "lint": "eslint .",
+    "qa:migrations:plan": "node scripts/rehearse-qa-migrations.mjs",
+    "qa:migrations:apply": "node scripts/rehearse-qa-migrations.mjs --apply",
         "format": "prettier --write .",
-        "start": "node hostinger-server.mjs"
+        "start": "node hostinger-server.mjs",
+        "start:qa": "node scripts/assert-qa-supabase-target.mjs && node --env-file=.env.qa hostinger-server.mjs"
     },
     "dependencies": {
         "@ai-sdk/openai-compatible": "^2.0.50",
@@ -94,6 +98,7 @@
         "eslint-plugin-react-refresh": "^0.4.20",
         "globals": "^15.15.0",
         "nitro": "3.0.260603-beta",
+        "pg": "^8.16.3",
         "prettier": "^3.7.3",
         "typescript": "^5.8.3",
         "typescript-eslint": "^8.56.1",

@@ -68,6 +68,47 @@ The historic status record continues below.
 
 Authenticated browser and real PostgREST testing remains blocked because this machine does not have **Docker Desktop with the WSL 2 backend**, the **Supabase CLI**, or a local **PostgreSQL/Supabase stack**. To resume: install Docker Desktop, enable its WSL 2 engine, install the Supabase CLI, then from this repository run `supabase start`, apply the migrations only to that local project, create two synthetic schools/users through local Auth, and test sign-out/sign-in reopening and API calls with their real synthetic JWTs. No remote Supabase access is requested or required.
 
+## AI Classes Post-login Access — 28 November 2026
+
+**Status: local fix complete; NOT READY FOR DEPLOYMENT.**
+
+### Root cause
+
+`getAiEducationPremium` called `getPrimaryOrgId()` before checking global roles. The configured owner address is bootstrapped as `super_admin` in `20260712000300_master_super_admin_bootstrap.sql`, but a platform super administrator does not necessarily have an `org_members` row. That expected no-school state raised `Create or join a school profile first.` and was rendered as a generic query failure. The screenshot's visible “Super administrator: pricing configuration” section is consistent with the global super-admin role query succeeding while the separate school-membership lookup failed.
+
+### Fix and verification
+
+- Added `src/lib/ai-education-premium-access.ts`, which classifies authenticated users as `platform_super_admin`, `school_member`, or `no_school`; membership query failures remain actual retryable errors.
+- `src/lib/ai-education-premium.functions.ts` now returns an explicit access state before school-scoped reads.
+- `src/routes/_authenticated/ai-education-premium.tsx` shows a usable platform-administrator landing state for a super admin without a school, including authorised links to platform administration and Company CRM. A regular user without membership gets an active School setup path. `Try again` remains only for transient query failures.
+- `node scripts/test-ai-education-premium-access.mjs` passed for synthetic platform super admin, school admin, no-school user and membership-query denial; it also asserts the UI contains both explicit access-state branches.
+- Regression suite passed: `node scripts/test-pricing.mjs` (21 groups, including subscription isolation, entitlement expiry, quote validation and retired-grade rejection), `node scripts/test-ai-only.mjs`, full TypeScript, and full ESLint.
+
+### Read-only live inspection
+
+- `https://syllabus-synk.in` returned `Server: nginx/1.24.0 (Ubuntu)`, consistent with the Hostinger VPS.
+- The local branch head is `e51e483634a702445801f19842e1ecd473933ed6`, but the deployed revision is **not verified**. Non-interactive SSH to `root@187.127.187.175` was denied (`publickey,password`), and public asset hashes do not identify a Git revision.
+- The available browser automation session did not expose the signed-in Syllabus Synk tab for safe control interaction. Consequently, live Try again, pricing disclosure, top navigation, console and network observations are **blocked**, not assumed passed.
+- Local `src/routes/auth.tsx` redirects successful sign-in to `/dashboard` unless a validated `redirect` query parameter is supplied. The code does not automatically send every login to `/ai-education-premium`; the observed URL therefore came from a preserved requested route or subsequent navigation, which requires the live network/session trace to distinguish.
+- The screenshot navigation is the older broad CurriculumOS menu, whereas commit `e51e483` contains the reduced `Syllabus Synk` AppShell with AI Classes and Programme links. Taken together, the screenshot is evidence that the live page does not match the local `e51e483` UI; the exact deployed commit remains unverified without read-only server access.
+
+To complete read-only live verification, provide SSH-key access for the existing VPS user or open the signed-in Syllabus Synk tab in a browser session that Codex can bind. Needed read-only server commands: `pm2 show syllabus-synk`, `git -C <PM2 cwd> rev-parse HEAD`, and Nginx upstream inspection. No production modification is required.
+
+## Final Local Production Readiness Audit — 28 November 2026
+
+**Decision: NO-GO — NOT READY FOR DEPLOYMENT.** The complete evidence, PRD comparison, role-test classification, production-version gap, deployment plan and owner decision are recorded in `docs/SYLLABUS_SYNK_FINAL_PRODUCTION_READINESS_REPORT.md`.
+
+Fresh local checks passed after the Super Admin access fix and Syllabus Synk CRM prompt correction:
+
+- `node scripts/test-ai-education-premium-access.mjs`
+- `node scripts/test-pricing.mjs` (21 groups)
+- `node scripts/test-ai-only.mjs` (51 retired handler boundaries)
+- `node --max-old-space-size=6144 node_modules/typescript/bin/tsc --noEmit`
+- `node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js .`
+- `NODE_OPTIONS=--max-old-space-size=8192 npm run build`
+
+Production is served by Nginx on the VPS, but the exact running revision, PM2 script/CWD, build directory and Nginx upstream remain blocked without read-only SSH-key access. The supplied live screenshot is visibly older than the local AI-only AppShell, so a stale or incorrect deployment is suspected. Authenticated browser/API tests remain blocked by the absence of a local/staging Supabase Auth/PostgREST environment; no production account, role, payment or database record was changed.
+
 Date: 2026-07-17
 
 Project: CurriculumOS / Syllabus Synk
@@ -524,3 +565,59 @@ These files are intentionally related, but not duplicates.
 The active curriculum Skill and the retained classroom-delivery Skill now use Classes 3–12 competency maps, and their runtime loader rejects grades below 3. The obsolete authenticated planning, assignment, legacy curriculum workflow, and V2 placeholder routes were removed after confirming that they were detached from navigation and rendered only a retirement notice. Retained workflows are school onboarding and roles, AI programme setup, teacher assignment and delivery, curriculum references, AI Classes subscription/checkout/receipts, and school isolation.
 
 The release remains **NOT READY FOR DEPLOYMENT**: the completed local skill, catalogue and handler checks do not replace a completed post-cleanup build, full TypeScript and lint remediation, or isolated Supabase Auth/PostgREST two-school verification.
+
+## 2026-11-28 SSH access preparation
+
+Read-only inspection confirmed that Windows OpenSSH is installed. Complete Ed25519 key pairs exist locally, but they are named for unrelated projects, and the SSH configuration contains no Hostinger/Syllabus Synk profile. Following owner approval, a new dedicated Ed25519 pair was created locally and validated without displaying or transmitting its private component. Its public key was added in Hostinger hPanel and read-only access succeeded. Production remains unchanged.
+
+### Production read-only verification completed
+
+The Hostinger key was added and read-only SSH access verified. Production is online under PM2 process `syllabus-synk`, executing `/var/www/syllabus-sync/hostinger-server.mjs` from `/var/www/syllabus-sync`. Nginx proxies `syllabus-synk.in` and `www.syllabus-synk.in` to `127.0.0.1:3100`, which serves that directory's `dist/client` and `dist/server/server.js` output.
+
+The server checkout is clean `main` at `74fd8cd7896a08aef47b93607ddde79ffd526779`, committed 2026-10-14, whereas the local committed baseline is `e51e483634a702445801f19842e1ecd473933ed6`; the server does not contain that object. The October server build is therefore conclusively stale. Local post-login rectifications are additionally uncommitted and have not been pushed or deployed. No production service, configuration, database, role, payment, or build was changed during inspection.
+
+### 2026-11-28 production verification incident
+
+During a schema-existence probe, the production `.env` file was mistakenly sourced as a shell script. It contained commands that restarted and saved the PM2 process. The process is online and localhost returned HTTP 200, but a read-only name-only check found `ANTHROPIC_API_KEY` absent from PM2 afterwards. This is a release-blocking operational incident: Ask Synk AI must be treated as unavailable until the owner restores the variable through the approved secure interactive process. No database contents, migration, Nginx file, application source, role, payment, or deployment was changed.
+
+### Anthropic recovery completed — 2026-11-28
+
+The owner approved and completed the secure recovery procedure through hidden terminal input. It created restrictive backups of the PM2 dump and application environment file, made a bounded minimal Anthropic credential validation request, updated only `ANTHROPIC_API_KEY` as data without sourcing the `.env` file, restarted only `syllabus-synk`, verified PM2 configuration/persistence and public service health, then saved PM2. Independent read-only verification confirmed: PM2 online; key present in active PM2 configuration and saved dump (presence only); dump mode `600`; `pm2-root` enabled; localhost and public URL both HTTP 200. No deployment, database change, Git operation, Nginx change, or VPS reboot occurred.
+
+The recovery proves provider credentials and service availability. The owner subsequently completed a normal signed-in, non-sensitive Ask Synk AI smoke test and confirmed that a response was received. Complete role-based automated browser coverage remains an independent release gate.
+
+## Resumed production readiness audit — 2026-11-28
+
+**Anthropic incident: CLOSED AND VERIFIED.** PM2, saved PM2 state, application environment configuration, local/public HTTP health and an owner-operated authenticated Ask Synk response were verified without exposing the key. The recovery script is an operational artifact and must not be included in an application release.
+
+**Final release candidate:** committed baseline `e51e483634a702445801f19842e1ecd473933ed6`, plus uncommitted Super Admin route/function/resolver corrections, the CRM branding correction, their focused test and updated reports. Exclude `scripts/recover-anthropic-production.sh` from any application commit/release. Full TypeScript, lint, production build, AI-only retirement, pricing, access and disposable scheduler/RLS tests passed locally.
+
+**Production schema finding:** zero-row read-only checks confirmed that the November AI programme workflow, curriculum/scheduler and timetable tables are absent. The AI-only release therefore requires reviewed forward migrations; policy/function/ledger inspection remains blocked pending controlled Supabase metadata access. The proposal-only `20261022000100_curriculum_governance_PROPOSED.sql` must not be applied.
+
+**VPS capacity:** 1 vCPU, 3.8 GiB RAM, 44 GiB free disk and no swap. Disk is sufficient for parallel-directory staging/backup, but a VPS production build may be slow or memory-constrained. The deployment plan must use a separate release directory, root-only backups, preserved Anthropic configuration, reviewed forward migrations and a PM2-only cutover after isolated staging tests.
+
+**Decision remains: NO-GO — NOT READY FOR DEPLOYMENT.** Main blockers are stale production revision, absent required database tables/migrations, missing controlled RLS/ledger evidence, lack of local authenticated Supabase browser tests, curriculum approval, and e-book commercial/link approval.
+
+## Final blocker preparation — 2026-11-28
+
+The isolated Supabase feasibility assessment is **BLOCKED** locally: Docker Desktop, Docker Compose, Supabase CLI, PostgreSQL client and a WSL Linux distribution are not installed. The local repository has `supabase/config.toml`, but it must not be linked to or used against production. C: has approximately 23.7 GiB free. A local Docker/Supabase stack is the recommended no-cost test path; a separate free cloud project is only a fallback and requires owner approval.
+
+Detailed artefacts created: `docs/SYLLABUS_SYNK_DATABASE_MIGRATION_PLAN.md`, `docs/SYLLABUS_SYNK_AUTHENTICATED_QA_REPORT.md` and `docs/SYLLABUS_SYNK_RELEASE_DEPLOYMENT_PLAN.md`. They document the required forward migration order, real-JWT role-test matrix, and separate-directory Linux artefact deployment/rollback plan. No production action was performed.
+
+## Local Supabase compatibility assessment — 2026-11-28
+
+Windows 10 Pro build 19045 meets Docker's OS baseline, but the current machine is not ready for comfortable concurrent local Supabase testing: Intel i5-6200U (2 cores/4 logical processors), 7.89 GiB RAM with about 1.29 GiB free, 24.07 GiB free C: disk, no installed WSL distribution, no Docker/Supabase/PostgreSQL tooling, and virtualisation requires BIOS/UEFI confirmation. No installation was performed. The complete safe setup plan is `docs/SYLLABUS_SYNK_LOCAL_SUPABASE_SETUP.md`; local testing remains BLOCKED until owner approval and prerequisites are installed.
+
+### Revised QA infrastructure decision
+
+The owner declined WSL/Docker installation to protect normal work and other RBIL projects. The new recommended path is a separate free Supabase Cloud QA project named `Syllabus-Synk-QA`, pending confirmation that the existing account has one of Supabase's two active free-project slots and explicit approval to create it. It will use a separate project reference, credentials, users and Git-ignored QA configuration; production reference `cpldkanbxcyzcedzvaoa`, real customer data, live payments and real notifications are prohibited. Free-plan pausing after low activity is an operational limitation, not a security exception.
+
+### QA project created
+
+The owner created the separate healthy free QA project `fkkbsehmjemlgjiayxny` in RBIL-QA. Local safeguards now include `.env.qa.example` and `scripts/assert-qa-supabase-target.mjs`; the guard accepts only that QA reference and explicitly rejects production reference `cpldkanbxcyzcedzvaoa`. No credential was supplied, no project was linked, and no database mutation has occurred.
+
+### Cloud QA migration rehearsal — 2026-11-29
+
+**PASS:** strict TLS certificate-chain and hostname verification, QA PostgreSQL authentication and target isolation succeeded using the Session pooler only. `.env.qa` and the root certificate remain Git-ignored. The guarded `scripts/rehearse-qa-migrations.mjs` replayed all 82 approved migration files, excluded `20261022000100_curriculum_governance_PROPOSED.sql`, and recorded SHA-256 checksums in the QA-only `qa_verification` ledger. A repeat run applied zero migrations. Required AI programme, scheduler and timetable tables are present with RLS enabled, policies, and `save_ai_timetable`, `premium_has_class`, `is_org_member`, and `has_role` functions.
+
+The rehearsal identified and locally corrected two source defects: a leading UTF-8 BOM in `20260626000100_v2_phase1_foundation.sql`, and a trailing comma before `ON CONFLICT` in `20260626000300_crm_expansion.sql`. Production remains untouched. Authenticated browser/JWT role testing, fictional account seeding, isolated mocked-provider verification, and captured fresh technical-gate output remain open. Release decision: **NO-GO — NOT READY FOR DEPLOYMENT**.

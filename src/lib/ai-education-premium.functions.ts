@@ -9,6 +9,7 @@ import {
   packageFromRow,
 } from "@/lib/ai-education-premium";
 import { getPrimaryOrgId } from "@/lib/plan-entitlements";
+import { resolveAiEducationPremiumAccess } from "@/lib/ai-education-premium-access";
 
 const grade = z.enum(["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
 const packageCode = z.string().regex(/^[a-z0-9_]{3,80}$/);
@@ -76,8 +77,8 @@ async function assertLaunchPackage(
 export const getAiEducationPremium = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { orgId, canManage } = await school(context);
     const db: any = context.supabase;
+    const access = await resolveAiEducationPremiumAccess(db, context.userId);
     const catalogResult = await db
       .from("ai_education_premium_package_catalog")
       .select("*")
@@ -93,6 +94,20 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
         "AI Education Premium is being configured. Please contact support if this message continues.",
       );
     }
+    const catalog = catalogResult.data ?? [];
+    if (access.state !== "school_member") {
+      return {
+        accessState: access.state,
+        isSuperAdmin: access.isSuperAdmin,
+        members: [],
+        packages: catalog.filter((p: any) => packageAvailable(p)).map(packageFromRow),
+        subscribedGrades: [],
+        canManage: false,
+        subscriptions: [],
+        trial: null,
+      };
+    }
+    const { orgId, canManage } = access;
     const [entitlementResult, assignmentResult, subscriptionResult, trialResult] =
       await Promise.all([
         db
@@ -136,7 +151,6 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
           details: result.error.details,
         });
     }
-    const catalog = catalogResult.data ?? [];
     const entitlements = entitlementResult.data ?? [];
     const assignments = assignmentResult.data ?? [];
     const subscriptions = subscriptionResult.data ?? [];
@@ -166,6 +180,8 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
           .eq("org_id", orgId)
       : { data: [] };
     return {
+      accessState: "school_member" as const,
+      isSuperAdmin: access.isSuperAdmin,
       members: members.data ?? [],
       packages: catalog.filter((p: any) => packageAvailable(p)).map(packageFromRow),
       subscribedGrades,

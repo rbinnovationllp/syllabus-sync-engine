@@ -23,7 +23,7 @@ values
   ('PRI-BASE', 'Primary Bundle', 'primary', 'base', 29, 2999, 2000, 5, 10, '{"v2_ai":false,"school_crm":true}'::jsonb),
   ('MID-BASE', 'Middle School Bundle', 'middle', 'base', 49, 4999, 4000, 10, 25, '{"v2_ai":false,"school_crm":true}'::jsonb),
   ('HIGH-BASE', 'High School Bundle', 'high', 'base', 69, 7000, 6500, 20, 50, '{"v2_ai":false,"school_crm":true}'::jsonb),
-  ('ENT-BASE', 'Enterprise Bundle', 'enterprise', 'enterprise', 179, 18000, 25000, 60, 200, '{"v2_ai":true,"school_crm":true,"multi_campus":true}'::jsonb),
+  ('ENT-BASE', 'Enterprise Bundle', 'enterprise', 'enterprise', 179, 18000, 25000, 60, 200, '{"v2_ai":true,"school_crm":true,"multi_campus":true}'::jsonb)
 on conflict (plan_code) do update set
   plan_name = excluded.plan_name,
   school_level = excluded.school_level,
