@@ -41,6 +41,9 @@ const safeQuoteError = (message: string) =>
 const onlinePaymentsAvailable = () => process.env.DEMO_DISABLE_ONLINE_PAYMENTS !== "true";
 const onlinePaymentsUnavailableMessage =
   "Online subscription payments will be available shortly. Please contact our team for school onboarding and subscription assistance.";
+const assertOnlinePaymentsAvailable = () => {
+  if (!onlinePaymentsAvailable()) throw new Error(onlinePaymentsUnavailableMessage);
+};
 
 type PackageCatalogReader = {
   from: (relation: "ai_education_premium_package_catalog") => {
@@ -203,7 +206,7 @@ export const startAiEducationPremiumTrial = createServerFn({ method: "POST" })
     z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    if (!onlinePaymentsAvailable()) throw new Error(onlinePaymentsUnavailableMessage);
+    assertOnlinePaymentsAvailable();
     const { orgId } = await school(context, true);
     await assertLaunchPackage(
       context.supabase as unknown as PackageCatalogReader,
@@ -228,6 +231,9 @@ export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
     z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    // This boundary is deliberate: a disabled demo must not create provider orders even
+    // when a caller bypasses the disabled UI.
+    assertOnlinePaymentsAvailable();
     const { orgId } = await school(context, true);
     await assertLaunchPackage(
       context.supabase as unknown as PackageCatalogReader,
@@ -339,6 +345,7 @@ export const resetAiEducationPremiumCheckout = createServerFn({ method: "POST" }
     z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    assertOnlinePaymentsAvailable();
     const { orgId } = await school(context, true);
     const admin = await adminClient();
     const { error } = await admin.rpc("premium_reset_order_creation", {
@@ -362,6 +369,7 @@ export const confirmAiEducationPremiumPayment = createServerFn({ method: "POST" 
       .parse(input),
   )
   .handler(async ({ data, context }) => {
+    assertOnlinePaymentsAvailable();
     const { orgId } = await school(context, true);
     const admin = await adminClient();
     const row = await admin
@@ -388,6 +396,7 @@ export const cancelAiEducationPremium = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ subscriptionId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
+    assertOnlinePaymentsAvailable();
     const { orgId } = await school(context, true);
     const admin = await adminClient();
     const result = await admin

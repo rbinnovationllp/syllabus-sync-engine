@@ -1,5 +1,11 @@
 # Project Status
 
+> **Private demo status (30 November 2026): READY FOR GUIDED DEMO.** The meeting demo is an isolated QA deployment at `https://travelling-facilities-obviously-employee.trycloudflare.com`, built from local Git revision `0a347ad` plus the uncommitted, QA-only demo safeguards listed below. It uses only the authorised QA Supabase project (`fkkbsehmjemlgjiayxny`), fictional records, and a server-provisioned Class 3–12 demo entitlement. Production, its database, VPS, PM2, Nginx, and live payments were not accessed or changed. This is **not** a production-release decision: full production rollout remains pending.
+>
+> **Private-demo rehearsal — PASS:** a synthetic School A administrator signed in directly to the dashboard; the Classes 3–12 draft catalogue opened; a Class 6 April–March timetable was saved, survived sign-out/sign-in, reopened, and was regenerated with all teaching days unavailable. The application reported all 36 unscheduled periods. A real School B JWT could not read School A's saved configuration or timetable periods. Online payment UI is disabled, all payment server entry points reject demo requests, and the demo webhook returns HTTP 404. Ask Synk AI responded successfully and correctly stated that this private demo accepts no purchases, trials, or payments.
+>
+> **Handover:** use the locally stored `demo_school_admin` record in Git-ignored `.qa-test-credentials.json`; do not copy credentials into chat, email, or presentation material. The Cloudflare Quick Tunnel is ephemeral and remains available only while its local tunnel and demo server stay running. Share the URL only with meeting attendees. Razorpay Test Mode, paid-entitlement lifecycle, production migration compatibility, and production deployment are deferred.
+
 > **Current audit (27 November 2026):** this historic status document is superseded by the AI-only local baseline in `docs/SYLLABUS_SYNK_COMPLETE_PROJECT_AUDIT.md`. The target scope is teacher-led AI education for Classes 3–12 only. The release is **NOT READY**: academic approval, operational scheduling, isolated RLS/Auth evidence, full build/type/lint results and authorised deployment verification remain open. The historical detail below is retained as context, not as the current product claim.
 
 ## Release Evidence — 28 November 2026

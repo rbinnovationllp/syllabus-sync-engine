@@ -17,7 +17,10 @@ function loadEnvFile(file = ".env") {
     const key = trimmed.slice(0, index).trim();
     let value = trimmed.slice(index + 1).trim();
 
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
       value = value.slice(1, -1);
     }
 
@@ -27,7 +30,7 @@ function loadEnvFile(file = ".env") {
   }
 }
 
-loadEnvFile();
+loadEnvFile(process.env.ENV_FILE || ".env");
 
 const app = (await import("./dist/server/server.js")).default;
 const port = Number(process.env.PORT || 3000);

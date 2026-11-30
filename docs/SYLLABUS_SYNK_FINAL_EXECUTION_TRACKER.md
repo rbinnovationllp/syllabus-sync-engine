@@ -61,3 +61,15 @@
 | P0 | Controlled production deployment | BLOCKED — requires every mandatory gate, forward-only migration approval and separate explicit owner approval |
 
 The precise continuation instructions are in `docs/QA_TOMORROW_CONTINUATION.md`. Preserve the existing working tree; do not reset, clean, stash, commit, push, deploy, or modify production as part of the handoff.
+
+## 2026-11-30 — Isolated guided-demo release
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| GD-1 | Demo target and fixture safety | PASS | `scripts/assert-qa-supabase-target.mjs`, `scripts/verify-qa-demo-fixture.mjs`, and the QA migration rehearsal verified only project `fkkbsehmjemlgjiayxny`; two fictional schools, a demo administrator, and an active server-provisioned Classes 3–12 entitlement are present. No production target was contacted. |
+| GD-2 | Payment disablement | PASS | Demo-only `.env.demo` strips `RAZORPAY_*`, sets `DEMO_DISABLE_ONLINE_PAYMENTS=true`, and sets mock payment mode. `npm run test:demo-lockdown` passed. The live demo disables checkout; every premium payment mutation is server-blocked; `POST /api/public/razorpay/webhook` returned HTTP 404. |
+| GD-3 | Meeting workflow rehearsal | PASS | On the Cloudflare demo URL, the demo administrator reached the dashboard without the school-profile dead end, opened the draft Class 3–12 programme catalogue, saved/reopened an April–March Class 6 timetable, and regenerated it at zero capacity. The result displayed 0 scheduled and all 36 unscheduled periods. |
+| GD-4 | Cross-school isolation | PASS | `npm run test:demo-isolation` used a real School B JWT and was denied read access to known School A timetable configuration and period IDs. |
+| GD-5 | Ask Synk AI demo scope | PASS | On the deployed demo URL, Ask Synk responded to a purchase question by explicitly declining payments, trials, and purchases, then offered Class 3–12 curriculum/lesson guidance. |
+| GD-6 | Demo readiness decision | PASS | **READY FOR GUIDED DEMO** only. The local base revision is `0a347ad` with uncommitted QA-demo safeguards; production rollout stays pending. |
+| GD-7 | Deferred commercial and production gates | DEFERRED | Genuine Razorpay Test Mode settlement/webhook lifecycle, paid-entitlement expiry/renewal, production schema-ledger comparison, final production technical gates, academic approval, and owner-approved deployment remain outside this demo release. |

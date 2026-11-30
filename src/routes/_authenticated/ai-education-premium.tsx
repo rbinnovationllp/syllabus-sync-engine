@@ -239,8 +239,12 @@ function PremiumPage() {
               until you intentionally join a school. Your platform controls remain available.
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline"><Link to="/admin">Open platform administration</Link></Button>
-              <Button asChild variant="outline"><Link to="/company-crm">Open Company CRM</Link></Button>
+              <Button asChild variant="outline">
+                <Link to="/admin">Open platform administration</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/company-crm">Open Company CRM</Link>
+              </Button>
             </div>
           </section>
         ) : data?.accessState === "no_school" ? (
@@ -250,7 +254,9 @@ function PremiumPage() {
               Your sign-in is working, but no active school membership is available. Create a school
               workspace or ask a school administrator to invite you before using AI Classes.
             </p>
-            <Button asChild><Link to="/onboarding">Create school workspace</Link></Button>
+            <Button asChild>
+              <Link to="/onboarding">Create school workspace</Link>
+            </Button>
           </section>
         ) : (
           <PremiumPricing
@@ -312,30 +318,39 @@ function PremiumPage() {
                     ? ` · ${date(s.starts_at)} to ${date(s.renews_at)}`
                     : ""}
                 </p>
-                {s.status !== "pending_payment" && (
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" onClick={() => showReceipt(s.id)}>
-                      View payment receipt
-                    </Button>
-                    {s.status === "active" && Date.parse(s.renews_at) > Date.now() && (
-                      <Button
-                        variant="outline"
-                        onClick={async () => {
-                          try {
-                            await cancel({ data: { subscriptionId: s.id } });
-                            toast.success(
-                              "Cancelled. Paid access remains available until term end.",
-                            );
-                            void query.refetch();
-                          } catch (e) {
-                            toast.error(message(e));
-                          }
-                        }}
-                      >
-                        Cancel at term end
+                {s.metadata?.demo === true ? (
+                  <p className="text-sm text-muted-foreground">
+                    Demo access is provisioned for this meeting. Purchases, renewals and
+                    cancellations are unavailable in the demo.
+                  </p>
+                ) : (
+                  s.status !== "pending_payment" && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="outline" onClick={() => showReceipt(s.id)}>
+                        View payment receipt
                       </Button>
-                    )}
-                  </div>
+                      {data.onlinePaymentsAvailable &&
+                        s.status === "active" &&
+                        Date.parse(s.renews_at) > Date.now() && (
+                          <Button
+                            variant="outline"
+                            onClick={async () => {
+                              try {
+                                await cancel({ data: { subscriptionId: s.id } });
+                                toast.success(
+                                  "Cancelled. Paid access remains available until term end.",
+                                );
+                                void query.refetch();
+                              } catch (e) {
+                                toast.error(message(e));
+                              }
+                            }}
+                          >
+                            Cancel at term end
+                          </Button>
+                        )}
+                    </div>
+                  )
                 )}
               </div>
             ))}

@@ -14,7 +14,11 @@
     "qa:migrations:apply": "node scripts/rehearse-qa-migrations.mjs --apply",
         "format": "prettier --write .",
         "start": "node hostinger-server.mjs",
-        "start:qa": "node scripts/assert-qa-supabase-target.mjs && node --env-file=.env.qa hostinger-server.mjs"
+        "start:qa": "node scripts/assert-qa-supabase-target.mjs && node --env-file=.env.qa hostinger-server.mjs",
+        "build:demo": "node scripts/assert-qa-supabase-target.mjs && node scripts/create-demo-env.mjs && node --env-file=.env.demo node_modules/vite/bin/vite.js build --mode qa",
+        "start:demo": "node scripts/assert-qa-supabase-target.mjs && node --env-file=.env.demo hostinger-server.mjs",
+        "test:demo-lockdown": "node scripts/test-demo-payment-lockdown.mjs",
+        "test:demo-isolation": "node --env-file=.env.qa scripts/test-demo-timetable-isolation.mjs"
     },
     "dependencies": {
         "@ai-sdk/openai-compatible": "^2.0.50",
