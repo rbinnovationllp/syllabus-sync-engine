@@ -19,7 +19,7 @@ async function assertSuperAdmin(ctx: { supabase: any; userId: string }) {
 
 export const saveMyAcquisitionSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => acquisitionSchema.parse(input))
+  .validator((input: unknown) => acquisitionSchema.parse(input))
   .handler(async ({ context, data }) => {
     const attribution_label = attributionLabelForSource(data.acquisition_source);
     const { error } = await context.supabase.from("profiles").update({

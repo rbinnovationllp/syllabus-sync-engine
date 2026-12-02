@@ -28,7 +28,7 @@ const reportInput = z.object({
 
 export const reportDisruption = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => reportInput.parse(i))
+  .validator((i: unknown) => reportInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;
@@ -112,7 +112,7 @@ export const reportDisruption = createServerFn({ method: "POST" })
 
 export const listDisruptions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({ year_id: z.string().uuid(), limit: z.number().int().min(1).max(200).optional() })
       .parse(i),
@@ -131,7 +131,7 @@ export const listDisruptions = createServerFn({ method: "POST" })
 
 export const dismissDisruption = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { error } = await context.supabase

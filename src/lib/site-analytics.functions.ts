@@ -26,7 +26,7 @@ function cleanPath(path: string) {
 }
 
 export const recordSiteVisit = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => visitSchema.parse(d))
+  .validator((d: unknown) => visitSchema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -43,11 +43,11 @@ export const recordSiteVisit = createServerFn({ method: "POST" })
     const { error: rpcError } = await supabaseAdmin.rpc("record_site_page_view", {
       _visitor_id: data.visitorId,
       _path: path,
-      _page_title: data.pageTitle ?? null,
-      _referrer: data.referrer ?? null,
-      _user_agent: data.userAgent ?? null,
-      _screen_width: data.screenWidth ?? null,
-      _screen_height: data.screenHeight ?? null,
+      _page_title: data.pageTitle ?? undefined,
+      _referrer: data.referrer ?? undefined,
+      _user_agent: data.userAgent ?? undefined,
+      _screen_width: data.screenWidth ?? undefined,
+      _screen_height: data.screenHeight ?? undefined,
     });
 
     if (!rpcError) return { ok: true };

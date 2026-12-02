@@ -67,23 +67,21 @@ async function getCurrentOrg(context: { supabase: any; userId: string }) {
 async function getOrgPlanCode(orgId: string) {
   const admin = await adminClient();
 
-  const { data: profile } = await admin
+  const { data: profile, error } = await admin
     .from("organization_subscription_profiles")
     .select("plan_code")
     .eq("org_id", orgId)
     .maybeSingle();
 
-  if (profile?.plan_code) return profile.plan_code as string;
+  if (error) {
+    throw new Error("School storage subscription verification failed.");
+  }
 
-  const { data: subscription } = await admin
-    .from("subscriptions")
-    .select("price_id")
-    .eq("org_id", orgId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  if (!profile?.plan_code) {
+    throw new Error("School storage subscription profile is unavailable.");
+  }
 
-  return (subscription?.price_id as string | undefined) ?? "RET-SINGLE";
+  return profile.plan_code;
 }
 
 async function getOrgExtraStorageGb(orgId: string) {
@@ -191,7 +189,7 @@ async function notifyStorageThreshold(args: {
     .from("org_members")
     .select("user_id, role")
     .eq("org_id", args.orgId)
-    .in("role", ["owner", "admin", "super_admin", "coordinator"]);
+    .in("role", ["admin", "super_admin", "coordinator"]);
 
   const rows = (admins ?? []).map((member: any) => ({
     user_id: member.user_id,
@@ -303,7 +301,7 @@ export const getSchoolStorageDashboard = createServerFn({ method: "GET" })
 
 export const allocateAdditionalSchoolStorage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       orgId: z.string().uuid(),
       storageGb: z.number().int().positive().max(100000),
@@ -349,7 +347,7 @@ export const allocateAdditionalSchoolStorage = createServerFn({ method: "POST" }
 
 export const archiveAcademicSessionStorage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       academicYearId: z.string().uuid(),
       storageClass: z.enum(["archive", "deep_archive"]).default("archive"),
@@ -402,7 +400,7 @@ export const archiveAcademicSessionStorage = createServerFn({ method: "POST" })
 
 export const createSchoolFileUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       fileName: z.string().min(1).max(180),
       contentType: z.string().min(1).max(160).default("application/octet-stream"),
@@ -428,7 +426,6 @@ export const createSchoolFileUpload = createServerFn({ method: "POST" })
       p_id: objectId, p_org: org.org_id, p_user: userId, p_bucket: schoolStorageBucket(),
       p_key: objectKey, p_file_name: data.fileName, p_content_type: data.contentType,
       p_size_bytes: data.sizeBytes, p_category: data.category, p_quota_bytes: quotaBytes,
-      p_academic_year_id: null,
     });
     if (error) {
       if (String(error.message).includes("STORAGE_QUOTA_EXCEEDED")) throw new Error(`Storage quota exceeded. Your current plan allows ${quotaGb} GB.`);
@@ -449,7 +446,7 @@ export const createSchoolFileUpload = createServerFn({ method: "POST" })
 
 export const completeSchoolFileUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const org = await getCurrentOrg(context);
     const admin = await adminClient();
@@ -491,7 +488,7 @@ export const completeSchoolFileUpload = createServerFn({ method: "POST" })
 
 export const createSchoolFileDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const org = await getCurrentOrg(context);
     const admin = await adminClient();
@@ -514,7 +511,7 @@ export const createSchoolFileDownload = createServerFn({ method: "POST" })
 
 export const deleteSchoolFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const org = await getCurrentOrg(context);
     const admin = await adminClient();

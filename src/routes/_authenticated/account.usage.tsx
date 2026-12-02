@@ -48,7 +48,23 @@ function Billing() {
                       returnUrl: window.location.origin + "/account/usage",
                     },
                   });
-                  window.location.assign(result.url);
+                  if (
+                    "url" in result &&
+                    typeof result.url === "string" &&
+                    result.url
+                  ) {
+                    if (
+                    "url" in result &&
+                    typeof result.url === "string" &&
+                    result.url
+                  ) {
+                    window.location.assign(result.url);
+                  } else {
+                    setError("Billing management is unavailable. Please contact support.");
+                  }
+                  } else {
+                    setError("Billing management is unavailable. Please contact support.");
+                  }
                 } catch {
                   setError(
                     "Billing management is temporarily unavailable. Please contact support.",

@@ -1,3 +1,4 @@
+import type { Json, TablesUpdate } from "@/integrations/supabase/types";
 ﻿import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -89,7 +90,7 @@ async function findUserByEmail(email: string) {
   return data.users.find((u) => u.email?.toLowerCase() === email.toLowerCase()) ?? null;
 }
 
-async function logTesterAudit(context: any, action: string, targetId: string | null, details: Record<string, unknown>) {
+async function logTesterAudit(context: any, action: string, targetId: string | null, details: Record<string, Json | undefined>) {
   const admin = await adminClient();
   await admin.from("admin_audit_log").insert({
     actor_id: context.userId,
@@ -127,7 +128,7 @@ export const listTesterAccessGrants = createServerFn({ method: "GET" })
 
 export const grantTesterAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => grantInput.parse(i))
+  .validator((i: unknown) => grantInput.parse(i))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
     requireTesterAdminCode(data.admin_code);
@@ -177,16 +178,21 @@ export const grantTesterAccess = createServerFn({ method: "POST" })
 
 export const updateTesterAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => updateInput.parse(i))
+  .validator((i: unknown) => updateInput.parse(i))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
     requireTesterAdminCode(data.admin_code);
     const admin = await adminClient();
-    const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    const update: TablesUpdate<"tester_access_grants"> = { updated_at: new Date().toISOString() };
 
     if (data.access_scope) update.access_scope = data.access_scope;
     if (data.modules) update.module_flags = moduleFlags(data.modules, data.access_scope ?? "selected_modules");
-    if (data.starts_at !== undefined) update.starts_at = data.starts_at;
+    if (data.starts_at !== undefined) {
+      if (data.starts_at === null) {
+        throw new Error("A valid start date is required.");
+      }
+      update.starts_at = data.starts_at;
+    }
     if (data.ends_at !== undefined) update.ends_at = data.ends_at;
     if (data.notes !== undefined) update.notes = data.notes;
     if (data.status) {
@@ -211,7 +217,7 @@ export const updateTesterAccess = createServerFn({ method: "POST" })
 
 export const revokeTesterAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), admin_code: z.string().min(1) }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid(), admin_code: z.string().min(1) }).parse(i))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
     requireTesterAdminCode(data.admin_code);

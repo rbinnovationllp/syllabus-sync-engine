@@ -600,7 +600,7 @@ export const getTeachingAssistantWorkspace = createServerFn({ method: "GET" })
 
 export const allocateTeachingCredits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => allocateSchema.parse(input))
+  .validator((input: unknown) => allocateSchema.parse(input))
   .handler(async ({ context, data }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
@@ -671,7 +671,7 @@ export const allocateTeachingCredits = createServerFn({ method: "POST" })
 
 export const generateTeachingSuggestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => generateTeachingSuggestionSchema.parse(input))
+  .validator((input: unknown) => generateTeachingSuggestionSchema.parse(input))
   .handler(async ({ context, data }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
@@ -767,7 +767,7 @@ export const generateTeachingSuggestion = createServerFn({ method: "POST" })
 
 export const bookmarkTeachingSuggestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => bookmarkSchema.parse(input))
+  .validator((input: unknown) => bookmarkSchema.parse(input))
   .handler(async ({ context, data }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
@@ -809,7 +809,7 @@ export const bookmarkTeachingSuggestion = createServerFn({ method: "POST" })
 
 export const reuseTeachingLibraryItem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => reuseSchema.parse(input))
+  .validator((input: unknown) => reuseSchema.parse(input))
   .handler(async ({ context, data }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
@@ -851,7 +851,7 @@ export const getDailyTeachingAssistantPlan = createServerFn({ method: "GET" })
     const { data: years, error: yearError } = await supabaseAdmin
       .from("academic_years")
       .select(
-        "id, label, start_date, end_date, school_id, schools(name, board, city, state, country)",
+        "id, label, start_date, end_date, school_id, schools(name, board, city, state_province, country)",
       )
       .eq("org_id", me.org_id)
       .order("created_at", { ascending: false })
@@ -898,7 +898,21 @@ export const getDailyTeachingAssistantPlan = createServerFn({ method: "GET" })
       const curriculum = (curricula ?? []).find(
         (row: any) => row.grade === assignment.grade && row.subject === assignment.subject,
       );
-      const chapters = Array.isArray(curriculum?.chapters) ? curriculum.chapters : [];
+      const chapterSchema = z.object({
+        title: z.string().optional(),
+        seq: z.union([z.string(), z.number()]).optional(),
+        week_no: z.union([z.string(), z.number()]).optional(),
+        objectives: z.array(z.string()).optional(),
+        periods: z.number().optional(),
+        notes: z.string().optional(),
+        difficulty: z.string().optional(),
+      });
+      const chapters = (
+        Array.isArray(curriculum?.chapters) ? curriculum.chapters : []
+      ).flatMap((value) => {
+        const parsed = chapterSchema.safeParse(value);
+        return parsed.success ? [parsed.data] : [];
+      });
       const exact = chapters.find((chapter: any) => Number(chapter.week_no ?? 0) === currentWeekNo);
       const upcoming = chapters.find(
         (chapter: any) => Number(chapter.week_no ?? 0) >= currentWeekNo,
@@ -936,7 +950,7 @@ export const getDailyTeachingAssistantPlan = createServerFn({ method: "GET" })
 
 export const generateDailyTeachingHelp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => syllabusAwareHelpSchema.parse(input))
+  .validator((input: unknown) => syllabusAwareHelpSchema.parse(input))
   .handler(async ({ context, data }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");

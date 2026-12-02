@@ -12,7 +12,7 @@ const CODE_RE = /^[A-Z0-9]{4,16}$/;
  */
 export const claimReferral = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { code: string }) => {
+  .validator((input: { code: string }) => {
     if (!input || typeof input.code !== "string") {
       throw new Error("code is required");
     }

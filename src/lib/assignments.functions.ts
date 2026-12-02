@@ -20,7 +20,7 @@ function requireAdmin(role: string) {
 
 export const listSchoolTeachers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ academic_year_id: z.string().uuid().optional() }).parse(input ?? {}),
   )
   .handler(async ({ data, context }) => {
@@ -66,7 +66,7 @@ export const listSchoolTeachers = createServerFn({ method: "POST" })
 
 export const assignTeacher = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         academic_year_id: z.string().uuid(),
@@ -124,7 +124,7 @@ export const assignTeacher = createServerFn({ method: "POST" })
 
 export const revokeAssignment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;

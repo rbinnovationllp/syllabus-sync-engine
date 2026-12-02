@@ -323,7 +323,7 @@ function AskSynkaiKnowledgePanel() {
               No sync runs yet. Click Refresh knowledge to create the first index.
             </p>
           ) : (
-            data.runs.map((run: any) => (
+            (data?.runs ?? []).map((run: any) => (
               <div key={run.id} className="rounded-lg border p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="font-medium">{new Date(run.created_at).toLocaleString()}</div>

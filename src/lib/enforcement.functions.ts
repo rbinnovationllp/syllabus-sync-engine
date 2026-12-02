@@ -64,7 +64,7 @@ export const listPartnersAdmin = createServerFn({ method: "POST" })
 
 export const getPartnerDetailAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { partner_id: string }) => z.object({ partner_id: z.string().uuid() }).parse(d))
+  .validator((d: { partner_id: string }) => z.object({ partner_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
     const { supabase } = context;
@@ -113,7 +113,7 @@ const showCauseSchema = z.object({
 
 export const issueShowCause = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => showCauseSchema.parse(d))
+  .validator((d: unknown) => showCauseSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
     const { supabase, userId } = context;
@@ -165,7 +165,7 @@ const recordResponseSchema = z.object({
 
 export const recordPartnerResponse = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => recordResponseSchema.parse(d))
+  .validator((d: unknown) => recordResponseSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
     const { supabase, userId } = context;
@@ -196,7 +196,7 @@ const decideSchema = z.object({
 
 export const decideEnforcement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => decideSchema.parse(d))
+  .validator((d: unknown) => decideSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
     const { supabase, userId } = context;

@@ -26,7 +26,22 @@ export const annualPlanSchema = z.object({
 });
 export type AnnualPlan = z.infer<typeof annualPlanSchema>;
 
-export async function generateWithClaude<T extends z.ZodTypeAny = typeof teachingPlanSchema>(system: string, prompt: string, schema: T = teachingPlanSchema as T): Promise<{ plan: z.infer<T>; usage: unknown; model: string }> {
+export function generateWithClaude(
+  system: string,
+  prompt: string
+): Promise<{ plan: z.infer<typeof teachingPlanSchema>; usage: unknown; model: string }>;
+
+export function generateWithClaude<T extends z.ZodTypeAny>(
+  system: string,
+  prompt: string,
+  schema: T
+): Promise<{ plan: z.infer<T>; usage: unknown; model: string }>;
+
+export async function generateWithClaude(
+  system: string,
+  prompt: string,
+  schema: z.ZodTypeAny = teachingPlanSchema
+): Promise<{ plan: unknown; usage: unknown; model: string }> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error("ANTHROPIC_NOT_CONFIGURED");
   const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 60_000);

@@ -112,7 +112,7 @@ const ticketSchema = z.object({
 
 export const createCompanySupportTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ticketSchema.parse(d))
+  .validator((d: unknown) => ticketSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -126,14 +126,14 @@ export const createCompanySupportTicket = createServerFn({ method: "POST" })
 
 export const updateCompanySupportTicketStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     id: z.string().uuid(),
     status: z.enum(["open","waiting","resolved","closed"]),
   }).parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const payload: Record<string, any> = { status: data.status };
+    const payload: { status: string; resolved_at?: string } = { status: data.status };
     if (["resolved","closed"].includes(data.status)) payload.resolved_at = new Date().toISOString();
     const { error } = await supabaseAdmin.from("company_crm_support_tickets").update(payload).eq("id", data.id);
     if (error) throw new Error(error.message);

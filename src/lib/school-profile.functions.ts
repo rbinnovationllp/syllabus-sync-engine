@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const getSchoolProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ academic_year_id: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -55,7 +55,7 @@ export const getSchoolProfile = createServerFn({ method: "POST" })
 
 export const listProfileAuditLog = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ limit: z.number().int().min(1).max(200).optional() }).parse(input ?? {}),
   )
   .handler(async ({ data, context }) => {

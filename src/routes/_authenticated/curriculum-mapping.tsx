@@ -140,12 +140,13 @@ function CurriculumMappingPage() {
     setUniqueResponses((current) => ({
       ...current,
       [requestId]: {
-        chapter_summary: "",
-        learning_objectives: "",
-        topics_covered: "",
-        key_concepts: "",
-        rights_confirmation: false,
-        ...(current[requestId] ?? {}),
+        ...(current[requestId] ?? {
+          chapter_summary: "",
+          learning_objectives: "",
+          topics_covered: "",
+          key_concepts: "",
+          rights_confirmation: false,
+        }),
         ...patch,
       },
     }));
@@ -205,7 +206,7 @@ function CurriculumMappingPage() {
                     <SelectContent>
                       {(data?.years ?? []).map((year: any) => (
                         <SelectItem key={year.id} value={year.id}>
-                          {year.name ?? year.start_date}
+                          {year.label ?? year.start_date}
                         </SelectItem>
                       ))}
                     </SelectContent>

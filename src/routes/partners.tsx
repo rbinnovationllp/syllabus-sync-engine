@@ -73,7 +73,7 @@ function Nav() {
             asChild
             className="bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white hover:opacity-95"
           >
-            <Link to="/auth" search={{ invite: undefined }}>
+            <Link to="/auth" search={{ invite: undefined, redirect: undefined }}>
               Become a partner <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </Button>
@@ -120,7 +120,7 @@ function Hero() {
             asChild
             className="bg-gradient-to-r from-amber-400 to-fuchsia-500 text-slate-950 font-semibold shadow-lg shadow-fuchsia-500/30 hover:opacity-95"
           >
-            <Link to="/auth" search={{ invite: undefined }}>
+            <Link to="/auth" search={{ invite: undefined, redirect: undefined }}>
               Join the partner program <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
@@ -375,7 +375,7 @@ function FinalCTA() {
             asChild
             className="bg-white text-slate-900 font-semibold hover:bg-white/90"
           >
-            <Link to="/auth" search={{ invite: undefined }}>
+            <Link to="/auth" search={{ invite: undefined, redirect: undefined }}>
               Become a partner now <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>

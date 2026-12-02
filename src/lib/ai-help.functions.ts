@@ -16,7 +16,7 @@ const helpInput = z.object({
 });
 
 export const askAiHelpAssistant = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => helpInput.parse(input))
+  .validator((input: unknown) => helpInput.parse(input))
   .handler(async ({ data }) => {
     const { answerWithClaude, publicAiFailure } = await import("@/lib/ask-synkai-provider.server");
     const demoMode = process.env.DEMO_MODE === "true";

@@ -90,7 +90,7 @@ export const listSchoolCrmContacts = createServerFn({ method: "GET" })
 
 export const createSchoolCrmContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => contactSchema.parse(d))
+  .validator((d: unknown) => contactSchema.parse(d))
   .handler(async ({ context, data }) => {
     await requireOrgFeature(context.supabase, context.userId, "school_crm");
     const org = await getCurrentOrg(context);
@@ -120,7 +120,7 @@ export const listSchoolCrmEnquiries = createServerFn({ method: "GET" })
 
 export const createSchoolCrmEnquiry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => enquirySchema.parse(d))
+  .validator((d: unknown) => enquirySchema.parse(d))
   .handler(async ({ context, data }) => {
     await requireOrgFeature(context.supabase, context.userId, "school_crm");
     const org = await getCurrentOrg(context);
@@ -135,7 +135,7 @@ export const createSchoolCrmEnquiry = createServerFn({ method: "POST" })
 
 export const updateSchoolCrmEnquiryStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     id: z.string().uuid(),
     status: z.enum(["new","contacted","visit_scheduled","application","admitted","lost"]),
   }).parse(d))
@@ -153,7 +153,7 @@ export const updateSchoolCrmEnquiryStatus = createServerFn({ method: "POST" })
 
 export const createSchoolCrmInteraction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => interactionSchema.parse(d))
+  .validator((d: unknown) => interactionSchema.parse(d))
   .handler(async ({ context, data }) => {
     await requireOrgFeature(context.supabase, context.userId, "school_crm");
     const org = await getCurrentOrg(context);
@@ -177,7 +177,7 @@ export const createSchoolCrmInteraction = createServerFn({ method: "POST" })
 
 export const completeSchoolCrmInteraction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     await requireOrgFeature(context.supabase, context.userId, "school_crm");
     const org = await getCurrentOrg(context);

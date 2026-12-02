@@ -99,7 +99,7 @@ export const getAiProgrammeWorkspace = createServerFn({ method: "GET" })
 
 export const saveAiSchoolSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         sessionId: z.string().uuid().optional(),
@@ -131,7 +131,7 @@ export const saveAiSchoolSession = createServerFn({ method: "POST" })
 
 export const saveAiTimetable = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         sessionId: z.string().uuid(),
@@ -157,6 +157,7 @@ export const saveAiTimetable = createServerFn({ method: "POST" })
       .maybeSingle();
     if (session.error || !session.data) throw new Error("The selected school session is unavailable.");
     const curriculum = curriculumForGrade(data.grade);
+    if (!curriculum) throw new Error("AI curriculum is unavailable for the selected class.");
     const generated = generateAiTimetable(curriculum, {
       sessionStart: session.data.starts_on,
       sessionEnd: session.data.ends_on,
@@ -195,7 +196,7 @@ export const saveAiTimetable = createServerFn({ method: "POST" })
 
 export const saveAiProgrammeProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         country: z.string().trim().min(2).max(80),
@@ -234,7 +235,7 @@ export const saveAiProgrammeProfile = createServerFn({ method: "POST" })
 
 export const saveAiReadinessCheck = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         itemKey: z.enum(readinessKeys),
@@ -263,7 +264,7 @@ export const saveAiReadinessCheck = createServerFn({ method: "POST" })
 
 export const saveAiConsent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         consentType: z.enum(["school_policy", "family_communication", "tool_data_review"]),
@@ -294,7 +295,7 @@ export const saveAiConsent = createServerFn({ method: "POST" })
 
 export const saveAiToolSafetyReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         toolName: z.string().trim().min(2).max(160),
@@ -330,7 +331,7 @@ export const saveAiToolSafetyReview = createServerFn({ method: "POST" })
 
 export const saveAiTrainingRecord = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         moduleKey: z.enum(trainingKeys),
@@ -361,7 +362,7 @@ export const saveAiTrainingRecord = createServerFn({ method: "POST" })
 
 export const recordAiDeliveryEvidence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         grade: z.enum(["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]),
@@ -390,7 +391,7 @@ export const recordAiDeliveryEvidence = createServerFn({ method: "POST" })
 
 export const recordAiPortfolioAssessment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         studentReference: z.string().trim().min(1).max(120),

@@ -39,7 +39,7 @@ function toBase64(bytes: Uint8Array): string {
 
 export const exportYearPdf = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => yearInput.parse(i))
+  .validator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;
@@ -155,7 +155,7 @@ export const exportYearPdf = createServerFn({ method: "POST" })
 
 export const exportYearDocx = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => yearInput.parse(i))
+  .validator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;

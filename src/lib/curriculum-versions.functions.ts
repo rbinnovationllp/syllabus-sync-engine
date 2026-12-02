@@ -12,7 +12,7 @@ const listInput = z.object({
 
 export const listCurriculumVersions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => listInput.parse(i))
+  .validator((i: unknown) => listInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     let q = context.supabase
@@ -35,7 +35,7 @@ export const listCurriculumVersions = createServerFn({ method: "POST" })
 
 export const getCurriculumVersion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { data: row, error } = await context.supabase
@@ -50,7 +50,7 @@ export const getCurriculumVersion = createServerFn({ method: "POST" })
 
 export const restoreCurriculumVersion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { userId, supabase } = context;
@@ -122,7 +122,7 @@ export const restoreCurriculumVersion = createServerFn({ method: "POST" })
 
 export const softDeleteSubjectCurriculum = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;
@@ -157,7 +157,7 @@ export const softDeleteSubjectCurriculum = createServerFn({ method: "POST" })
 
 export const listRecycleBin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ year_id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ year_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { data: rows, error } = await context.supabase
@@ -179,7 +179,7 @@ export const listRecycleBin = createServerFn({ method: "POST" })
 
 export const restoreSubjectCurriculum = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;

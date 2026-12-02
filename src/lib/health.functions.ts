@@ -87,7 +87,7 @@ export const getLiveHealth = createServerFn({ method: "GET" })
 // Recent snapshots (history)
 export const listHealthSnapshots = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ hours: z.number().int().min(1).max(168).default(24) }).parse(d ?? {}))
+  .validator((d: unknown) => z.object({ hours: z.number().int().min(1).max(168).default(24) }).parse(d ?? {}))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

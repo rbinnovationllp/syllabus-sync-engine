@@ -274,7 +274,13 @@ function AuthPage() {
                       onChange={(e) => setPassword(e.target.value)}
                     />
                   </div>
-                  <AcquisitionSourceFields value={acquisition} onChange={setAcquisition} />
+                  <AcquisitionSourceFields value={acquisition} onChange={(next) => setAcquisition({
+                    acquisition_source: next.acquisition_source,
+                    acquisition_detail: next.acquisition_detail ?? "",
+                    partner_name: next.partner_name ?? "",
+                    partner_referral_code: next.partner_referral_code ?? "",
+                    other_source: next.other_source ?? "",
+                  })} />
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create account
                   </Button>

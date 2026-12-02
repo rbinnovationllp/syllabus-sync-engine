@@ -96,7 +96,7 @@ async function loadBaseContext(supabase: any, yearId: string, grade: string, sub
 
 export const openProposalDraft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         year_id: z.string().uuid(),
@@ -165,7 +165,7 @@ export const openProposalDraft = createServerFn({ method: "POST" })
 
 export const saveProposalDraft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         proposal_id: z.string().uuid(),
@@ -205,7 +205,7 @@ export const saveProposalDraft = createServerFn({ method: "POST" })
 
 export const submitProposalForReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ proposal_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ proposal_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;
@@ -338,7 +338,7 @@ const ACK_PHRASE = "I accept the noted faults and request the amended version";
 
 export const acknowledgeAndProceed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         proposal_id: z.string().uuid(),
@@ -379,7 +379,7 @@ export const acknowledgeAndProceed = createServerFn({ method: "POST" })
 
 export const getProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ proposal_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ proposal_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase } = context;
@@ -410,7 +410,7 @@ export const listMyProposals = createServerFn({ method: "GET" })
 
 export const listProposalsForReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ status: z.string().optional() }).parse(d ?? {}))
+  .validator((d: unknown) => z.object({ status: z.string().optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase } = context;
@@ -427,7 +427,7 @@ export const listProposalsForReview = createServerFn({ method: "POST" })
 
 export const rejectProposalPostHoc = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({ proposal_id: z.string().uuid(), reason: z.string().trim().min(10).max(1000) })
       .parse(d),

@@ -174,7 +174,7 @@ const yearInput = z.object({ year_id: z.string().uuid() });
 
 export const generateAnnualCalendar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => yearInput.parse(i))
+  .validator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { userId, supabase } = context;
@@ -309,7 +309,7 @@ const subjectInput = z.object({
 
 export const generateSubjectCurriculum = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => subjectInput.parse(i))
+  .validator((i: unknown) => subjectInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { userId, supabase } = context;
@@ -531,7 +531,7 @@ const recalcInput = z.object({
 
 export const recalculateSchedule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => recalcInput.parse(i))
+  .validator((i: unknown) => recalcInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { userId, supabase } = context;
@@ -644,7 +644,7 @@ Output a revised month-by-month plan covering ${ctx.year.start_date} → ${ctx.y
 // ---------- Read fns ----------
 export const getYearArtifacts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => yearInput.parse(i))
+  .validator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId } = context;
@@ -671,7 +671,7 @@ export const getYearArtifacts = createServerFn({ method: "POST" })
 
 export const listAiRunsForYear = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => yearInput.parse(i))
+  .validator((i: unknown) => yearInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase } = context;

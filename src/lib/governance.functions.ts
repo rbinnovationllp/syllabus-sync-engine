@@ -16,7 +16,7 @@ const activityInput = z.object({
   user_name: z.string().max(160).optional().nullable(),
   user_role: z.string().max(80).optional().nullable(),
   school_name: z.string().max(200).optional().nullable(),
-  metadata: z.record(z.any()).optional().default({}),
+  metadata: z.record(z.string(), z.any()).optional().default({}),
 });
 
 const confirmationInput = z.object({
@@ -58,7 +58,7 @@ async function insertAudit(row: Record<string, any>) {
 }
 
 export const recordPlatformActivity = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => activityInput.parse(i))
+  .validator((i: unknown) => activityInput.parse(i))
   .handler(async ({ data }) => {
     await insertAudit({
       user_id: data.user_id ?? null,
@@ -75,7 +75,7 @@ export const recordPlatformActivity = createServerFn({ method: "POST" })
 
 export const recordAuthenticatedActivity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => activityInput.omit({ user_id: true }).parse(i))
+  .validator((i: unknown) => activityInput.omit({ user_id: true }).parse(i))
   .handler(async ({ data, context }) => {
     const org = await getPrimaryOrg(context.supabase, context.userId);
     await insertAudit({
@@ -94,7 +94,7 @@ export const recordAuthenticatedActivity = createServerFn({ method: "POST" })
 
 export const recordReviewConfirmation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => confirmationInput.parse(i))
+  .validator((i: unknown) => confirmationInput.parse(i))
   .handler(async ({ data, context }) => {
     const org = await getPrimaryOrg(context.supabase, context.userId);
     const admin = await adminClient();
@@ -149,7 +149,7 @@ async function assertAuditViewer(context: { supabase: any; userId: string }) {
 
 export const listPlatformAuditLogs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => listInput.parse(i ?? {}))
+  .validator((i: unknown) => listInput.parse(i ?? {}))
   .handler(async ({ data, context }) => {
     const viewer = await assertAuditViewer(context);
     const admin = await adminClient();
@@ -164,5 +164,13 @@ export const listPlatformAuditLogs = createServerFn({ method: "POST" })
 
     const { data: rows, error } = await query;
     if (error) throw new Error(error.message);
-    return { rows: rows ?? [], scope: viewer.scope };
+    return {
+      rows: (rows ?? []).map((row) => ({
+        ...row,
+        ip_address: typeof row.ip_address === "string"
+          ? row.ip_address
+          : null,
+      })),
+      scope: viewer.scope,
+    };
   });

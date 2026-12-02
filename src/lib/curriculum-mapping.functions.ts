@@ -347,7 +347,7 @@ function mapChapter(chapter: ChapterInput, refs: Reference[]) {
 
 export const generateCurriculumMapping = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => chapterInputSchema.parse(input))
+  .validator((input: unknown) => chapterInputSchema.parse(input))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -454,7 +454,7 @@ export const getCurriculumMappingWorkspace = createServerFn({ method: "GET" })
     const me = await loadMembership(context.supabase, context.userId);
     const { data: years } = await supabaseAdmin
       .from("academic_years")
-      .select("id, name, start_date, end_date, schools(board)")
+      .select("id, label, start_date, end_date, schools(board)")
       .eq("org_id", me.org_id)
       .order("start_date", { ascending: false })
       .limit(10);
@@ -475,7 +475,7 @@ export const getCurriculumMappingWorkspace = createServerFn({ method: "GET" })
 
 export const approveCurriculumMappingRun = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => acceptSchema.parse(input))
+  .validator((input: unknown) => acceptSchema.parse(input))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -500,7 +500,7 @@ export const approveCurriculumMappingRun = createServerFn({ method: "POST" })
 
 export const submitUniqueChapterInformation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => uniqueInfoSchema.parse(input))
+  .validator((input: unknown) => uniqueInfoSchema.parse(input))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     if (!data.rights_confirmation) {

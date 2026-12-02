@@ -190,7 +190,7 @@ const pilotProgramSchema = z.object({
 
 export const createPilotProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => pilotProgramSchema.parse(input))
+  .validator((input: unknown) => pilotProgramSchema.parse(input))
   .handler(async ({ context, data }) => {
     await assertCompanySuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -289,7 +289,7 @@ const benefitRequestSchema = z.object({
 
 export const submitPilotBenefitRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => benefitRequestSchema.parse(input))
+  .validator((input: unknown) => benefitRequestSchema.parse(input))
   .handler(async ({ context, data }) => {
     const me = await loadMyOrg(context.supabase, context.userId);
     if (!isSchoolAdmin(me.role)) throw new Error("Only School Super Admin or school admin can submit a pilot benefit request.");
@@ -359,7 +359,7 @@ const reviewSchema = z.object({
 
 export const reviewPilotBenefitRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => reviewSchema.parse(input))
+  .validator((input: unknown) => reviewSchema.parse(input))
   .handler(async ({ context, data }) => {
     await assertCompanySuperAdmin(context);
     const expectedSecret = process.env.COMPANY_ADMIN_SECRET_CODE;
@@ -402,6 +402,9 @@ export const reviewPilotBenefitRequest = createServerFn({ method: "POST" })
     if (request.status === "approved" || request.status === "processed") return { ok: true, status: request.status };
     const adjustedMinor = toMinor(data.company_adjusted_deductions);
     if (adjustedMinor > 0 && !data.company_adjustment_reason) throw new Error("Adjustment reason is required when extra deductions are added.");
+    if (request.request_type !== "refund" && request.request_type !== "credit") {
+      throw new Error("Invalid pilot benefit request type.");
+    }
     const calculation = buildCalculation(request.pilot_programs, request.request_type, adjustedMinor);
     const approvedAmountMinor = calculation.eligibleAmountMinor;
     if (approvedAmountMinor <= 0) throw new Error("Approved amount must be greater than zero.");
@@ -528,7 +531,7 @@ const creditAdjustmentSchema = z.object({
 
 export const applyPilotCreditAdjustment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => creditAdjustmentSchema.parse(input))
+  .validator((input: unknown) => creditAdjustmentSchema.parse(input))
   .handler(async ({ context, data }) => {
     await assertCompanySuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -336,7 +336,7 @@ function PremiumPage() {
                       <Button variant="outline" onClick={() => showReceipt(s.id)}>
                         View payment receipt
                       </Button>
-                      {data.onlinePaymentsAvailable &&
+                      {data?.onlinePaymentsAvailable &&
                         s.status === "active" &&
                         Date.parse(s.renews_at) > Date.now() && (
                           <Button

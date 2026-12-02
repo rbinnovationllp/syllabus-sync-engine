@@ -25,7 +25,7 @@ export const getAiSchool = createServerFn({ method: "GET" })
 
 export const setupAiSchool = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         name: z.string().trim().min(2).max(160),

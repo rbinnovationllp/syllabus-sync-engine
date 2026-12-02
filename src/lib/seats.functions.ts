@@ -49,7 +49,7 @@ export const listMyOrg = createServerFn({ method: "GET" })
 
 export const inviteSeatMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => inviteSchema.parse(input))
+  .validator((input: unknown) => inviteSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     // verify caller is admin/owner of org
@@ -78,7 +78,7 @@ export const inviteSeatMember = createServerFn({ method: "POST" })
 
 export const revokeInvitation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => revokeSchema.parse(input))
+  .validator((input: unknown) => revokeSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: inv } = await supabase
@@ -106,7 +106,7 @@ export const revokeInvitation = createServerFn({ method: "POST" })
 
 export const removeSeatMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => removeMemberSchema.parse(input))
+  .validator((input: unknown) => removeMemberSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     if (data.user_id === userId) throw new Error("You cannot remove yourself");
@@ -132,7 +132,7 @@ const acceptSchema = z.object({ token: z.string().min(8).max(128) });
 
 export const acceptInvitation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => acceptSchema.parse(input))
+  .validator((input: unknown) => acceptSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { userId, claims } = context;
     const email = (claims?.email as string | undefined)?.toLowerCase();
@@ -186,7 +186,7 @@ export const acceptInvitation = createServerFn({ method: "POST" })
   });
 
 export const previewInvitation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => acceptSchema.parse(input))
+  .validator((input: unknown) => acceptSchema.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: invite } = await supabaseAdmin

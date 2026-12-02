@@ -309,7 +309,7 @@ const progressSchema = z.object({
 
 export const recordTeachingProgress = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => progressSchema.parse(input))
+  .validator((input: unknown) => progressSchema.parse(input))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId, claims } = context;
@@ -392,12 +392,12 @@ export const recordTeachingProgress = createServerFn({ method: "POST" })
     await supabaseAdmin.from("platform_audit_logs").insert({
       org_id: me.org_id,
       user_id: userId,
-      user_email: (claims?.email as string | undefined) ?? null,
+      user_name: (claims?.email as string | undefined) ?? null,
       user_role: me.role,
       action: "teaching_progress_recorded",
-      target_type: "teaching_progress_logs",
-      target_id: row.id,
-      details: {
+      entity_type: "teaching_progress_logs",
+      entity_id: row.id,
+      metadata: {
         grade: data.grade,
         subject: data.subject,
         actual_date: data.actual_date,
@@ -439,12 +439,12 @@ export const getAcademicExecutionDashboard = createServerFn({ method: "GET" })
     const [assignmentsRes, logsRes] = await Promise.all([
       supabase
         .from("teacher_assignments")
-        .select("*, profiles:teacher_user_id(email, display_name)")
+        .select("*")
         .eq("org_id", me.org_id)
         .eq("academic_year_id", year.id),
       supabase
         .from("teaching_progress_logs")
-        .select("*, profiles:teacher_user_id(email, display_name)")
+        .select("*")
         .eq("org_id", me.org_id)
         .eq("academic_year_id", year.id)
         .is("deleted_at", null)
@@ -460,7 +460,7 @@ export const getAcademicExecutionDashboard = createServerFn({ method: "GET" })
     for (const a of assignments) {
       grouped.set(keyFor(a), {
         teacher_user_id: a.teacher_user_id,
-        teacher: a.profiles?.display_name || a.profiles?.email || "Teacher",
+        teacher: "Teacher",
         grade: a.grade,
         section: a.section,
         subject: a.subject,
@@ -476,7 +476,7 @@ export const getAcademicExecutionDashboard = createServerFn({ method: "GET" })
       const key = keyFor(log);
       const row = grouped.get(key) ?? {
         teacher_user_id: log.teacher_user_id,
-        teacher: log.profiles?.display_name || log.profiles?.email || "Teacher",
+        teacher: "Teacher",
         grade: log.grade,
         section: log.section,
         subject: log.subject,
@@ -632,14 +632,19 @@ export const getSchoolGovernance = createServerFn({ method: "GET" })
       declaration: decl.data,
       members: members.data ?? [],
       permissions: permissions.data ?? [],
-      sessions: sessions.data ?? [],
+      sessions: (sessions.data ?? []).map((session) => ({
+        ...session,
+        ip_address: typeof session.ip_address === "string"
+          ? session.ip_address
+          : null,
+      })),
       recycle_bin: recycle.data ?? [],
     };
   });
 
 export const declareSchoolSuperAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => declarationSchema.parse(input))
+  .validator((input: unknown) => declarationSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId, claims } = context;
     const me = await loadMyOrg(supabase, userId);
@@ -672,12 +677,12 @@ export const declareSchoolSuperAdmin = createServerFn({ method: "POST" })
     await supabaseAdmin.from("platform_audit_logs").insert({
       org_id: me.org_id,
       user_id: userId,
-      user_email: (claims?.email as string | undefined) ?? null,
+      user_name: (claims?.email as string | undefined) ?? null,
       user_role: me.role,
       action: "school_super_admin_declared",
-      target_type: "school_super_admin_declarations",
-      target_id: row.id,
-      details: { email: data.email, designation: data.designation },
+      entity_type: "school_super_admin_declarations",
+      entity_id: row.id,
+      metadata: { email: data.email, designation: data.designation },
     });
 
     return row;

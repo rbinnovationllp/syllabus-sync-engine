@@ -213,7 +213,7 @@ export const getAiEducationPremium = createServerFn({ method: "GET" })
 
 export const startAiEducationPremiumTrial = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -238,7 +238,7 @@ export const startAiEducationPremiumTrial = createServerFn({ method: "POST" })
   });
 export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -404,7 +404,7 @@ export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
 
 export const resetAiEducationPremiumCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ packageCode, billingInterval: z.enum(["monthly", "annual"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -422,7 +422,7 @@ export const resetAiEducationPremiumCheckout = createServerFn({ method: "POST" }
 
 export const confirmAiEducationPremiumPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         subscriptionId: z.string().uuid(),
@@ -457,7 +457,7 @@ export const confirmAiEducationPremiumPayment = createServerFn({ method: "POST" 
 
 export const cancelAiEducationPremium = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ subscriptionId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ subscriptionId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     assertOnlinePaymentsAvailable();
     const { orgId } = await school(context, true);
@@ -481,7 +481,7 @@ export const cancelAiEducationPremium = createServerFn({ method: "POST" })
 
 export const getAiEducationPremiumReceipt = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ subscriptionId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ subscriptionId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context, true);
     const db: any = context.supabase;
@@ -545,7 +545,7 @@ const annualTeachingRequest = z
 
 export const generateAiEducationPremiumAnnualPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => annualTeachingRequest.parse(input))
+  .validator((input: unknown) => annualTeachingRequest.parse(input))
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context);
     const admin = await adminClient();
@@ -564,7 +564,7 @@ export const generateAiEducationPremiumAnnualPlan = createServerFn({ method: "PO
   });
 export const generateAiEducationPremiumTeachingPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => teachingRequest.parse(input))
+  .validator((input: unknown) => teachingRequest.parse(input))
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context);
     const admin = await adminClient();
@@ -589,7 +589,7 @@ export const generateAiEducationPremiumTeachingPlan = createServerFn({ method: "
 
 export const listAiEducationPremiumSavedPlans = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ grade }).parse(input))
+  .validator((input: unknown) => z.object({ grade }).parse(input))
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context);
     const db: any = context.supabase;
@@ -606,7 +606,7 @@ export const listAiEducationPremiumSavedPlans = createServerFn({ method: "GET" }
 
 export const assignAiEducationPremiumTeacher = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ userId: z.string().uuid(), grade, active: z.boolean() }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -646,7 +646,7 @@ export const getAiEducationPremiumAdminCatalog = createServerFn({ method: "GET" 
   });
 export const saveAiEducationPremiumPackage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         code: packageCode,
@@ -667,8 +667,8 @@ export const saveAiEducationPremiumPackage = createServerFn({ method: "POST" })
         gst_inclusive: z.boolean(),
         effective_from: z.string().datetime().nullable(),
         effective_to: z.string().datetime().nullable(),
-        promotional_price: z.record(z.unknown()),
-        discount_rules: z.record(z.unknown()),
+        promotional_price: z.record(z.string(), z.unknown()),
+        discount_rules: z.record(z.string(), z.unknown()),
       })
       .refine((v) => v.currency !== "inr" || v.gst_inclusive, "Indian prices must be GST-inclusive")
       .refine(

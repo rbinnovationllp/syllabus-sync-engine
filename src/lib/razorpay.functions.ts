@@ -64,7 +64,7 @@ function getSupabaseAdmin() {
 
 export const createRazorpaySubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { priceId: string }) => {
+  .validator((data: { priceId: string }) => {
     if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
     return data;
   })

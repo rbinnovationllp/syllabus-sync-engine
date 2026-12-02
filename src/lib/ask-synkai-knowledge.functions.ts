@@ -101,7 +101,7 @@ Ask SynkAI support escalation policy:
 - Escalated questions should become support tickets so the Company Super Admin team can review whether the knowledge base needs an update.
 `;
 
-  return [
+  return ([
     {
       source_key: "project-status",
       title: "Living Project Status",
@@ -142,7 +142,7 @@ Ask SynkAI support escalation policy:
       critical: false,
       validation_status: "validated",
     },
-  ].map(validateSource);
+  ] satisfies KnowledgeSource[]).map(validateSource);
 }
 
 export async function getApprovedAskSynkaiKnowledge() {
@@ -278,7 +278,7 @@ export const listAskSynkaiKnowledgeBase = createServerFn({ method: "GET" })
 
 export const approveAskSynkaiKnowledgeSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ context, data }) => {
     const authContext = context as any;
     await assertCompanySuperAdmin(authContext);

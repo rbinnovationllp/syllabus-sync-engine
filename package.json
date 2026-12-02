@@ -10,8 +10,8 @@
         "build:dev": "vite build --mode development",
         "preview": "vite preview",
         "lint": "eslint .",
-    "qa:migrations:plan": "node scripts/rehearse-qa-migrations.mjs",
-    "qa:migrations:apply": "node scripts/rehearse-qa-migrations.mjs --apply",
+        "qa:migrations:plan": "node scripts/rehearse-qa-migrations.mjs",
+        "qa:migrations:apply": "node scripts/rehearse-qa-migrations.mjs --apply",
         "format": "prettier --write .",
         "start": "node hostinger-server.mjs",
         "start:qa": "node scripts/assert-qa-supabase-target.mjs && node scripts/start-qa-server.mjs",
@@ -58,7 +58,7 @@
         "@tailwindcss/vite": "^4.2.1",
         "@tanstack/react-query": "^5.83.0",
         "@tanstack/react-router": "^1.168.25",
-        "@tanstack/react-start": "^1.167.50",
+        "@tanstack/react-start": "1.170.0",
         "@tanstack/router-plugin": "^1.167.28",
         "ai": "^6.0.204",
         "class-variance-authority": "^0.7.1",
@@ -84,7 +84,7 @@
         "tw-animate-css": "^1.3.4",
         "vaul": "^1.1.2",
         "vite-tsconfig-paths": "^6.0.2",
-        "zod": "^3.24.2"
+        "zod": "4.6.7"
     },
     "devDependencies": {
         "@electric-sql/pglite": "^0.5.8",
@@ -106,6 +106,6 @@
         "prettier": "^3.7.3",
         "typescript": "^5.8.3",
         "typescript-eslint": "^8.56.1",
-        "vite": "^7.3.1"
+        "vite": "8.4.1"
     }
 }

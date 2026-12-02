@@ -41,7 +41,7 @@ export async function createPaymentReceiptPdf(receipt: PaymentReceipt) {
 }
 
 export async function downloadPaymentReceiptPdf(receipt: PaymentReceipt) {
-  const blob = new Blob([await createPaymentReceiptPdf(receipt)], { type: "application/pdf" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
+  const blob = new Blob([new Uint8Array(await createPaymentReceiptPdf(receipt))], { type: "application/pdf" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
   anchor.href = url; anchor.download = `syllabus-synk-payment-receipt-${receipt.payment.provider_payment_id}.pdf`; document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
 }
 

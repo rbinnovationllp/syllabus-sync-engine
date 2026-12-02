@@ -9,7 +9,7 @@ import { attributionLabelForSource } from "@/lib/acquisition";
 
 export const submitOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => fullOnboardingSchema.parse(input))
+  .validator((input: unknown) => fullOnboardingSchema.parse(input))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     const { supabase, userId, claims } = context;
@@ -234,7 +234,7 @@ export const listMyAcademicYears = createServerFn({ method: "GET" })
 
 export const getYearResults = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ academic_year_id: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {

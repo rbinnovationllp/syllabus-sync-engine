@@ -96,7 +96,7 @@ function ResetPasswordPage() {
   }
 
   async function resendReset() {
-    navigate({ to: "/auth", search: { invite: undefined } });
+    navigate({ to: "/auth", search: { invite: undefined, redirect: undefined } });
   }
 
   return (

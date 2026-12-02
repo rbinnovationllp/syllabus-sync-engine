@@ -17,7 +17,6 @@ export default defineConfig({
     tanstackStart({
       start: { entry: "start" },
       server: { entry: "server" },
-      nitro: { preset: "node-server" },
     }),
     react(),
   ],

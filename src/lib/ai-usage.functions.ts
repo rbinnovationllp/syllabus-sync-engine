@@ -23,7 +23,7 @@ const filterSchema = z.object({
 
 export const getAiUsageReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => filterSchema.parse(d ?? {}))
+  .validator((d: unknown) => filterSchema.parse(d ?? {}))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

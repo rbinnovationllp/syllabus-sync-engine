@@ -307,7 +307,7 @@ function SchoolStoragePage() {
                 </p>
                 {(storage.data?.sessions ?? []).length ? (
                   <div className="space-y-2">
-                    {storage.data.sessions.map((session: any) => {
+                    {(storage.data?.sessions ?? []).map((session: any) => {
                       const ended = session.end_date ? new Date(session.end_date) < new Date() : false;
                       const archived = session.status === "archived";
                       return (

@@ -177,7 +177,7 @@ function recoveryRecommendations(input: z.infer<typeof simulationInput>, baseCom
 
 export const simulateAcademicScenario = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => simulationInput.parse(i))
+  .validator((i: unknown) => simulationInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
@@ -325,7 +325,7 @@ export const getStudentLearningIntelligence = createServerFn({ method: "GET" })
 
 export const generateParentCommunication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => parentDraftInput.parse(i))
+  .validator((i: unknown) => parentDraftInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "parent_hub");

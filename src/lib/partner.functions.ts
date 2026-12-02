@@ -25,7 +25,7 @@ export const getMyPartner = createServerFn({ method: "GET" })
 
 export const becomePartner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: {
+  .validator((data: {
     displayName: string;
     payoutEmail?: string;
     acceptTerms: boolean;

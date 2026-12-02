@@ -41,7 +41,7 @@ async function resolveOrCreateCustomer(
 
 export const createCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { priceId: string; returnUrl: string; environment: StripeEnv }) => {
+  .validator((data: { priceId: string; returnUrl: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
     if (!["sandbox", "live"].includes(data.environment))
       throw new Error("Invalid payment environment");
@@ -121,7 +121,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
 
 export const createPortalSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { returnUrl?: string; environment: StripeEnv }) => data)
+  .validator((data: { returnUrl?: string; environment: StripeEnv }) => data)
   .handler(async ({ data, context }): Promise<PortalResult> => {
     const { supabase, userId } = context;
     const { data: sub, error: subError } = await supabase
@@ -177,7 +177,7 @@ export const createPortalSession = createServerFn({ method: "POST" })
 export const getMyBillingReceipts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const result = await (context.supabase as any)
+    const result = await context.supabase
       .from("billing_receipts")
       .select(
         "id,provider,provider_payment_id,price_id,currency,taxable_amount_minor,gst_amount_minor,total_amount_minor,created_at",

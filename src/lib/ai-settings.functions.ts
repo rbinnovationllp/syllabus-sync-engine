@@ -8,7 +8,7 @@ const orgInput = z.object({ org_id: z.string().uuid() });
 /** Read the active model + escalation flag for an org. Returns defaults if no row exists. */
 export const getOrgAiSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => orgInput.parse(i))
+  .validator((i: unknown) => orgInput.parse(i))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: row } = await supabase
@@ -33,7 +33,7 @@ const updateInput = z.object({
 
 export const updateOrgAiSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => updateInput.parse(i))
+  .validator((i: unknown) => updateInput.parse(i))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     if (!isAllowedModel(data.active_model)) {

@@ -18,7 +18,7 @@ const draftInput = z.object({
   prompt: z.string().min(3).max(4000),
   grade: z.string().max(40).optional().nullable(),
   subject: z.string().max(120).optional().nullable(),
-  params: z.record(z.any()).optional().default({}),
+  params: z.record(z.string(), z.any()).optional().default({}),
   save: z.boolean().optional().default(false),
 });
 
@@ -31,7 +31,7 @@ const saveInput = z.object({
   content: z.string().min(1).max(120000),
   grade: z.string().max(40).optional().nullable(),
   subject: z.string().max(120).optional().nullable(),
-  params: z.record(z.any()).optional().default({}),
+  params: z.record(z.string(), z.any()).optional().default({}),
 });
 
 const listInput = z.object({
@@ -410,7 +410,7 @@ export const getV2PrincipalDashboard = createServerFn({ method: "GET" })
 
 export const listV2Outputs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => listInput.parse(i ?? {}))
+  .validator((i: unknown) => listInput.parse(i ?? {}))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
@@ -431,7 +431,7 @@ export const listV2Outputs = createServerFn({ method: "GET" })
 
 export const generateV2Draft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => draftInput.parse(i))
+  .validator((i: unknown) => draftInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");
@@ -467,7 +467,7 @@ export const generateV2Draft = createServerFn({ method: "POST" })
 
 export const saveV2Output = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => saveInput.parse(i))
+  .validator((i: unknown) => saveInput.parse(i))
   .handler(async ({ data, context }) => {
     assertRegularPlanningAvailable();
     await requireOrgFeature(context.supabase, context.userId, "v2_ai");

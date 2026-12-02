@@ -9,60 +9,49 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PartnersRouteImport } from './routes/partners'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AiLeadershipSuiteRouteImport } from './routes/ai-leadership-suite'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedTesterAccessRouteImport } from './routes/_authenticated/tester-access'
-import { Route as AuthenticatedSeatsRouteImport } from './routes/_authenticated/seats'
-import { Route as AuthenticatedSchoolStorageRouteImport } from './routes/_authenticated/school-storage'
-import { Route as AuthenticatedSchoolGovernanceRouteImport } from './routes/_authenticated/school-governance'
-import { Route as AuthenticatedSchoolCrmRouteImport } from './routes/_authenticated/school-crm'
-import { Route as AuthenticatedPricingRouteImport } from './routes/_authenticated/pricing'
-import { Route as AuthenticatedPartnerRouteImport } from './routes/_authenticated/partner'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCurriculumMappingRouteImport } from './routes/_authenticated/curriculum-mapping'
-import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
-import { Route as AuthenticatedCompanyCrmRouteImport } from './routes/_authenticated/company-crm'
-import { Route as AuthenticatedAuditTrailRouteImport } from './routes/_authenticated/audit-trail'
-import { Route as AuthenticatedAiProgrammeRouteImport } from './routes/_authenticated/ai-programme'
-import { Route as AuthenticatedAiEducationPremiumRouteImport } from './routes/_authenticated/ai-education-premium'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AiLeadershipSuiteRouteImport } from './routes/ai-leadership-suite'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PartnersRouteImport } from './routes/partners'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedV2TeacherIntelligenceRouteImport } from './routes/_authenticated/v2.teacher-intelligence'
-import { Route as AuthenticatedV2StudentIntelligenceRouteImport } from './routes/_authenticated/v2.student-intelligence'
-import { Route as AuthenticatedSuperAdminHealthRouteImport } from './routes/_authenticated/super-admin.health'
-import { Route as AuthenticatedSchoolProfileRouteImport } from './routes/_authenticated/school.profile'
-import { Route as AuthenticatedAccountUsageRouteImport } from './routes/_authenticated/account.usage'
+import { Route as AuthenticatedAiEducationPremiumRouteImport } from './routes/_authenticated/ai-education-premium'
+import { Route as AuthenticatedAiProgrammeRouteImport } from './routes/_authenticated/ai-programme'
+import { Route as AuthenticatedAuditTrailRouteImport } from './routes/_authenticated/audit-trail'
+import { Route as AuthenticatedCompanyCrmRouteImport } from './routes/_authenticated/company-crm'
+import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
+import { Route as AuthenticatedCurriculumMappingRouteImport } from './routes/_authenticated/curriculum-mapping'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedPartnerRouteImport } from './routes/_authenticated/partner'
+import { Route as AuthenticatedPricingRouteImport } from './routes/_authenticated/pricing'
+import { Route as AuthenticatedSchoolCrmRouteImport } from './routes/_authenticated/school-crm'
+import { Route as AuthenticatedSchoolGovernanceRouteImport } from './routes/_authenticated/school-governance'
+import { Route as AuthenticatedSchoolStorageRouteImport } from './routes/_authenticated/school-storage'
+import { Route as AuthenticatedSeatsRouteImport } from './routes/_authenticated/seats'
+import { Route as AuthenticatedTesterAccessRouteImport } from './routes/_authenticated/tester-access'
 import { Route as AuthenticatedAccountAiCostRouteImport } from './routes/_authenticated/account.ai-cost'
-import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay/webhook'
-import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
-import { Route as ApiPublicCronNotificationsTickRouteImport } from './routes/api/public/cron/notifications-tick'
-import { Route as ApiPublicCronHealthCheckRouteImport } from './routes/api/public/cron/health-check'
+import { Route as AuthenticatedAccountUsageRouteImport } from './routes/_authenticated/account.usage'
+import { Route as AuthenticatedSchoolProfileRouteImport } from './routes/_authenticated/school.profile'
+import { Route as AuthenticatedSuperAdminHealthRouteImport } from './routes/_authenticated/super-admin.health'
+import { Route as AuthenticatedV2StudentIntelligenceRouteImport } from './routes/_authenticated/v2.student-intelligence'
+import { Route as AuthenticatedV2TeacherIntelligenceRouteImport } from './routes/_authenticated/v2.teacher-intelligence'
 import { Route as AuthenticatedCrmAccountsIdRouteImport } from './routes/_authenticated/crm.accounts.$id'
+import { Route as ApiPublicCronHealthCheckRouteImport } from './routes/api/public/cron/health-check'
+import { Route as ApiPublicCronNotificationsTickRouteImport } from './routes/api/public/cron/notifications-tick'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay/webhook'
 
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PartnersRoute = PartnersRouteImport.update({
-  id: '/partners',
-  path: '/partners',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiLeadershipSuiteRoute = AiLeadershipSuiteRouteImport.update({
@@ -70,67 +59,56 @@ const AiLeadershipSuiteRoute = AiLeadershipSuiteRouteImport.update({
   path: '/ai-leadership-suite',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const PartnersRoute = PartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedTesterAccessRoute =
-  AuthenticatedTesterAccessRouteImport.update({
-    id: '/tester-access',
-    path: '/tester-access',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAiEducationPremiumRoute =
+  AuthenticatedAiEducationPremiumRouteImport.update({
+    id: '/ai-education-premium',
+    path: '/ai-education-premium',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedSeatsRoute = AuthenticatedSeatsRouteImport.update({
-  id: '/seats',
-  path: '/seats',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSchoolStorageRoute =
-  AuthenticatedSchoolStorageRouteImport.update({
-    id: '/school-storage',
-    path: '/school-storage',
+const AuthenticatedAiProgrammeRoute =
+  AuthenticatedAiProgrammeRouteImport.update({
+    id: '/ai-programme',
+    path: '/ai-programme',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedSchoolGovernanceRoute =
-  AuthenticatedSchoolGovernanceRouteImport.update({
-    id: '/school-governance',
-    path: '/school-governance',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedSchoolCrmRoute = AuthenticatedSchoolCrmRouteImport.update({
-  id: '/school-crm',
-  path: '/school-crm',
+const AuthenticatedAuditTrailRoute = AuthenticatedAuditTrailRouteImport.update({
+  id: '/audit-trail',
+  path: '/audit-trail',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPricingRoute = AuthenticatedPricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
+const AuthenticatedCompanyCrmRoute = AuthenticatedCompanyCrmRouteImport.update({
+  id: '/company-crm',
+  path: '/company-crm',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPartnerRoute = AuthenticatedPartnerRouteImport.update({
-  id: '/partner',
-  path: '/partner',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedNotificationsRoute =
-  AuthenticatedNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCurriculumMappingRoute =
@@ -139,66 +117,58 @@ const AuthenticatedCurriculumMappingRoute =
     path: '/curriculum-mapping',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
-  id: '/crm',
-  path: '/crm',
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedCompanyCrmRoute = AuthenticatedCompanyCrmRouteImport.update({
-  id: '/company-crm',
-  path: '/company-crm',
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAuditTrailRoute = AuthenticatedAuditTrailRouteImport.update({
-  id: '/audit-trail',
-  path: '/audit-trail',
+const AuthenticatedPartnerRoute = AuthenticatedPartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAiProgrammeRoute =
-  AuthenticatedAiProgrammeRouteImport.update({
-    id: '/ai-programme',
-    path: '/ai-programme',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAiEducationPremiumRoute =
-  AuthenticatedAiEducationPremiumRouteImport.update({
-    id: '/ai-education-premium',
-    path: '/ai-education-premium',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthenticatedPricingRoute = AuthenticatedPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedV2TeacherIntelligenceRoute =
-  AuthenticatedV2TeacherIntelligenceRouteImport.update({
-    id: '/v2/teacher-intelligence',
-    path: '/v2/teacher-intelligence',
+const AuthenticatedSchoolCrmRoute = AuthenticatedSchoolCrmRouteImport.update({
+  id: '/school-crm',
+  path: '/school-crm',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSchoolGovernanceRoute =
+  AuthenticatedSchoolGovernanceRouteImport.update({
+    id: '/school-governance',
+    path: '/school-governance',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedV2StudentIntelligenceRoute =
-  AuthenticatedV2StudentIntelligenceRouteImport.update({
-    id: '/v2/student-intelligence',
-    path: '/v2/student-intelligence',
+const AuthenticatedSchoolStorageRoute =
+  AuthenticatedSchoolStorageRouteImport.update({
+    id: '/school-storage',
+    path: '/school-storage',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedSuperAdminHealthRoute =
-  AuthenticatedSuperAdminHealthRouteImport.update({
-    id: '/super-admin/health',
-    path: '/super-admin/health',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedSchoolProfileRoute =
-  AuthenticatedSchoolProfileRouteImport.update({
-    id: '/school/profile',
-    path: '/school/profile',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAccountUsageRoute =
-  AuthenticatedAccountUsageRouteImport.update({
-    id: '/account/usage',
-    path: '/account/usage',
+const AuthenticatedSeatsRoute = AuthenticatedSeatsRouteImport.update({
+  id: '/seats',
+  path: '/seats',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTesterAccessRoute =
+  AuthenticatedTesterAccessRouteImport.update({
+    id: '/tester-access',
+    path: '/tester-access',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAccountAiCostRoute =
@@ -207,16 +177,46 @@ const AuthenticatedAccountAiCostRoute =
     path: '/account/ai-cost',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicRazorpayWebhookRoute =
-  ApiPublicRazorpayWebhookRouteImport.update({
-    id: '/api/public/razorpay/webhook',
-    path: '/api/public/razorpay/webhook',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedAccountUsageRoute =
+  AuthenticatedAccountUsageRouteImport.update({
+    id: '/account/usage',
+    path: '/account/usage',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicPaymentsWebhookRoute =
-  ApiPublicPaymentsWebhookRouteImport.update({
-    id: '/api/public/payments/webhook',
-    path: '/api/public/payments/webhook',
+const AuthenticatedSchoolProfileRoute =
+  AuthenticatedSchoolProfileRouteImport.update({
+    id: '/school/profile',
+    path: '/school/profile',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSuperAdminHealthRoute =
+  AuthenticatedSuperAdminHealthRouteImport.update({
+    id: '/super-admin/health',
+    path: '/super-admin/health',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedV2StudentIntelligenceRoute =
+  AuthenticatedV2StudentIntelligenceRouteImport.update({
+    id: '/v2/student-intelligence',
+    path: '/v2/student-intelligence',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedV2TeacherIntelligenceRoute =
+  AuthenticatedV2TeacherIntelligenceRouteImport.update({
+    id: '/v2/teacher-intelligence',
+    path: '/v2/teacher-intelligence',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCrmAccountsIdRoute =
+  AuthenticatedCrmAccountsIdRouteImport.update({
+    id: '/accounts/$id',
+    path: '/accounts/$id',
+    getParentRoute: () => AuthenticatedCrmRoute,
+  } as any)
+const ApiPublicCronHealthCheckRoute =
+  ApiPublicCronHealthCheckRouteImport.update({
+    id: '/api/public/cron/health-check',
+    path: '/api/public/cron/health-check',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicCronNotificationsTickRoute =
@@ -225,17 +225,17 @@ const ApiPublicCronNotificationsTickRoute =
     path: '/api/public/cron/notifications-tick',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicCronHealthCheckRoute =
-  ApiPublicCronHealthCheckRouteImport.update({
-    id: '/api/public/cron/health-check',
-    path: '/api/public/cron/health-check',
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedCrmAccountsIdRoute =
-  AuthenticatedCrmAccountsIdRouteImport.update({
-    id: '/accounts/$id',
-    path: '/accounts/$id',
-    getParentRoute: () => AuthenticatedCrmRoute,
+const ApiPublicRazorpayWebhookRoute =
+  ApiPublicRazorpayWebhookRouteImport.update({
+    id: '/api/public/razorpay/webhook',
+    path: '/api/public/razorpay/webhook',
+    getParentRoute: () => rootRouteImport,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -476,39 +476,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/partners': {
-      id: '/partners'
-      path: '/partners'
-      fullPath: '/partners'
-      preLoaderRoute: typeof PartnersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ai-leadership-suite': {
-      id: '/ai-leadership-suite'
-      path: '/ai-leadership-suite'
-      fullPath: '/ai-leadership-suite'
-      preLoaderRoute: typeof AiLeadershipSuiteRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -518,116 +490,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/ai-leadership-suite': {
+      id: '/ai-leadership-suite'
+      path: '/ai-leadership-suite'
+      fullPath: '/ai-leadership-suite'
+      preLoaderRoute: typeof AiLeadershipSuiteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/tester-access': {
-      id: '/_authenticated/tester-access'
-      path: '/tester-access'
-      fullPath: '/tester-access'
-      preLoaderRoute: typeof AuthenticatedTesterAccessRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/seats': {
-      id: '/_authenticated/seats'
-      path: '/seats'
-      fullPath: '/seats'
-      preLoaderRoute: typeof AuthenticatedSeatsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/partners': {
+      id: '/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof PartnersRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/school-storage': {
-      id: '/_authenticated/school-storage'
-      path: '/school-storage'
-      fullPath: '/school-storage'
-      preLoaderRoute: typeof AuthenticatedSchoolStorageRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/school-governance': {
-      id: '/_authenticated/school-governance'
-      path: '/school-governance'
-      fullPath: '/school-governance'
-      preLoaderRoute: typeof AuthenticatedSchoolGovernanceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/school-crm': {
-      id: '/_authenticated/school-crm'
-      path: '/school-crm'
-      fullPath: '/school-crm'
-      preLoaderRoute: typeof AuthenticatedSchoolCrmRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/pricing': {
-      id: '/_authenticated/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof AuthenticatedPricingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/partner': {
-      id: '/_authenticated/partner'
-      path: '/partner'
-      fullPath: '/partner'
-      preLoaderRoute: typeof AuthenticatedPartnerRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/notifications': {
-      id: '/_authenticated/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/curriculum-mapping': {
-      id: '/_authenticated/curriculum-mapping'
-      path: '/curriculum-mapping'
-      fullPath: '/curriculum-mapping'
-      preLoaderRoute: typeof AuthenticatedCurriculumMappingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/crm': {
-      id: '/_authenticated/crm'
-      path: '/crm'
-      fullPath: '/crm'
-      preLoaderRoute: typeof AuthenticatedCrmRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/company-crm': {
-      id: '/_authenticated/company-crm'
-      path: '/company-crm'
-      fullPath: '/company-crm'
-      preLoaderRoute: typeof AuthenticatedCompanyCrmRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/audit-trail': {
-      id: '/_authenticated/audit-trail'
-      path: '/audit-trail'
-      fullPath: '/audit-trail'
-      preLoaderRoute: typeof AuthenticatedAuditTrailRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ai-programme': {
-      id: '/_authenticated/ai-programme'
-      path: '/ai-programme'
-      fullPath: '/ai-programme'
-      preLoaderRoute: typeof AuthenticatedAiProgrammeRouteImport
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ai-education-premium': {
@@ -637,46 +539,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiEducationPremiumRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+    '/_authenticated/ai-programme': {
+      id: '/_authenticated/ai-programme'
+      path: '/ai-programme'
+      fullPath: '/ai-programme'
+      preLoaderRoute: typeof AuthenticatedAiProgrammeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/v2/teacher-intelligence': {
-      id: '/_authenticated/v2/teacher-intelligence'
-      path: '/v2/teacher-intelligence'
-      fullPath: '/v2/teacher-intelligence'
-      preLoaderRoute: typeof AuthenticatedV2TeacherIntelligenceRouteImport
+    '/_authenticated/audit-trail': {
+      id: '/_authenticated/audit-trail'
+      path: '/audit-trail'
+      fullPath: '/audit-trail'
+      preLoaderRoute: typeof AuthenticatedAuditTrailRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/v2/student-intelligence': {
-      id: '/_authenticated/v2/student-intelligence'
-      path: '/v2/student-intelligence'
-      fullPath: '/v2/student-intelligence'
-      preLoaderRoute: typeof AuthenticatedV2StudentIntelligenceRouteImport
+    '/_authenticated/company-crm': {
+      id: '/_authenticated/company-crm'
+      path: '/company-crm'
+      fullPath: '/company-crm'
+      preLoaderRoute: typeof AuthenticatedCompanyCrmRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/super-admin/health': {
-      id: '/_authenticated/super-admin/health'
-      path: '/super-admin/health'
-      fullPath: '/super-admin/health'
-      preLoaderRoute: typeof AuthenticatedSuperAdminHealthRouteImport
+    '/_authenticated/crm': {
+      id: '/_authenticated/crm'
+      path: '/crm'
+      fullPath: '/crm'
+      preLoaderRoute: typeof AuthenticatedCrmRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/school/profile': {
-      id: '/_authenticated/school/profile'
-      path: '/school/profile'
-      fullPath: '/school/profile'
-      preLoaderRoute: typeof AuthenticatedSchoolProfileRouteImport
+    '/_authenticated/curriculum-mapping': {
+      id: '/_authenticated/curriculum-mapping'
+      path: '/curriculum-mapping'
+      fullPath: '/curriculum-mapping'
+      preLoaderRoute: typeof AuthenticatedCurriculumMappingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/account/usage': {
-      id: '/_authenticated/account/usage'
-      path: '/account/usage'
-      fullPath: '/account/usage'
-      preLoaderRoute: typeof AuthenticatedAccountUsageRouteImport
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/partner': {
+      id: '/_authenticated/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof AuthenticatedPartnerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pricing': {
+      id: '/_authenticated/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof AuthenticatedPricingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/school-crm': {
+      id: '/_authenticated/school-crm'
+      path: '/school-crm'
+      fullPath: '/school-crm'
+      preLoaderRoute: typeof AuthenticatedSchoolCrmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/school-governance': {
+      id: '/_authenticated/school-governance'
+      path: '/school-governance'
+      fullPath: '/school-governance'
+      preLoaderRoute: typeof AuthenticatedSchoolGovernanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/school-storage': {
+      id: '/_authenticated/school-storage'
+      path: '/school-storage'
+      fullPath: '/school-storage'
+      preLoaderRoute: typeof AuthenticatedSchoolStorageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/seats': {
+      id: '/_authenticated/seats'
+      path: '/seats'
+      fullPath: '/seats'
+      preLoaderRoute: typeof AuthenticatedSeatsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tester-access': {
+      id: '/_authenticated/tester-access'
+      path: '/tester-access'
+      fullPath: '/tester-access'
+      preLoaderRoute: typeof AuthenticatedTesterAccessRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account/ai-cost': {
@@ -686,18 +651,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountAiCostRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/razorpay/webhook': {
-      id: '/api/public/razorpay/webhook'
-      path: '/api/public/razorpay/webhook'
-      fullPath: '/api/public/razorpay/webhook'
-      preLoaderRoute: typeof ApiPublicRazorpayWebhookRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/account/usage': {
+      id: '/_authenticated/account/usage'
+      path: '/account/usage'
+      fullPath: '/account/usage'
+      preLoaderRoute: typeof AuthenticatedAccountUsageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/payments/webhook': {
-      id: '/api/public/payments/webhook'
-      path: '/api/public/payments/webhook'
-      fullPath: '/api/public/payments/webhook'
-      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+    '/_authenticated/school/profile': {
+      id: '/_authenticated/school/profile'
+      path: '/school/profile'
+      fullPath: '/school/profile'
+      preLoaderRoute: typeof AuthenticatedSchoolProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/super-admin/health': {
+      id: '/_authenticated/super-admin/health'
+      path: '/super-admin/health'
+      fullPath: '/super-admin/health'
+      preLoaderRoute: typeof AuthenticatedSuperAdminHealthRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/v2/student-intelligence': {
+      id: '/_authenticated/v2/student-intelligence'
+      path: '/v2/student-intelligence'
+      fullPath: '/v2/student-intelligence'
+      preLoaderRoute: typeof AuthenticatedV2StudentIntelligenceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/v2/teacher-intelligence': {
+      id: '/_authenticated/v2/teacher-intelligence'
+      path: '/v2/teacher-intelligence'
+      fullPath: '/v2/teacher-intelligence'
+      preLoaderRoute: typeof AuthenticatedV2TeacherIntelligenceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/accounts/$id': {
+      id: '/_authenticated/crm/accounts/$id'
+      path: '/accounts/$id'
+      fullPath: '/crm/accounts/$id'
+      preLoaderRoute: typeof AuthenticatedCrmAccountsIdRouteImport
+      parentRoute: typeof AuthenticatedCrmRoute
+    }
+    '/api/public/cron/health-check': {
+      id: '/api/public/cron/health-check'
+      path: '/api/public/cron/health-check'
+      fullPath: '/api/public/cron/health-check'
+      preLoaderRoute: typeof ApiPublicCronHealthCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/cron/notifications-tick': {
@@ -707,19 +707,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronNotificationsTickRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/cron/health-check': {
-      id: '/api/public/cron/health-check'
-      path: '/api/public/cron/health-check'
-      fullPath: '/api/public/cron/health-check'
-      preLoaderRoute: typeof ApiPublicCronHealthCheckRouteImport
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/crm/accounts/$id': {
-      id: '/_authenticated/crm/accounts/$id'
-      path: '/accounts/$id'
-      fullPath: '/crm/accounts/$id'
-      preLoaderRoute: typeof AuthenticatedCrmAccountsIdRouteImport
-      parentRoute: typeof AuthenticatedCrmRoute
+    '/api/public/razorpay/webhook': {
+      id: '/api/public/razorpay/webhook'
+      path: '/api/public/razorpay/webhook'
+      fullPath: '/api/public/razorpay/webhook'
+      preLoaderRoute: typeof ApiPublicRazorpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }

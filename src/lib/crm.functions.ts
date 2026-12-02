@@ -80,7 +80,7 @@ const leadInputSchema = z.object({
 
 export const createCrmLead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => leadInputSchema.parse(d))
+  .validator((d: unknown) => leadInputSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -93,7 +93,7 @@ export const createCrmLead = createServerFn({ method: "POST" })
 
 export const updateCrmLeadStage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     id: z.string().uuid(),
     stage: z.enum(STAGES),
   }).parse(d))
@@ -164,7 +164,7 @@ export const listCrmAccounts = createServerFn({ method: "GET" })
 
 export const createCrmAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => accountSchema.parse(d))
+  .validator((d: unknown) => accountSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -176,7 +176,7 @@ export const createCrmAccount = createServerFn({ method: "POST" })
 
 export const getCrmAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -210,7 +210,7 @@ const contactSchema = z.object({
 });
 export const createCrmContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => contactSchema.parse(d))
+  .validator((d: unknown) => contactSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -232,7 +232,7 @@ const dealSchema = z.object({
 });
 export const createCrmDeal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => dealSchema.parse(d))
+  .validator((d: unknown) => dealSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -244,7 +244,7 @@ export const createCrmDeal = createServerFn({ method: "POST" })
 
 export const updateCrmDealStage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     id: z.string().uuid(),
     stage: z.enum(DEAL_STAGES),
     status: z.enum(["open", "won", "lost"]).optional(),
@@ -271,7 +271,7 @@ const activitySchema = z.object({
 });
 export const createCrmActivity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => activitySchema.parse(d))
+  .validator((d: unknown) => activitySchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -283,7 +283,7 @@ export const createCrmActivity = createServerFn({ method: "POST" })
 
 export const completeCrmActivity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -296,7 +296,7 @@ export const completeCrmActivity = createServerFn({ method: "POST" })
 // ============ NOTES ============
 export const addCrmNote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     parent_type: z.enum(["account", "contact", "lead", "deal"]),
     parent_id: z.string().uuid(),
     body: z.string().trim().min(1).max(4000),
@@ -313,7 +313,7 @@ export const addCrmNote = createServerFn({ method: "POST" })
 // ============ CONVERT account â†’ schools (provision) ============
 export const provisionSchoolFromAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ account_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ account_id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     await assertSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -341,7 +341,7 @@ export const provisionSchoolFromAccount = createServerFn({ method: "POST" })
 // ============ AI: draft follow-up email ============
 export const draftFollowUpEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     lead_id: z.string().uuid(),
     tone: z.enum(["warm", "direct", "executive"]).default("warm"),
   }).parse(d))
