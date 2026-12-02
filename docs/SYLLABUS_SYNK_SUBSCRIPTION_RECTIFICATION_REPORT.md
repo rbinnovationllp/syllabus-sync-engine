@@ -117,6 +117,14 @@ The pre-created `RAZORPAY_SS_AI_V2_*_PLAN_ID` values must remain server-only and
 
 **NOT VERIFIED (genuine delivery):** Dashboard delivery logs are unavailable because the captured payment is outside Razorpay's reported three-hour history window. Read-only QA inspection verifies only a captured payment state at `2026-12-01T14:46:37.963361Z`; the schema has no webhook audit record/signature result/HTTP status field and local logs contain no payment reference. Browser callback and provider API reconciliation remain distinct from a provider-originated webhook. Duplicate protection remains supported by the already passing disposable-local signed-event/idempotency suite; a live replay was not attempted because it is prohibited.
 
+### 2026-12-02 — Security-candidate payment regression
+
+**PASS (isolated candidate; no new payment):** after the dependency remediation, the candidate passed the same 23-group payment/pricing regression, real-JWT entitlement checks (Classes 3–5 allowed; Classes 6–12 denied), and QA RLS/session tests. No additional Razorpay checkout, provider event replay, refund, credential change, or production action was performed. The captured ₹2,500 Test Mode payment and its active entitlement remain unchanged.
+
+### 2026-12-02 — Durable audit regression
+
+**PASS (controlled QA fixture, not a provider delivery):** the candidate now records signature and processing outcomes without retaining raw webhook content. A HMAC-valid no-op fixture recorded `processed` with HTTP 200; the identical body was deduplicated; and an invalid-signature fixture recorded `invalid_signature` with HTTP 400. The active captured payment count remained one. This improves future evidence collection but does not retroactively establish a Razorpay-originated delivery for the preserved payment.
+
 ### Receipt-print correction — 1 December 2026
 
 The former browser print action was intentionally replaced because it printed the whole AI Classes page. Print now uses a receipt-only A4 document; Download PDF produces a separate one-page A4 acknowledgement. The generated document was structurally validated against the captured QA fixture. It contains `INR 2,500.00` rather than a rupee glyph because the portable standard PDF font cannot safely encode that glyph; the amount and GST breakdown are unchanged. Neither output is a commercial GST tax invoice.

@@ -279,6 +279,39 @@ Recommended rollback-safe approach:
 
 **PASS:** owner verified correct enabled QA Test Mode webhook configuration, including secret and relevant payment event types. **NOT VERIFIED:** historic genuine provider delivery for the captured payment. Razorpay's retained dashboard history no longer includes it; the QA database preserves a captured settlement record but has no delivery audit, signature result or HTTP-response field, and local logs have no matching reference. Existing signed-event and duplicate-settlement tests are simulated local evidence only. This limitation keeps provider-delivery acceptance open and does not affect the preserved captured subscription.
 
+### 2026-12-02 — Candidate security integration revalidation
+
+**PASS — isolated candidate only:** current candidate code is rebased from `d9dfa64`, retains the receipt/session/payment corrections, and passes full typecheck, ESLint, production build, guarded QA build, real-JWT RLS, session persistence, paid-entitlement, pricing/lifecycle, and curriculum/scheduler suites. Its latest production dependency audit is **0 critical, 0 high, 0 moderate, 4 low**. Static checks found no deprecated `inputValidator` source references and no Node filesystem/path imports in the emitted browser bundle.
+
+This evidence removes the obsolete candidate-runtime block but does **not** authorise a merge, deployment, or production change. Remaining mandatory release gates include public browser Print/Close and long-duration session observations, Teacher Planner/Ask Synk generation evidence, genuine provider webhook-origin delivery evidence, academic review of the draft curriculum, production metadata exports and compatibility review, and final owner deployment approval. The recommendation remains **NO-GO**.
+
+### 2026-12-02 — Webhook-audit candidate evidence
+
+**PASS (QA-only candidate):** an additive webhook-audit migration and server-side audit path now record minimal signature/processing evidence for future callbacks. Controlled local-candidate fixtures against the authorised QA database proved valid HMAC/no-op processing, repeat-body deduplication, invalid-signature rejection and no change to the captured-payment count. The candidate was then stopped and all temporary QA configuration links were removed.
+
+**Still NOT VERIFIED:** the original Razorpay Test Mode payment’s provider-originated callback. The new audit table did not exist at that time and no historical replay is permitted. The full QA migration rehearsal also flags an unresolved historical checksum difference at `20260626000100_v2_phase1_foundation.sql`; this reinforces that production migration compatibility remains blocked pending owner-run read-only ledger/schema exports. No production resource was read or changed.
+
+### 2026-12-02 — Post-audit regression result
+
+**PASS (isolated candidate):** following the webhook-audit implementation, the candidate completed all 23 local payment/pricing groups plus AI Classes RLS, curriculum/scheduler and receipt-PDF tests. Real QA JWT checks reconfirmed tenant/RBAC isolation, session recreation/refresh and Classes 3–5-only paid access after reauthentication. The candidate has no copied QA configuration files and was not merged, committed, pushed, served publicly, or deployed.
+
+### 2026-12-02 — Provider-free AI/Teacher Planner regression
+
+**PASS (no external AI request):** the Ask Synk provider contract passed 16 synthetic cases, including redacted failure handling. Teacher Planner integration passed feature-flag, fail-closed academic-approval, variable-period, schema and cache-context checks. This supports safe server-side behaviour but does not substitute for a live provider response or authenticated browser generation; those remain separate, unexecuted release gates.
+
+### 2026-12-02 — Independent release decisions
+
+| Scope | Decision | Mandatory conditions / blockers |
+| --- | --- | --- |
+| Updated public homepage | **GO for owner-approved scoped deployment** | Deploy only the locally prepared static exact-root landing artifact after VPS/Nginx backup and public desktop/mobile/link smoke test. It has no database/API/payment dependency and its rollback restores the previous exact-root Nginx route. |
+| Restricted functional school demonstration on original domain | **NO-GO** | Retain the verified private QA demo. Do not expose QA data/accounts or deploy application functionality to production until production schema/ledger compatibility and candidate merge review pass. |
+| Razorpay Live Mode commercial payments | **NO-GO** | Test Mode remains separate. Live KYC, credentials, live webhook, CA-approved invoices, refund/reconciliation controls and production application/schema readiness are absent. |
+| Full commercial production release | **NO-GO** | Production metadata exports, historical checksum assessment, academic approval, outstanding browser checks, reviewed candidate merge/cutover and owner approval remain required. |
+
+#### Security-candidate low findings
+
+The current isolated candidate reports four low dependency findings: `ai` and `@ai-sdk/openai-compatible` bring in `@ai-sdk/gateway`/`@ai-sdk/provider-utils`, whose advisory describes uncontrolled resource consumption. Existing generation quotas, provider timeouts and no-browser-secret boundaries reduce exposure, but the dependency chain must be monitored and re-audited before a full release. It does not change the NO-GO conclusion for the full platform.
+
 ## Final-blocker resolution preparation — 28 November 2026
 
 | Gate | Status | Result |

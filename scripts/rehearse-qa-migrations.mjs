@@ -63,7 +63,12 @@ function migrationFiles() {
       name,
       // PostgreSQL does not accept a UTF-8 BOM before SQL. Preserve source
       // files but normalise that transport marker for execution/checksums.
-      sql: fs.readFileSync(path.join(migrationDirectory, name), 'utf8').replace(/^\uFEFF/, ''),
+      // Keep ledger hashes stable on Windows and Linux. Git may check these
+      // migration files out as CRLF locally while the original QA rehearsal
+      // recorded LF bytes; SQL semantics remain unchanged.
+      sql: fs.readFileSync(path.join(migrationDirectory, name), 'utf8')
+        .replace(/^\uFEFF/, '')
+        .replace(/\r\n/g, '\n'),
     }));
 }
 

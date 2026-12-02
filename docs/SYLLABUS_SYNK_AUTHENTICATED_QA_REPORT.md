@@ -49,3 +49,9 @@ QA configuration guard added: `scripts/assert-qa-supabase-target.mjs` accepts on
 ## Cloud QA update — 2026-11-29
 
 Database infrastructure is now **PASS**: strict TLS-connected QA PostgreSQL, replayed schema and RLS metadata are available. Browser/JWT role scenarios remain **NOT TESTED** until fictional Auth accounts are seeded and the local application is started using `npm run build:qa` / `npm run start:qa`. Do not treat the migration rehearsal as a substitute for browser or real-session isolation proof.
+
+## Cloud QA execution update — 2026-12-02
+
+**PASS:** fictional accounts are now seeded in the isolated project and real-JWT tests confirm own-school access, School A/B cross-school denial, teacher administrative-write denial, direct superadmin school-data denial, anonymous denial, session recreation/refresh, and paid Classes 3–5-only access after reauthentication. The QA guard, Session-pooler host, certificate chain and hostname checks restrict tests to `fkkbsehmjemlgjiayxny`; temporary test configuration links are removed after candidate runs.
+
+**PASS (owner-operated browser):** sign-in/workspace and captured-payment receipt/PDF verification have been completed on the isolated QA URL. **PENDING:** public-browser Print receipt/Close receipt interaction and the 5/15/30-minute multi-tab idle-session matrix. **NOT EXECUTED:** live AI-provider generation; provider-free Ask Synk and Teacher Planner contracts pass separately. Do not interpret these results as production evidence.

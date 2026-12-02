@@ -5,7 +5,7 @@
 
 | Priority | Gap / risk | Evidence | Recommended next action | Owner decision needed? |
 | --- | --- | --- | --- | --- |
-| P0 | Production release remains blocked by dependency security advisories, genuine Test Mode payment/webhook lifecycle evidence, production schema comparison, and academic approval. | `PROJECT_STATUS.md`; final execution tracker. | Complete each existing release gate before production deployment. | Yes: deployment only after evidence review. |
+| P0 | Production release remains blocked by merge approval for the isolated security candidate, genuine provider-originated webhook evidence, production schema/ledger comparison (including historical checksum compatibility), browser acceptance, and academic approval. | `PROJECT_STATUS.md`; final execution tracker. | Complete each existing release gate before production deployment. | Yes: deployment only after evidence review. |
 | P0 | The timetable date preview could differ from the dates the administrator entered. | Reproduced by a December–March regression scenario. | **Corrected locally**; execute browser/regression testing before release. | No. |
 | P1 | Holiday/closure entry accepts ISO dates only; it is not a calendar/range picker and has no holiday import. | `AiCurriculumCatalogue.tsx`. | Design a calendar/range model with validation, official/local holiday provenance and audit history. | Yes: calendar scope and data source. |
 | P1 | The scheduler has no teacher availability, room/device constraints, conflict detection, cancellation or affected-lesson rescheduling workflow. | Scheduler inputs are only dates, weekdays, periods, duration and unavailable dates. | Specify a scheduling domain model and conflict policy before implementation. | Yes: operational scheduling policy. |

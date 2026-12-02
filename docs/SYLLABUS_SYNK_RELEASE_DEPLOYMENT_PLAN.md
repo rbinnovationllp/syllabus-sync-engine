@@ -27,6 +27,10 @@ Trigger application rollback for PM2 failure, HTTP failure, missing Anthropic co
 
 Expected prepared cutover interruption: roughly 30–120 seconds. Migration time is unknown until the isolated rehearsal records it.
 
-Local rehearsal remains blocked pending [local infrastructure setup](SYLLABUS_SYNK_LOCAL_SUPABASE_SETUP.md). A separate free cloud test project is a fallback only after owner approval and only with test-only credentials.
+The owner selected a separate free Supabase Cloud QA project rather than local Docker. It is a pre-production validation environment only and must never be repurposed as production.
 
-**Revised decision:** use a separate free Supabase Cloud QA project rather than local Docker. It is a pre-production validation environment only and must never be repurposed as production.
+### 2026-12-02 readiness update
+
+Cloud QA migration/JWT/RLS/payment-receipt rehearsal is now materially complete, including the new forward-only webhook-audit migration. This does not clear deployment: the production migration ledger/schema metadata export is still required, and the QA full runner has an unresolved historical checksum difference at `20260626000100_v2_phase1_foundation.sql`. Treat that as a forward-migration compatibility blocker until the production export determines its ledger state.
+
+Before any approved cutover, merge only an owner-reviewed security candidate, remove tracked operational PID/tunnel files in a separate approved hygiene change, verify browser acceptance/AI generation evidence, obtain academic review, then follow the existing backup/cutover/rollback sequence. No production command is authorised by this plan.

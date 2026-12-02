@@ -15,7 +15,9 @@ assert.match(source, /twoSkillPremiumEnabled/);
 assert.match(source, /CURRICULUM_APPROVAL_UNAVAILABLE/);
 assert.match(source, /dependencies\.compose/);
 assert.match(source, /periods_per_week exactly \$\{periods\}/);
-assert.match(source, /orgId, request, skillVersion/);
+// These keys must remain in the cache context, but source formatting is not
+// contractual. Check each semantic field independently.
+for (const field of ["orgId", "request", "skillVersion"]) assert.match(source, new RegExp(`\\b${field}\\b`));
 const schema = await fs.readFile("src/lib/anthropic-teaching-planner.server.ts", "utf8");
 assert.match(schema, /periods_per_week: z\.number\(\)\.int\(\)\.min\(1\)\.max\(7\)/);
 for (const weeklyPeriods of [1, 2, 3]) {

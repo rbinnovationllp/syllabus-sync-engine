@@ -37,6 +37,12 @@ Assert table/function creation; RLS policy effects with actual Auth/PostgREST JW
 
 Production migration remains **BLOCKED** until all of these are available: a confirmed applied-migration ledger; controlled database backup/restore procedure; successful isolated rehearsal timings and logs; approved forward migration list; RLS/JWT evidence; and an owner-authorised maintenance/cutover plan.
 
+### 2026-12-02 — Webhook audit and ledger compatibility finding
+
+`20261202000100_razorpay_webhook_audit.sql` is an additive, forward-only candidate migration. It creates a payload-minimised, RLS-forced webhook audit relation and must be ordered after the Premium billing base migration. It does not mutate subscriptions, payments, entitlements or historical provider records.
+
+The full QA rehearsal encountered a recorded checksum mismatch for `20260626000100_v2_phase1_foundation.sql`. A separate earlier mismatch was proven to be Windows CRLF versus LF bytes only and the rehearsal runner now hashes/executed normalized LF content; the 20260626 mismatch remains unresolved and must **not** be reconciled by modifying historical migration files or ledger rows. The production read-only exports must establish the actual ledger version/checksum before any forward-only production sequence is approved.
+
 The local rehearsal prerequisite assessment is recorded in [SYLLABUS_SYNK_LOCAL_SUPABASE_SETUP.md](SYLLABUS_SYNK_LOCAL_SUPABASE_SETUP.md). Do not link a local CLI to production.
 
 The approved direction is now a separate free Supabase Cloud QA project, not local Docker. Before every QA migration, assert the exact QA project reference and reject the production reference `cpldkanbxcyzcedzvaoa`; use synthetic data only.

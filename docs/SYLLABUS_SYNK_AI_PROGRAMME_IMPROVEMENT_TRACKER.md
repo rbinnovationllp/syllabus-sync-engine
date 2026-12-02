@@ -10,4 +10,4 @@
 | AP-06 | Structured readiness, consent, tool-safety evidence and incident workflow. | **Planned** | Requires governance, retention and reviewer policy. |
 | AP-07 | Leadership exception reporting, coverage dashboard and export. | **Planned** | Requires reporting specification. |
 | AP-08 | Approved curriculum source records, chapter mapping and academic review. | **Blocked** | Academic owner must approve source evidence; no board-approved claim until then. |
-| AP-09 | Production release readiness. | **NO-GO** | Separate blockers: dependency security migration, QA payment lifecycle, production schema comparison, academic approval and owner deployment approval. |
+| AP-09 | Production release readiness. | **NO-GO** | Security candidate is validated but unmerged; remaining blockers include public-browser acceptance, genuine provider delivery evidence, production ledger/schema comparison, academic approval and owner deployment approval. |

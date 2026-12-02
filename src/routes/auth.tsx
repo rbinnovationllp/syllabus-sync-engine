@@ -179,7 +179,7 @@ function AuthPage() {
             <h1 className="text-2xl font-bold tracking-tight">Syllabus Synk</h1>
           </Link>
           <p className="text-sm text-muted-foreground mt-1">
-            AI operating system for school leadership
+            AI Classes workspace for schools, Classes 3–12
           </p>
         </div>
         {invitePreview && (
