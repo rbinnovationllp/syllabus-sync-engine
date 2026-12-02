@@ -31,6 +31,7 @@ import {
   saveAiEducationPremiumPackage,
 } from "@/lib/ai-education-premium.functions";
 import { toast } from "sonner";
+import { downloadPaymentReceiptPdf, printPaymentReceipt } from "@/lib/payment-receipt-pdf";
 export const Route = createFileRoute("/_authenticated/ai-education-premium")({
   component: PremiumPage,
 });
@@ -206,6 +207,12 @@ function PremiumPage() {
     }
   }
   const data = query.data;
+  const settledSubscriptions = (data?.subscriptions ?? []).filter(
+    (subscription: any) => subscription.status !== "pending_payment",
+  );
+  const pendingSubscriptions = (data?.subscriptions ?? []).filter(
+    (subscription: any) => subscription.status === "pending_payment",
+  );
   return (
     <AppShell title="AI Classes">
       <main className="mx-auto max-w-6xl space-y-8 pb-12">
@@ -293,13 +300,13 @@ function PremiumPage() {
             </p>
           </section>
         )}
-        {!!data?.subscriptions.length && (
+        {!!settledSubscriptions.length && (
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">Your coverage and payments</h2>
             <Button variant="outline" onClick={() => query.refetch()}>
               Refresh payment status
             </Button>
-            {data.subscriptions.map((s: any) => (
+            {settledSubscriptions.map((s: any) => (
               <div className="rounded-lg border p-4 space-y-2" key={s.id}>
                 <h3 className="font-semibold">
                   {customerSubscriptionLabel(s.metadata)} · {s.billing_interval}
@@ -356,6 +363,27 @@ function PremiumPage() {
             ))}
           </section>
         )}
+        {!!pendingSubscriptions.length && (
+          <section className="space-y-3" aria-label="Unfinished payment attempts">
+            <h2 className="text-xl font-semibold">Unfinished payment attempts</h2>
+            <p className="text-sm text-muted-foreground">
+              These attempts are unpaid and do not provide class access. They are retained as a
+              payment audit record.
+            </p>
+            {pendingSubscriptions.map((s: any) => (
+              <div className="rounded-lg border border-dashed p-4 space-y-1" key={s.id}>
+                <h3 className="font-semibold">
+                  {customerSubscriptionLabel(s.metadata)} · {s.billing_interval}
+                </h3>
+                <p className="text-sm">Awaiting payment — no access has been granted.</p>
+                <p className="text-sm text-muted-foreground">
+                  Refresh payment status after completing checkout. If this attempt was abandoned,
+                  start a new checkout only when you are ready to pay.
+                </p>
+              </div>
+            ))}
+          </section>
+        )}
         {receipt && (
           <section className="rounded-xl border p-5 space-y-2" aria-label="Payment receipt">
             <h2 className="text-xl font-semibold">Payment receipt</h2>
@@ -382,10 +410,31 @@ function PremiumPage() {
             </p>
             {receipt.payment.invoice_id && <p>Gateway invoice: {receipt.payment.invoice_id}</p>}
             <p className="text-xs text-muted-foreground">
-              Payment acknowledgement. Contact support for your GST tax invoice.
+              {receipt.testMode
+                ? "QA Test Mode receipt — not a commercial payment receipt or GST tax invoice."
+                : "Payment acknowledgement. Contact support for your GST tax invoice."}
             </p>
-            <Button variant="outline" onClick={() => window.print()}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                try {
+                  printPaymentReceipt(receipt);
+                } catch (error) {
+                  toast.error(message(error));
+                }
+              }}
+            >
               Print receipt
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                downloadPaymentReceiptPdf(receipt).catch(() =>
+                  toast.error("The receipt PDF could not be prepared. Please try again."),
+                )
+              }
+            >
+              Download PDF
             </Button>
             <Button variant="ghost" onClick={() => setReceipt(null)}>
               Close receipt

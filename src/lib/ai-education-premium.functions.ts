@@ -38,6 +38,17 @@ const safeQuoteError = (message: string) =>
         ? "Please wait a minute before starting another checkout."
         : "This package is currently unavailable. Refresh the pricing page and try again.";
 
+const formatPremiumDate = (value: unknown) => {
+  const timestamp = typeof value === "string" ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(timestamp)
+    ? new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(timestamp)
+    : "the end of its current term";
+};
+
 const onlinePaymentsAvailable = () => process.env.DEMO_DISABLE_ONLINE_PAYMENTS !== "true";
 const onlinePaymentsUnavailableMessage =
   "Online subscription payments will be available shortly. Please contact our team for school onboarding and subscription assistance.";
@@ -244,7 +255,59 @@ export const createAiEducationPremiumQuote = createServerFn({ method: "POST" })
       "premium_create_quote",
       { p_org: orgId, p_code: data.packageCode, p_interval: data.billingInterval },
     );
-    if (error) throw new Error(safeQuoteError(error.message));
+    if (error) {
+      if (error.message.includes("OVERLAPPING")) {
+        const { data: overlapRows } = await context.supabase
+          .from("ai_education_premium_subscriptions")
+          .select("metadata,renews_at")
+          .eq("org_id", orgId)
+          .in("status", ["active", "cancelled"])
+          .gt("renews_at", new Date().toISOString())
+          .order("renews_at", { ascending: true });
+        const overlap = (overlapRows ?? []).find((row) => {
+          const metadata = row.metadata;
+          return (
+            typeof metadata !== "object" ||
+            metadata === null ||
+            (metadata as Record<string, unknown>).package_code !== data.packageCode
+          );
+        });
+        const metadata =
+          overlap && typeof overlap.metadata === "object" && overlap.metadata !== null
+            ? (overlap.metadata as Record<string, unknown>)
+            : {};
+        const label =
+          typeof metadata.package_label === "string"
+            ? metadata.package_label
+            : "An existing AI Classes package";
+        const grades = Array.isArray(metadata.selected_grades)
+          ? metadata.selected_grades.filter(
+              (value): value is string =>
+                typeof value === "string" && isAiClassesLaunchGrade(value),
+            )
+          : [];
+        const coverage = grades.length ? `Classes ${grades.join(", ")}` : "some of these classes";
+        const { data: requestedPackage } = await context.supabase
+          .from("ai_education_premium_package_catalog")
+          .select("grades")
+          .eq("code", data.packageCode)
+          .maybeSingle();
+        const requestedGrades = Array.isArray(requestedPackage?.grades)
+          ? requestedPackage.grades.filter(
+              (value): value is string =>
+                typeof value === "string" && isAiClassesLaunchGrade(value),
+            )
+          : [];
+        const uncovered = requestedGrades.filter((grade) => !grades.includes(grade));
+        const availability = uncovered.length
+          ? `Classes still available in this selection: ${uncovered.join(", ")}.`
+          : "No classes in this selection remain available for a new subscription.";
+        throw new Error(
+          `${label} already covers ${coverage} until ${formatPremiumDate(overlap?.renews_at)}. Renew it after that date or choose classes it does not cover. ${availability}`,
+        );
+      }
+      throw new Error(safeQuoteError(error.message));
+    }
     const admin = await adminClient();
     const { premiumRazorpay } = await import("@/lib/ai-education-premium-payment.server");
     let orderId = subscription.provider_order_id;
@@ -422,7 +485,7 @@ export const getAiEducationPremiumReceipt = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const { orgId } = await school(context, true);
     const db: any = context.supabase;
-    const [payment, subscription] = await Promise.all([
+    const [payment, subscription, organization] = await Promise.all([
       db
         .from("ai_education_premium_payments")
         .select("provider_payment_id,amount_minor,currency,status,paid_at,invoice_id")
@@ -432,16 +495,20 @@ export const getAiEducationPremiumReceipt = createServerFn({ method: "GET" })
         .maybeSingle(),
       db
         .from("ai_education_premium_subscriptions")
-        .select(
-          "metadata,base_amount_minor,tax_amount_minor,final_amount_minor,starts_at,renews_at",
-        )
+        .select("metadata,base_amount_minor,tax_amount_minor,final_amount_minor,starts_at,renews_at,billing_interval,status")
         .eq("id", data.subscriptionId)
         .eq("org_id", orgId)
         .single(),
+      db.from("organizations").select("name").eq("id", orgId).single(),
     ]);
-    if (payment.error || subscription.error || !payment.data)
+    if (payment.error || subscription.error || organization.error || !payment.data || !organization.data)
       throw new Error("The payment receipt is not available yet.");
-    return { payment: payment.data, subscription: subscription.data };
+    return {
+      payment: payment.data,
+      subscription: subscription.data,
+      schoolName: organization.data.name,
+      testMode: process.env.RAZORPAY_ENV === "test",
+    };
   });
 
 const teachingRequest = z

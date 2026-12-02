@@ -95,6 +95,32 @@ The pre-created `RAZORPAY_SS_AI_V2_*_PLAN_ID` values must remain server-only and
 4. Test a failed payment and a duplicate webhook. Neither may grant entitlement twice.
 5. Before any live activation, obtain separate owner approval for the live credentials and webhook. No existing Razorpay Plan needs to be changed for the current Order-based checkout.
 
+### 2026-12-01 captured Test Mode evidence and receipt boundary
+
+**Genuine provider evidence (isolated QA):** a Classes 3–5 monthly Razorpay Test Mode Order for ₹2,500 is paid/captured. Read-only provider and QA inspection confirm its INR amount, matching local order/payment linkage, correct ₹2,118.64 + ₹381.36 GST snapshot, active Classes 3–5 entitlement, and 1 December 2026–1 January 2027 term. The separate earlier attempted Order has ₹0 paid and no entitlement. No live transaction occurred.
+
+**Browser evidence (owner-operated QA):** the payment receipt correctly displayed the provider reference, tax breakdown, term dates, Test Mode disclaimer and separate unpaid-attempt section. The receipt is an acknowledgement only. A branded downloadable PDF acknowledgement has been added; it is explicitly non-commercial in QA and omits GSTIN, registered address, SAC code and invoice number. See `docs/SYLLABUS_SYNK_COMMERCIAL_RECEIPT_GST_INVOICE_READINESS.md` for the RBIL/CA approval gate.
+
+**Still pending:** an independently observed Razorpay Dashboard webhook-delivery log for the captured payment; Print/Close/PDF click-through in the browser; additional owner-authorised hosted Test Mode transactions for renewal, annual, cancellation, refund and special-bundle lifecycle evidence. The 23 automated lifecycle groups are simulated regression evidence, not additional provider transactions.
+
+### Public QA PDF acknowledgement acceptance — 1 December 2026
+
+**PASS (owner-operated authenticated browser):** the captured Classes 3–5 monthly Test Mode payment's standalone **Download PDF** was downloaded and independently inspected. It is a single-page A4 pdf-lib acknowledgement with correct Syllabus Synk/RBIL branding, authorised school/subscription, payment reference and captured status, ₹2,118.64 base, ₹381.36 GST, `INR 2,500.00` total, and 01 December 2026–01 January 2027 coverage. The QA Test Mode/non-commercial disclaimer is prominent. No webpage content, invented commercial-tax field, text overlap or layout issue appears. This closes the PDF download verification only; Print/Close and provider Dashboard delivery-log checks remain separate.
+
+### 2026-12-02 — Payment regression refresh
+
+**PASS (simulated local regression):** all 23 pricing/lifecycle groups continue to pass after the receipt correction. This includes exact ₹2,500 Classes 3–5 GST math, immutable quote enforcement, captured-only entitlement, failed/abandoned-payment no-access, signed event validation, duplicate settlement idempotency, expiry, cancellation, combined packages and the annual-only ₹85,000 Complete School package. This does not replace the outstanding Razorpay Test Mode Dashboard delivery-log evidence for the already captured provider payment, and it does not start any additional payment.
+
+### 2026-12-02 — Historical webhook evidence limitation
+
+**PASS (configuration):** owner inspection confirms the QA callback endpoint is enabled with its secret and the relevant Test Mode event types.
+
+**NOT VERIFIED (genuine delivery):** Dashboard delivery logs are unavailable because the captured payment is outside Razorpay's reported three-hour history window. Read-only QA inspection verifies only a captured payment state at `2026-12-01T14:46:37.963361Z`; the schema has no webhook audit record/signature result/HTTP status field and local logs contain no payment reference. Browser callback and provider API reconciliation remain distinct from a provider-originated webhook. Duplicate protection remains supported by the already passing disposable-local signed-event/idempotency suite; a live replay was not attempted because it is prohibited.
+
+### Receipt-print correction — 1 December 2026
+
+The former browser print action was intentionally replaced because it printed the whole AI Classes page. Print now uses a receipt-only A4 document; Download PDF produces a separate one-page A4 acknowledgement. The generated document was structurally validated against the captured QA fixture. It contains `INR 2,500.00` rather than a rupee glyph because the portable standard PDF font cannot safely encode that glyph; the amount and GST breakdown are unchanged. Neither output is a commercial GST tax invoice.
+
 ## Verification scope
 
 - Package overlap checks reject a new paid package that overlaps an active paid grade term.

@@ -204,11 +204,7 @@ export function PremiumPricing({
           {!onlinePaymentsAvailable ? "Online payments coming soon" : busy ? "Opening secure checkout…" : "Continue to secure payment"}
         </Button>
         {onlinePaymentsAvailable && item && onResetCheckout && (
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={() => onResetCheckout(item.code, interval)}
-          >
+          <Button variant="outline" onClick={() => onResetCheckout(item.code, interval)}>
             Reset checkout and try again
           </Button>
         )}

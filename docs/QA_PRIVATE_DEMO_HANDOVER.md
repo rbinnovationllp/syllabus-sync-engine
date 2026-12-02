@@ -4,7 +4,7 @@
 
 ## Meeting URL
 
-Use the current temporary URL: `https://travelling-facilities-obviously-employee.trycloudflare.com`.
+Use the current temporary URL: `https://mode-reuters-clone-old.trycloudflare.com`.
 
 This is an ephemeral Cloudflare Quick Tunnel to the isolated local QA demo. It is available only while the local demo server and tunnel remain running. Share it only with meeting attendees. The application requires a demo sign-in to reach school data.
 

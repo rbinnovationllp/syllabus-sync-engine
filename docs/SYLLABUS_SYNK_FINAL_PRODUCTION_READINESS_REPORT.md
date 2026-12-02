@@ -4,6 +4,22 @@
 **Scope:** Local repository `C:\Users\HP\Syllabus-Synk`, read-only VPS/HTTP/Supabase table-existence inspection, and owner-operated authenticated Ask Synk smoke testing.  
 **Decision:** **NO-GO — NOT READY FOR DEPLOYMENT**
 
+## 1 December 2026 — isolated QA payment update
+
+The isolated QA environment now has evidence of one genuine Razorpay **Test Mode** Classes 3–5 monthly payment: ₹2,500 INR paid/captured, correct 18% GST split, a matching local order/payment, and active entitlement only for Classes 3–5 through 1 January 2027. The owner verified the corresponding browser receipt, including the Test Mode disclaimer and separate no-access abandoned-payment display. This evidence does not involve production, live payments or the private payment-disabled demonstration.
+
+The QA receipt can now offer a branded downloadable PDF acknowledgement. It does not claim to be a commercial GST invoice and intentionally omits all unverified tax data. A commercial invoice facility is blocked until RBIL and its CA supply/approve the legal name, registered address, GSTIN, SAC treatment, invoice sequence and correction/refund rules. Provider-originated webhook delivery must still be confirmed in the Razorpay Dashboard, and further hosted Test Mode lifecycle payments require explicit owner approval.
+
+The production recommendation remains **NO-GO**: dependency security migration, production schema/ledger comparison, academic approval and required final browser/security gates remain unresolved.
+
+### Receipt-output correction — 1 December 2026
+
+The isolated QA receipt flow now separates a one-page downloadable payment acknowledgement from a receipt-only print document. The prior full-page print result is not a product invoice and has been corrected locally. Structural QA validation confirmed one A4 PDF page for the captured ₹2,500 Test Mode fixture; final browser click-through remains pending. This is not a production commercial-invoice facility and does not alter the NO-GO decision.
+
+### Current independent readiness evidence
+
+The isolated dependency-migration worktree now builds and type-checks with the supported server-function API migration, but its production audit retains 7 advisories, including 2 high severity findings. It is therefore not merged or deployable. Production migration compatibility remains blocked pending the owner-run read-only schema and ledger exports already prepared in `docs/qa`. The AI curriculum source registry remains draft and requires academic approval; no official board alignment is claimed.
+
 ## Executive summary
 
 The local application is substantially refocused on teacher-led AI education for Classes 3–12. The homepage, metadata, AI Classes catalogue, e-book catalogue, programme workspace, scheduler foundation, role boundaries and Ask Synk AI are aligned with that objective in the local codebase. The recent Super Admin dead-end was rectified locally: a platform super administrator without a school membership is now recognised as a valid state rather than treated as a failed query.
@@ -234,6 +250,34 @@ Recommended rollback-safe approach:
 ## Revised final recommendation
 
 **NO-GO — NOT READY FOR DEPLOYMENT.** Anthropic recovery is closed and verified, and the local release candidate passes type, lint, build and targeted tests. However, production is stale, mandatory workflow/scheduler tables are absent, production migration/RLS metadata is incomplete, authenticated browser tests require isolated Auth/PostgREST, and academic/commercial approvals remain open. No deployment or production mutation is authorised.
+
+### 2026-12-01 — QA receipt public-build evidence
+
+**PASS (asset verification):** the guarded QA build at 22:00:33 IST emitted `ai-education-premium-ke93G5Ms.js`. The exact public Cloudflare asset and local output have the same SHA-256 (`576A55BE031DCD65F5495B70C4AAFDAB0CF5BDD9A66882697E3E79C636CEF7FD`) and include all three intended controls: Download PDF, Print receipt and Close receipt. The local source has no service-worker registration; the public immutable asset is therefore versioned by its content hash, not a stale same-name file.
+
+**NOT VERIFIED (authenticated UI click-through):** this session's computer-use safety boundary could not confirm the current Windows browser URL and stopped browser automation. It would be unsafe to bypass that boundary. The sole remaining receipt acceptance check is owner-operated: open the captured payment receipt on the existing QA URL, confirm all three buttons, and download the one-page PDF. This does not affect the release NO-GO decision.
+
+### 2026-12-01 — Receipt download acceptance completed
+
+**PASS (authenticated public QA browser):** the owner completed the formerly pending receipt acceptance check. Download PDF generated and the owner independently inspected a single-page A4 pdf-lib acknowledgement for the captured ₹2,500 QA Test Mode payment. Required branding, school/subscription identity, payment reference/status, GST breakdown, coverage dates and Test Mode/non-commercial disclaimer were correct; unrelated page content, fabricated commercial tax fields and layout defects were absent. Print-receipt isolation and Close-receipt interaction remain separate browser checks. This evidence is strictly QA/Test Mode and does not authorise live payments or production deployment.
+
+### 2026-12-01 — Current dependency audit
+
+**FAIL — release blocker:** a fresh production-only dependency audit reports 6 critical and 7 high advisories (19 total). This replaces the earlier stale count. The remediation requires a controlled framework/dependency upgrade in an isolated worktree followed by complete regression, not an unreviewed `npm audit fix` in the active QA payment/demo tree. Production remains NO-GO.
+
+### 2026-12-02 — Security remediation candidate
+
+**PASS — isolated candidate, not yet merge-ready:** an isolated worktree has removed all critical, high and moderate production audit findings through a controlled TanStack/Vite/Zod upgrade and reviewed transitive overrides. TypeScript, ESLint and production build passed; the remaining audit count is four low AI SDK findings. This is not yet a production remedy: isolated QA auth, RLS, payment, PDF and browser regression must pass before any merge, and deployment remains NO-GO.
+
+### 2026-12-02 — Final local regression refresh
+
+**PASS:** local pricing/payment regression (23 groups), AI Classes RLS, AI curriculum/timetable feasibility, TypeScript, ESLint and guarded QA build all passed. The active payment-school JWT continues to grant only Classes 3–5 and deny Classes 6–12 after reauthentication. These results preserve the payment and private demo unchanged.
+
+**Open acceptance gates:** provider Dashboard delivery evidence, public-browser Print/Close and 5/15/30-minute session observations, a deliberately approved live-or-mocked Teacher Planner generation, production metadata exports, academic curriculum-source approval, and merge/regression of the isolated security-remediation candidate. These prevent a production-ready declaration.
+
+### 2026-12-02 — Webhook evidence boundary
+
+**PASS:** owner verified correct enabled QA Test Mode webhook configuration, including secret and relevant payment event types. **NOT VERIFIED:** historic genuine provider delivery for the captured payment. Razorpay's retained dashboard history no longer includes it; the QA database preserves a captured settlement record but has no delivery audit, signature result or HTTP-response field, and local logs have no matching reference. Existing signed-event and duplicate-settlement tests are simulated local evidence only. This limitation keeps provider-delivery acceptance open and does not affect the preserved captured subscription.
 
 ## Final-blocker resolution preparation — 28 November 2026
 
